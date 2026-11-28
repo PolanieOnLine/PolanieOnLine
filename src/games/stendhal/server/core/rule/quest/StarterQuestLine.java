@@ -7,8 +7,8 @@ import games.stendhal.server.maps.quests.trail.TrailQuestLine;
 /** Read-only journal objectives for the existing Zakopane starter quest states. */
 public final class StarterQuestLine {
     public static final String CHAPTER = "Zaufanie Zakopanego";
-    public static final String PIETREK = "Porozmawiaj z Pietrkiem w domku bohaterów w centrum Zakopanego.";
-    public static final String ADAS = "Porozmawiaj z Adasiem w domku bohaterów w centrum Zakopanego. Zapytaj o zadanie.";
+    public static final String PIETREK = "Porozmawiaj z Pietrkiem w domku bohaterów na południu Zakopanego.";
+    public static final String ADAS = "Porozmawiaj z Adasiem w domku bohaterów na południu Zakopanego. Zapytaj o zadanie.";
     public static final String FRYDERYK = "Odwiedź Fryderyka w Zakopanem S i zapytaj o zadanie. Potrzebuje kosy do żniw.";
     public static final String STASEK = "Odwiedź Staska w sklepie obok mostu w Zakopanem C. Zapytaj o zlecenie.";
 

@@ -14,9 +14,9 @@ import games.stendhal.server.maps.quests.trail.TrailQuestLine.Step;
 public final class MainQuestInvitationService {
 	private static final String NOTIFIED_SLOT = "main_quest_invitations";
 	private static final String[][] STARTERS = { { "meet_pietrek", "Pietrek",
-			"Wieści od Pietrka: Pierwsze kroki bywają trudne. Wstąp do domku bohaterów w centrum Zakopanego, pokażę ci, jak sobie poradzić." },
+			"Wieści od Pietrka: Pierwsze kroki bywają trudne. Wstąp do domku bohaterów na południu Zakopanego, pokażę ci, jak sobie poradzić." },
 			{ "pomoc_adasiowi", "Adaś",
-					"Wieści od Adasia: Mamcia chce znieść zapasy do piwnicy, ale boję się tych szkodników. Zajrzyj do mnie do domku bohaterów w Zakopanem C." },
+					"Wieści od Adasia: Mama chce schować zapasy w piwnicy, ale są tam szczury i węże. Boję się tam zejść. Znajdziesz mnie w domku bohaterów na południu Zakopanego." },
 			{ "scythe_fryderyk", "Fryderyk",
 					"Wieści od Fryderyka: Plony czekają, a moja kosa już do niczego się nie nadaje. Odwiedź mnie w Zakopanem S, może coś poradzimy." },
 			{ "wegiel_na_opal", "Stasek",
