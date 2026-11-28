@@ -56,6 +56,10 @@ class UseableEntity2DView<T extends StatefulEntity> extends VariableSpriteEntity
 	 */
 	@Override
 	public int getZIndex() {
+		if ("charcoal_mound".equals(entity.getName())) {
+			// Sort the tall mound and its smoke by depth alongside characters.
+			return 8000;
+		}
 		return 3000;
 	}
 

@@ -38,6 +38,8 @@ export class UseableEntity extends Entity {
 	override set(key: string, value: any) {
 		super.set(key, value);
 		if (key === "class" || key === "name") {
+			// The mound and its smoke need the same depth sorting as characters.
+			this.zIndex = this["_name"] === "charcoal_mound" ? 8000 : 3000;
 			this.sprite.filename = Paths.sprites + "/"
 				+ this["class"] + "/" + this["_name"] + ".png";
 		}
