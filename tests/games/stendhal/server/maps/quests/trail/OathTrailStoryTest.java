@@ -49,7 +49,7 @@ import utilities.QuestHelper;
 import marauroa.common.game.RPObject;
 
 public class OathTrailStoryTest {
-	private static final String[] NAMES = { "Wagabundus", "Amileusz", "Wszebor",
+	private static final String[] NAMES = { "Wagabundus", "Amileusz", "Wszemir",
 			"Mieczysław" };
 	private final Map<String, SpeakerNPC> oldNpcs = new HashMap<>();
 	private final List<StendhalRPZone> zones = new ArrayList<>();
@@ -205,8 +205,8 @@ public class OathTrailStoryTest {
 		ready(100);
 		accept("Wagabundus", "poległych wartowników");
 		kill(Encounter.WATCH);
-		visit("Wszebor");
-		say("Wszebor", "polegli wartownicy");
+		visit("Wszemir");
+		say("Wszemir", "polegli wartownicy");
 		visit("Wagabundus");
 		say("Wagabundus", "polegli wartownicy");
 	}
@@ -238,12 +238,12 @@ public class OathTrailStoryTest {
 
 	private void banner() {
 		proof();
-		accept("Wszebor", "chorągwi oddziału");
+		accept("Wszemir", "chorągwi oddziału");
 		assertFalse(use(Kind.BANNER));
 		kill(Encounter.BANNER);
 		assertTrue(use(Kind.BANNER));
-		visit("Wszebor");
-		say("Wszebor", "chorągiew oddziału");
+		visit("Wszemir");
+		say("Wszemir", "chorągiew oddziału");
 	}
 
 	@Test
@@ -277,8 +277,8 @@ public class OathTrailStoryTest {
 		assertTrue(use(Kind.GRAVE));
 		assertTrue(use(Kind.MOUND));
 		assertTrue(use(Kind.MEMORIAL));
-		visit("Wszebor");
-		say("Wszebor", "dotrzymanym słowie");
+		visit("Wszemir");
+		say("Wszemir", "dotrzymanym słowie");
 		visit("Wagabundus");
 		say("Wagabundus", "wspólny pochówek");
 		assertTrue(player.isQuestCompleted(Step.OATH_BURIAL.slot));
@@ -307,13 +307,13 @@ public class OathTrailStoryTest {
 		move(north);
 		refreshScene();
 		SpeakerNPC witness = privateSentry();
-		assertNotNull("Wszebor must be present to release his companions", witness);
+		assertNotNull("Wszemir must be present to release his companions", witness);
 		player.setPosition(witness.getX(), witness.getY() + 1);
 		assertTrue(witness.getEngine().step(player, "hi"));
 		assertTrue(witness.getEngine().step(player, "dotrzymane słowo"));
 		assertEquals("ready", player.getQuest(Step.OATH_BURIAL.slot));
 		refreshScene();
-		assertSame("Wszebor promised to remain at the grave", witness, privateSentry());
+		assertSame("Wszemir promised to remain at the grave", witness, privateSentry());
 		witness.getEngine().setCurrentState(ConversationStates.IDLE);
 		assertTrue(witness.getEngine().step(player, "hi"));
 		assertTrue(getReply(witness).contains("mogiły"));
@@ -332,7 +332,7 @@ public class OathTrailStoryTest {
 		player = restored;
 		refreshScene();
 		SpeakerNPC returned = privateSentry();
-		assertNotNull("Wszebor must return with the saved player", returned);
+		assertNotNull("Wszemir must return with the saved player", returned);
 		assertNotSame(witness, returned);
 		assertTrue(returned.getEngine().step(player, "hi"));
 		assertTrue(getReply(returned).contains("mogiły"));
@@ -388,8 +388,8 @@ public class OathTrailStoryTest {
 		accept("Wagabundus", "wspólny pochówek");
 		assertFalse(use(Kind.MEMORIAL));
 		assertFalse(use(Kind.MOUND));
-		visit("Wszebor");
-		say("Wszebor", "dotrzymane słowo");
+		visit("Wszemir");
+		say("Wszemir", "dotrzymane słowo");
 		assertEquals("remains", player.getQuest(Step.OATH_BURIAL.slot));
 		assertTrue(use(Kind.GRAVE));
 		assertFalse(use(Kind.GRAVE));
@@ -405,16 +405,16 @@ public class OathTrailStoryTest {
 		visit("Wagabundus");
 		say("Wagabundus", "wspólny pochówek");
 		assertFalse(player.isQuestCompleted(Step.OATH_BURIAL.slot));
-		visit("Wszebor");
-		say("Wszebor", "dotrzymane słowo");
+		visit("Wszemir");
+		say("Wszemir", "dotrzymane słowo");
 		assertEquals("ready", player.getQuest(Step.OATH_BURIAL.slot));
-		assertTrue(visit("Wszebor").contains("odeszli"));
-		assertFalse(say("Wszebor", "dowódca").contains("Czekamy"));
+		assertTrue(visit("Wszemir").contains("odeszli"));
+		assertFalse(say("Wszemir", "dowódca").contains("Czekamy"));
 		Player other = PlayerTestHelper.createPlayer("oath-before-burial");
 		north.add(other);
 		player = other;
-		assertTrue(visit("Wszebor").contains("nie zwolnił"));
-		assertTrue(say("Wszebor", "dowódca").contains("Czekamy"));
+		assertTrue(visit("Wszemir").contains("nie zwolnił"));
+		assertTrue(say("Wszemir", "dowódca").contains("Czekamy"));
 	}
 
 	@Test

@@ -74,7 +74,7 @@ public final class TrailQuestInvitations {
 		case OATH_TRUTH:
 			return "Wieści od Amileusza: Z tą opowieścią o zdradzie coś się nie zgadza. Przyjdź do mnie w Krakowie, zanim uznamy ją za prawdę.";
 		case OATH_BANNER:
-			return "Wieści od Wszebora: Nie zostawię dowódcy bez chorągwi jego oddziału. Wróć z rozkazem na dawny trakt pod Krakowem. Muszę ci coś powiedzieć.";
+			return "Wieści od Wszemira: Nie zostawię dowódcy bez chorągwi jego oddziału. Wróć z rozkazem na dawny trakt pod Krakowem. Muszę ci coś powiedzieć.";
 		case OATH_BURIAL:
 			return "Wieści od Wagabundusa: Znamy już prawdę i mamy chorągiew. Pozostało dotrzymać słowa poległym. Czekam przy trakcie na południe od Krakowa.";
 		case WARSAW_GATE:

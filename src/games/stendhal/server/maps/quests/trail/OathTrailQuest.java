@@ -40,7 +40,7 @@ public final class OathTrailQuest extends TrailQuest {
 						"report"))
 					speaker.say(
 							"Dość. Umiesz utrzymać broń, ale nie jesteś z naszego oddziału. "
-									+ "Jestem Wszebor. Dowódca Borzywoj został przy przeprawie, żeby wozy zdążyły odejść. "
+									+ "Jestem Wszemir. Dowódca Borzywoj został przy przeprawie, żeby wozy zdążyły odejść. "
 									+ "Obiecano nam, że po wszystkim wróci i zabierze nas do domu. Wciąż go nie ma. Znasz go?");
 				else
 					remind(player, speaker);
@@ -66,7 +66,7 @@ public final class OathTrailQuest extends TrailQuest {
 					return;
 				request(player, speaker,
 						"Borzywoj... Widziałem jego #'samotny grób'. Napisano tam, że porzucił swoich ludzi. "
-								+ "A przecież Wszebor mówi, że został przy przeprawie. Jedno do drugiego nie pasuje. Sprawdzisz tę mogiłę?");
+								+ "A przecież Wszemir mówi, że został przy przeprawie. Jedno do drugiego nie pasuje. Sprawdzisz tę mogiłę?");
 			}, "samotny grób", "samotny grob", "samotnym grobie");
 			break;
 		case OATH_TRUTH:
@@ -93,8 +93,8 @@ public final class OathTrailQuest extends TrailQuest {
 			break;
 		case OATH_BURIAL:
 			offer("Wróć do samotnego grobu i przygotuj szczątki Borzywoja do przeniesienia. "
-					+ "Wspólna mogiła jest na północno-zachodnich polach, kawałek na północ od Wszebora. "
-					+ "Najpierw złóż tam dowódcę, potem umieść chorągiew przy kamieniu obok. Porozmawiaj z Wszeborem, gdy skończysz. "
+					+ "Wspólna mogiła jest na północno-zachodnich polach, kawałek na północ od Wszemira. "
+					+ "Najpierw złóż tam dowódcę, potem umieść chorągiew przy kamieniu obok. Porozmawiaj z Wszemirem, gdy skończysz. "
 					+ "Ja zaniosę tarczę Amileuszowi, żeby ją oczyścił. To jedyne, co jeszcze może posłużyć żywym.");
 			reply(step.npc, (player, sentence, speaker) -> {
 				if (player.isQuestInState(step.slot, "ready")
@@ -162,11 +162,11 @@ public final class OathTrailQuest extends TrailQuest {
 		switch (step) {
 		case OATH_WATCH:
 			speaker.say(
-					"Wszebor czeka na północno-zachodnich polach. Dopóki jego wartownik zastępuje ci drogę, nie uzna cię za kogoś, komu warto zaufać.");
+					"Wszemir czeka na północno-zachodnich polach. Dopóki jego wartownik zastępuje ci drogę, nie uzna cię za kogoś, komu warto zaufać.");
 			break;
 		case OATH_NAMES:
 			speaker.say(
-					"Potrzebuję znaku z resztek tarczy i imion wyrytych na kamieniu. Oba są na zachód od Wszebora.");
+					"Potrzebuję znaku z resztek tarczy i imion wyrytych na kamieniu. Oba są na zachód od Wszemira.");
 			break;
 		case OATH_GRAVE:
 			speaker.say(
@@ -187,7 +187,7 @@ public final class OathTrailQuest extends TrailQuest {
 					: "burial".equals(state)
 							? "Dowódca powinien spocząć ze swoimi ludźmi. Dopiero wtedy złóż przy mogile chorągiew."
 							: "release".equals(state)
-									? "Wszebor czeka przy trakcie. Porozmawiaj z nim o #'dotrzymanym słowie'."
+									? "Wszemir czeka przy trakcie. Porozmawiaj z nim o #'dotrzymanym słowie'."
 									: "Wagabundus czeka na południe od Krakowa. Powiedz mu, co stało się przy mogile.");
 			break;
 		default:
@@ -209,7 +209,7 @@ public final class OathTrailQuest extends TrailQuest {
 					+ "Amileusz powinien o tym usłyszeć. Zapytaj go o #'ostatni rozkaz'.";
 		case OATH_TRUTH:
 			return "To rozkaz utrzymania przeprawy do odejścia ostatniego wozu. Borzywoj został tam, gdzie miał zostać. "
-					+ "Ludzie ocaleli i poszli dalej, a po oddział już nie wrócili. Pokaż to Wszeborowi i zapytaj o #'chorągiew oddziału'.";
+					+ "Ludzie ocaleli i poszli dalej, a po oddział już nie wrócili. Pokaż to Wszemirowi i zapytaj o #'chorągiew oddziału'.";
 		case OATH_BANNER:
 			return "Poznaję to płótno. Pod nim staliśmy przy przeprawie. Teraz może wrócić do Borzywoja. "
 					+ "Wagabundus zna obyczaje żywych. Poproś go o #'wspólny pochówek'.";

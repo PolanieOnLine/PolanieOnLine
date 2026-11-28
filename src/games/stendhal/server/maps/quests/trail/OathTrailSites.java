@@ -147,7 +147,7 @@ public final class OathTrailSites implements ZoneConfigurator {
 			witness.setDirection(Direction.DOWN);
 			witness.setPosition(70, 38);
 			witness.setDescription(
-					"Oto Wszebor. Przez jego bladą postać widać trawę. Wciąż wypatruje kogoś na drodze.");
+					"Oto Wszemir. Przez jego bladą postać widać trawę. Wciąż wypatruje kogoś na drodze.");
 			TrailSceneRegistry.actor(zone, witness,
 					player -> Step.OATH_WATCH.availableOrStarted(player));
 		}
@@ -255,7 +255,7 @@ public final class OathTrailSites implements ZoneConfigurator {
 			case MEMORIAL:
 				changed = OathTrailProgress.advance(player, Step.OATH_BURIAL,
 						"burial;1", "release");
-				text = "Rozwijasz chorągiew nad wspólną mogiłą. Gdy wypowiadasz imię Borzywoja, milknie szczęk niewidocznej broni. Wszebor czeka przy drodze.";
+				text = "Rozwijasz chorągiew nad wspólną mogiłą. Gdy wypowiadasz imię Borzywoja, milknie szczęk niewidocznej broni. Wszemir czeka przy drodze.";
 				break;
 			default:
 				throw new IllegalStateException("Unknown evidence");

@@ -106,7 +106,7 @@ public class MariuszekNPC implements ZoneConfigurator {
 			case OATH_TRUTH:
 				return "Amileusz, archeolog w Krakowie, pomoże ci rozpoznać dawne wojskowe znaki i zapiski.";
 			case OATH_BANNER:
-				return "Wszebor czeka na polach na północny zachód od Krakowa. Chce odzyskać chorągiew swoich towarzyszy.";
+				return "Wszemir czeka na polach na północny zachód od Krakowa. Chce odzyskać chorągiew swoich towarzyszy.";
 			case WARSAW_GATE:
 			case WARSAW_WITNESSES:
 			case WARSAW_TRUCE:

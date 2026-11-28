@@ -13,7 +13,7 @@ import games.stendhal.server.maps.quests.trail.TrailQuestLine.Step;
  */
 final class OathTrailProgress {
 	static final String NORTH = "0_krakow_n_w2", WEST = "0_krakow_w2",
-			SENTRY = "Wszebor";
+			SENTRY = "Wszemir";
 
 	enum Encounter {
 		WATCH("poległy wartownik", NORTH, 73, 38, Step.OATH_WATCH, "witness"),
@@ -104,7 +104,7 @@ final class OathTrailProgress {
 			return;
 		player.setQuest(role.step.slot, role.next);
 		player.sendPrivateText(role == Encounter.WATCH
-				? "Ostrze przechodzi przez bladą postać. Wartownik opuszcza broń. Wszebor, stojący obok traktu, daje ci znak, żeby podejść."
+				? "Ostrze przechodzi przez bladą postać. Wartownik opuszcza broń. Wszemir, stojący obok traktu, daje ci znak, żeby podejść."
 				: "Strażnik chorągwi osuwa się na ziemię i znika. Płótno zostało przy dawnym posterunku. Możesz je teraz zabrać.");
 	}
 
@@ -113,10 +113,10 @@ final class OathTrailProgress {
 		switch (step) {
 		case OATH_WATCH:
 			if ("witness".equals(state))
-				return "Porozmawiaj z Wszeborem przy dawnym trakcie na północno-zachodnich polach pod Krakowem. Czeka przy zakręcie drogi. Powiedz: polegli wartownicy.";
+				return "Porozmawiaj z Wszemirem przy dawnym trakcie na północno-zachodnich polach pod Krakowem. Czeka przy zakręcie drogi. Powiedz: polegli wartownicy.";
 			if ("report".equals(state))
 				return "Wróć do Wagabundusa na południe od Krakowa. Powiedz: polegli wartownicy.";
-			return "Pokonaj poległego wartownika przy Wszeborze, tam, gdzie dawny trakt na północny zachód od Krakowa skręca na północ.";
+			return "Pokonaj poległego wartownika przy Wszemirze, tam, gdzie dawny trakt na północny zachód od Krakowa skręca na północ.";
 		case OATH_NAMES:
 			if ("report".equals(state))
 				return "Pokaż Amileuszowi w Krakowie odrysowane znaki. Powiedz: znak oddziału.";
@@ -124,7 +124,7 @@ final class OathTrailProgress {
 			return "Zbadaj " + ((seen & 1) == 0 ? "resztki tarczy" : "")
 					+ (seen == 0 ? " i " : "")
 					+ ((seen & 2) == 0 ? "kamień z imionami" : "")
-					+ " na polach na północny zachód od Krakowa, kawałek na zachód od Wszebora.";
+					+ " na polach na północny zachód od Krakowa, kawałek na zachód od Wszemira.";
 		case OATH_GRAVE:
 			return "report".equals(state)
 					? "Wróć do Wagabundusa z wieścią o mogile. Powiedz: samotny grób."
@@ -137,17 +137,17 @@ final class OathTrailProgress {
 			if ("banner".equals(state))
 				return "Zabierz chorągiew w południowo-wschodniej części zachodnich pól pod Krakowem, przy miejscu, którego pilnował chorąży.";
 			if ("report".equals(state))
-				return "Wróć do Wszebora na północno-zachodnie pola. Powiedz: chorągiew oddziału.";
+				return "Wróć do Wszemira na północno-zachodnie pola. Powiedz: chorągiew oddziału.";
 			return "Pokonaj chorążego pilnującego płótna w południowo-wschodniej części zachodnich pól pod Krakowem, daleko na południe od grobu Borzywoja.";
 		case OATH_BURIAL:
 			if ("remains".equals(state))
 				return "Wróć do samotnego grobu dowódcy w północno-wschodniej części zachodnich pól pod Krakowem i przygotuj szczątki do przeniesienia.";
 			if ("burial".equals(state))
 				return "1".equals(player.getQuest(step.slot, 1))
-						? "Umieść chorągiew przy kamieniu po wschodniej stronie wspólnej mogiły, na północ od miejsca, gdzie czeka Wszebor."
-						: "Złóż szczątki dowódcy we wspólnej mogile, kawałek na północ od miejsca, gdzie czeka Wszebor, na północno-zachodnich polach pod Krakowem.";
+						? "Umieść chorągiew przy kamieniu po wschodniej stronie wspólnej mogiły, na północ od miejsca, gdzie czeka Wszemir."
+						: "Złóż szczątki dowódcy we wspólnej mogile, kawałek na północ od miejsca, gdzie czeka Wszemir, na północno-zachodnich polach pod Krakowem.";
 			if ("release".equals(state))
-				return "Porozmawiaj z Wszeborem o dotrzymanym słowie.";
+				return "Porozmawiaj z Wszemirem o dotrzymanym słowie.";
 			return "Wróć do Wagabundusa po podziękowanie. Zostaw miejsce w plecaku. Powiedz: wspólny pochówek.";
 		default:
 			throw new IllegalArgumentException("Not an oath quest");
@@ -168,7 +168,7 @@ final class OathTrailProgress {
 						"Po pojedynku wartownik przestał zastępować mi drogę.");
 			if ("report".equals(state) || done)
 				rows.add(
-						"Wszebor czeka na dowódcę Borzywoja. Obiecano mu, że dowódca wróci po swoich ludzi.");
+						"Wszemir czeka na dowódcę Borzywoja. Obiecano mu, że dowódca wróci po swoich ludzi.");
 			break;
 		case OATH_NAMES:
 			int seen = mask(player);
@@ -208,7 +208,7 @@ final class OathTrailProgress {
 						"Dowódca spoczął ze swoimi ludźmi. Przy mogile stanęła chorągiew oddziału.");
 			if ("ready".equals(state) || done)
 				rows.add(
-						"Wszebor pożegnał towarzyszy. Sam dobrowolnie pozostanie strażnikiem ich mogiły.");
+						"Wszemir pożegnał towarzyszy. Sam dobrowolnie pozostanie strażnikiem ich mogiły.");
 			if (done)
 				rows.add(
 						"Wagabundus obiecał opowiadać prawdziwą historię Borzywoja i podarował mi odnowioną tarczę dowódcy.");
