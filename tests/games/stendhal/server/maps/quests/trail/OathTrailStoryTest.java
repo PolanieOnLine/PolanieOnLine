@@ -29,6 +29,7 @@ import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.mapstuff.spawner.CreatureRespawnPoint;
 import games.stendhal.server.entity.npc.ConversationStates;
+import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.npc.NPCList;
 import games.stendhal.server.entity.npc.SpeakerNPC;
 import games.stendhal.server.entity.player.Player;
@@ -244,6 +245,67 @@ public class OathTrailStoryTest {
 		assertTrue(use(Kind.BANNER));
 		visit("Wszemir");
 		say("Wszemir", "chorągiew oddziału");
+	}
+
+	@Test
+	public void repeatedSentryQuestionAfterHisStorySendsPlayerBackToWagabundus() {
+		ready(100);
+		accept("Wagabundus", "polegli wartownicy");
+		kill(Encounter.WATCH);
+		visit("Wszemir");
+		assertTrue(say("Wszemir", "polegli wartownicy").contains("Borzywoj"));
+		assertEquals("report", player.getQuest(Step.OATH_WATCH.slot));
+		String reminder = say("Wszemir", "polegli wartownicy");
+		assertTrue(reminder, reminder.contains("Wagabundusa"));
+		assertFalse(reminder, reminder.contains("Wszemir"));
+		assertFalse(reminder, reminder.contains("zastępuje ci drogę"));
+		assertEquals("report", player.getQuest(Step.OATH_WATCH.slot));
+		visit("Wagabundus");
+		say("Wagabundus", "polegli wartownicy");
+		assertTrue(player.isQuestCompleted(Step.OATH_WATCH.slot));
+	}
+
+	@Test
+	public void sentryRemindersUseHisOwnPerspectiveBeforeAndAfterTheDuel() {
+		ready(100);
+		accept("Wagabundus", "polegli wartownicy");
+		SpeakerNPC npc = NPCList.get().get(OathTrailProgress.SENTRY);
+		OathTrailQuest quest = new OathTrailQuest(Step.OATH_WATCH);
+		quest.remind(player, new EventRaiser(npc));
+		String reminder = getReply(npc);
+		assertFalse(reminder, reminder.contains("Wszemir"));
+		assertTrue(reminder, reminder.contains("wartownik"));
+		player.setQuest(Step.OATH_WATCH.slot, "witness");
+		quest.remind(player, new EventRaiser(npc));
+		reminder = getReply(npc);
+		assertTrue(reminder, reminder.contains("poległych wartowników"));
+		assertFalse(reminder, reminder.contains("zastępuje ci drogę"));
+		assertFalse(reminder, reminder.contains("Wszemir"));
+	}
+
+	@Test
+	public void remindersFollowRecoveredEvidenceAndCeremonyProgress() {
+		ready(100);
+		Object[][] cases = {
+				{Step.OATH_NAMES, "report", "znak oddziału"},
+				{Step.OATH_GRAVE, "report", "samotny grób"},
+				{Step.OATH_TRUTH, "report", "ostatni rozkaz"},
+				{Step.OATH_BANNER, "banner", "Zabierz"},
+				{Step.OATH_BANNER, "report", "chorągiew oddziału"},
+				{Step.OATH_BURIAL, "burial;1", "chorągiew"},
+				{Step.OATH_BURIAL, "ready", "miejsce w plecaku"},
+		};
+		for (Object[] entry : cases) {
+			Step current = (Step) entry[0];
+			String state = (String) entry[1];
+			player.setQuest(current.previousSlot(), "done");
+			player.setQuest(current.slot, state);
+			SpeakerNPC npc = NPCList.get().get(current.npc);
+			new OathTrailQuest(current).remind(player, new EventRaiser(npc));
+			String reminder = getReply(npc);
+			assertTrue(current + ": " + reminder, reminder.contains((String) entry[2]));
+			assertEquals(state, player.getQuest(current.slot));
+		}
 	}
 
 	@Test

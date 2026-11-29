@@ -159,36 +159,67 @@ public final class OathTrailQuest extends TrailQuest {
 							: "Wróć do tego, kto prosił cię o pomoc. Powinien wiedzieć, że ruszasz w drogę.");
 			return;
 		}
+		String state = player.getQuest(step.slot, 0);
+		boolean atSentry = OathTrailProgress.SENTRY.equals(
+				TrailSceneRegistry.speakerName(speaker.getEntity()));
 		switch (step) {
 		case OATH_WATCH:
-			speaker.say(
-					"Wszemir czeka na północno-zachodnich polach. Dopóki jego wartownik zastępuje ci drogę, nie uzna cię za kogoś, komu warto zaufać.");
+			if ("report".equals(state)) {
+				speaker.say(atSentry
+						? "Wróć do Wagabundusa na południe od Krakowa. Powiedz mu, że wciąż czekamy na Borzywoja i obiecaną drogę do domu."
+						: "Wróciłeś z traktu. Co usłyszałeś od #'poległych wartowników'?");
+			} else if ("witness".equals(state)) {
+				speaker.say(atSentry
+						? "Wartownik opuścił broń. Możesz teraz zapytać mnie o #'poległych wartowników'."
+						: "Wartownik już cię przepuścił. Porozmawiaj z Wszemirem przy dawnym trakcie na północno-zachodnich polach.");
+			} else {
+				speaker.say(atSentry
+						? "Nasz wartownik nie ufa obcym. Jeśli zdołasz go pokonać, porozmawiamy."
+						: "Wszemir czeka na północno-zachodnich polach. Dopóki jego wartownik zastępuje ci drogę, nie uzna cię za kogoś, komu warto zaufać.");
+			}
 			break;
 		case OATH_NAMES:
-			speaker.say(
-					"Potrzebuję znaku z resztek tarczy i imion wyrytych na kamieniu. Oba są na zachód od Wszemira.");
+			if ("report".equals(state)) {
+				speaker.say("Masz już znak i imiona. Pokaż mi #'znak oddziału', a porównam go z księgami.");
+			} else if (OathTrailProgress.mask(player) == 1) {
+				speaker.say("Znak z tarczy już znasz. Obejrzyj jeszcze kamień z imionami na zachód od Wszemira.");
+			} else if (OathTrailProgress.mask(player) == 2) {
+				speaker.say("Imiona już znasz. Brakuje jeszcze znaku z resztek tarczy, na zachód od Wszemira.");
+			} else {
+				speaker.say("Potrzebuję znaku z resztek tarczy i imion wyrytych na kamieniu. Oba są na zachód od Wszemira.");
+			}
 			break;
 		case OATH_GRAVE:
-			speaker.say(
-					"Samotny grób leży na zachodnich polach, w ich północno-wschodniej części. Zobacz, co zostało pod późniejszym napisem.");
+			speaker.say("report".equals(state)
+					? "Co było na mogile? Opowiedz mi o tym, co kryje #'samotny grób'."
+					: "Samotny grób leży na zachodnich polach, w ich północno-wschodniej części. Zobacz, co zostało pod późniejszym napisem.");
 			break;
 		case OATH_TRUTH:
-			speaker.say(
-					"Przy samotnym grobie, nieco na południe, zostały kamienie posterunku. Szukaj między nimi tuby na rozkazy.");
+			speaker.say("report".equals(state)
+					? "Masz już #'ostatni rozkaz'. Pokaż go, sprawdzę, co naprawdę polecono Borzywojowi."
+					: "Przy samotnym grobie, nieco na południe, zostały kamienie posterunku. Szukaj między nimi tuby na rozkazy.");
 			break;
 		case OATH_BANNER:
-			speaker.say(
-					"Chorąży wciąż trzyma wartę na południu zachodnich pól. Pokonaj go, a potem zabierz chorągiew, której bronił.");
+			speaker.say("report".equals(state)
+					? "Przynosisz #'chorągiew oddziału'? Pokaż ją, chcę zobaczyć, czy to nasze barwy."
+					: "banner".equals(state)
+							? "Chorąży został pokonany. Zabierz chorągiew z miejsca, którego pilnował, na południu zachodnich pól."
+							: "Chorąży wciąż trzyma wartę na południu zachodnich pól. Pokonaj go, a potem zabierz chorągiew, której bronił.");
 			break;
 		case OATH_BURIAL:
-			String state = player.getQuest(step.slot, 0);
 			speaker.say("remains".equals(state)
 					? "Najpierw przygotuj szczątki z samotnego grobu Borzywoja. Jego ludzie spoczywają na północno-zachodnich polach."
 					: "burial".equals(state)
-							? "Dowódca powinien spocząć ze swoimi ludźmi. Dopiero wtedy złóż przy mogile chorągiew."
+							? "1".equals(player.getQuest(step.slot, 1))
+									? "Dowódca spoczywa już z oddziałem. Teraz umieść chorągiew przy kamieniu po wschodniej stronie wspólnej mogiły."
+									: "Złóż szczątki dowódcy we wspólnej mogile na północno-zachodnich polach. Dopiero potem umieść chorągiew przy kamieniu obok."
 							: "release".equals(state)
-									? "Wszemir czeka przy trakcie. Porozmawiaj z nim o #'dotrzymanym słowie'."
-									: "Wagabundus czeka na południe od Krakowa. Powiedz mu, co stało się przy mogile.");
+									? atSentry
+											? "Dowódca jest już z naszymi ludźmi. Porozmawiaj ze mną o #'dotrzymanym słowie', żebym mógł zwolnić ich z warty."
+											: "Wszemir czeka przy trakcie. Porozmawiaj z nim o #'dotrzymanym słowie'."
+									: atSentry
+											? "Moi towarzysze odeszli. Wróć do Wagabundusa na południe od Krakowa i opowiedz mu o #'wspólnym pochówku'."
+											: "Słowo zostało dotrzymane. Zostaw miejsce w plecaku i porozmawiaj ze mną o #'wspólnym pochówku'. Mam dla ciebie podziękowanie.");
 			break;
 		default:
 			throw new IllegalArgumentException("Not an oath quest");
