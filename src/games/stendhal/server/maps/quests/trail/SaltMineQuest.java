@@ -58,7 +58,7 @@ public final class SaltMineQuest extends TrailQuest {
 							+ "Sprawdź jeszcze Wojmira. Poszedł szukać suchej drogi na północ i nie wrócił. Nie zostawiaj go samego.");
 			miner(SaltMineProgress.WOJMIR, 2,
 					"Usłyszałem, jak coś pełznie w wodzie, i bałem się wracać. Skoro droga jest wolna, pójdę za oznaczonymi podporami. "
-							+ "Powiedz Radostowi, że nie zgubiłem kilofa. Będzie się złościł, ale to chyba lepsze niż martwienie się o mnie.");
+							+ "Powiedz Radostowi, że jestem cały i wracam do szybu. Niech już się o mnie nie martwi.");
 			break;
 		case SALT_SAMPLE:
 			offer("W dalszej części chodnika, na południowy wschód od szybu, woda wciąż wypływa spod skały. Nabierz jej do naczynia. "
