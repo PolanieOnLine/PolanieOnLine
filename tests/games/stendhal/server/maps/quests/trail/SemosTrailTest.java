@@ -106,6 +106,22 @@ public class SemosTrailTest {
 		return getReply(npc);
 	}
 
+	@Test
+	public void genericReportDoesNotGuessBetweenTwoLibraryTopics() {
+		player.setQuest(TrailQuestLine.Step.SEMOS_SIGN.previousSlot(), "done");
+		player.setQuest(TrailQuestLine.Step.SEMOS_SIGN.slot, "library");
+		visit("Ceryl");
+		say("Ceryl", "mam wieści");
+		assertEquals("library", player.getQuest(TrailQuestLine.Step.SEMOS_SIGN.slot));
+		say("Ceryl", "trzy kółka");
+		assertEquals("shelf", player.getQuest(TrailQuestLine.Step.SEMOS_SIGN.slot));
+		player.setQuest(TrailQuestLine.Step.SEMOS_SIGN.slot, "phrase");
+		say("Ceryl", "mam wieści");
+		assertEquals("phrase", player.getQuest(TrailQuestLine.Step.SEMOS_SIGN.slot));
+		say("Ceryl", "suchy ładunek");
+		assertTrue(player.isQuestCompleted(TrailQuestLine.Step.SEMOS_SIGN.slot));
+	}
+
 	private void visit(String name) {
 		NPCList.get().get(name).getEngine().setCurrentState(
 				ConversationStates.IDLE);

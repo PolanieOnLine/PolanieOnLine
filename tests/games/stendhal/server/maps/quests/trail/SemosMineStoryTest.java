@@ -109,6 +109,24 @@ public class SemosMineStoryTest {
 			MockStendlRPWorld.get().removeZone(zone);
 	}
 
+	@Test
+	public void contextualQuestionsAreInformationalAndReportsUseTheActiveStory() {
+		player.setQuest(Step.RADAN_FINALE.slot, "done");
+		player.setLevel(30);
+		accept("Lieutenant Drilenun", "nocna zmiana");
+		assertEquals(Step.MINE_LEDGER.initial, player.getQuest(Step.MINE_LEDGER.slot));
+		visit("Barbarus");
+		say("Barbarus", "co mam zrobić");
+		assertEquals(Step.MINE_LEDGER.initial, player.getQuest(Step.MINE_LEDGER.slot));
+		player.setQuest(Step.MINE_LEDGER.slot, "report");
+		visit("Lieutenant Drilenun");
+		say("Lieutenant Drilenun", "jestem z powrotem");
+		assertFalse(player.isQuestCompleted(Step.MINE_LEDGER.slot));
+		visit("Barbarus");
+		say("Barbarus", "jestem z powrotem");
+		assertTrue(player.isQuestCompleted(Step.MINE_LEDGER.slot));
+	}
+
 	private String say(String name, String text) {
 		SpeakerNPC npc = NPCList.get().get(name);
 		assertTrue(name + ": " + text, npc.getEngine().step(player, text));

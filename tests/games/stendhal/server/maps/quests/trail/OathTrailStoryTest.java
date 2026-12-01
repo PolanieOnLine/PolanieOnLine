@@ -248,6 +248,61 @@ public class OathTrailStoryTest {
 	}
 
 	@Test
+	public void naturalReportsKeepTheDuelGateAndRewardOnlyOnce() {
+		ready(100);
+		accept("Wagabundus", "polegli wartownicy");
+		int xp = player.getXP();
+		say("Wagabundus", "Rozmawiałem z Wszemirem");
+		assertEquals("fight", player.getQuest(Step.OATH_WATCH.slot));
+		assertEquals(xp, player.getXP());
+		kill(Encounter.WATCH);
+		visit("Wszemir");
+		say("Wszemir", "co dalej");
+		assertEquals("witness", player.getQuest(Step.OATH_WATCH.slot));
+		say("Wszemir", "mam wieści");
+		assertEquals("report", player.getQuest(Step.OATH_WATCH.slot));
+		String answer = say("Wszemir", "nie znam go");
+		assertTrue(answer, answer.contains("Wagabundus"));
+		assertEquals("report", player.getQuest(Step.OATH_WATCH.slot));
+		visit("Wagabundus");
+		say("Wagabundus", "mam wieści");
+		assertTrue(player.isQuestCompleted(Step.OATH_WATCH.slot));
+		assertEquals(xp + Step.OATH_WATCH.xp, player.getXP());
+		NPCList.get().get("Wagabundus").getEngine().step(player, "mam wieści");
+		assertEquals(xp + Step.OATH_WATCH.xp, player.getXP());
+	}
+
+	@Test
+	public void optionalQuestionsReactToKnowledgeWithoutAdvancingTheStory() {
+		ready(100);
+		accept("Wagabundus", "polegli wartownicy");
+		visit("Wszemir");
+		String oath = say("Wszemir", "dlaczego tu czekacie");
+		assertTrue(oath, oath.contains("wróci"));
+		assertEquals("fight", player.getQuest(Step.OATH_WATCH.slot));
+		visit("Wagabundus");
+		String unknown = say("Wagabundus", "co wiesz o Borzywoju");
+		assertFalse(unknown, unknown.contains("wykonał rozkaz"));
+		player.setQuest(Step.OATH_TRUTH.slot, "done");
+		String known = say("Wagabundus", "co wiesz o Borzywoju");
+		assertTrue(known, known.contains("wykonał rozkaz"));
+		assertNotEquals(unknown, known);
+		assertEquals("fight", player.getQuest(Step.OATH_WATCH.slot));
+	}
+
+	@Test
+	public void shieldQuestionDoesNotRequestAlreadyReportedNames() {
+		ready(100);
+		player.setQuest(Step.OATH_WATCH.slot, "done");
+		player.setQuest(Step.OATH_NAMES.slot, "done");
+		visit("Amileusz");
+		String answer = say("Amileusz", "znak na tarczy");
+		assertTrue(answer, answer.contains("Trzy nacięcia"));
+		assertFalse(answer, answer.contains("Porównajmy jeszcze"));
+		assertTrue(player.isQuestCompleted(Step.OATH_NAMES.slot));
+	}
+
+	@Test
 	public void repeatedSentryQuestionAfterHisStorySendsPlayerBackToWagabundus() {
 		ready(100);
 		accept("Wagabundus", "polegli wartownicy");

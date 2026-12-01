@@ -1,8 +1,11 @@
 /* Copyright (C) 2026 - PolanieOnLine; GPL version 2 or later. */
 package games.stendhal.server.maps.quests.trail;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import games.stendhal.common.QuestMarker;
 import games.stendhal.server.entity.npc.ChatAction;
@@ -20,6 +23,7 @@ import games.stendhal.common.constants.ItemRarity;
 /** Common journal metadata, consent and one-time rewards for the chapter. */
 abstract class TrailQuest extends AbstractQuest {
 	protected final TrailQuestLine.Step step;
+	private final Map<String, List<ChatAction>> followUps = new LinkedHashMap<>();
 
 	TrailQuest(final TrailQuestLine.Step step) {
 		this.step = step;
@@ -27,6 +31,7 @@ abstract class TrailQuest extends AbstractQuest {
 
 	@Override
 	public final void addToWorld() {
+		followUps.clear();
 		fillQuestInfo(step.title, step.description, false);
 		questInfo.setMainQuest(step.chapter, step.order, step.hint);
 		QuestRewards rewards = new QuestRewards(step.xp, step.coins);
@@ -67,6 +72,7 @@ abstract class TrailQuest extends AbstractQuest {
 		}
 		questInfo.setRewards(rewards.build());
 		addDialogs();
+		addFollowUps();
 	}
 
 	protected abstract void addDialogs();
@@ -74,6 +80,28 @@ abstract class TrailQuest extends AbstractQuest {
 	protected void reply(String npc, ChatAction action, String... triggers) {
 		npcs.get(npc).add(ConversationStates.ATTENDING, Arrays.asList(triggers),
 				null, ConversationStates.ATTENDING, null, action);
+		followUps.computeIfAbsent(npc, name -> new ArrayList<>()).add(action);
+	}
+
+	private void addFollowUps() {
+		final ChatCondition active = (player, sentence, speaker) -> player.hasQuest(step.slot)
+				&& !player.isQuestCompleted(step.slot)
+				&& player.isQuestCompleted(step.previousSlot());
+		for (Map.Entry<String, List<ChatAction>> entry : followUps.entrySet()) {
+			final SpeakerNPC npc = npcs.get(entry.getKey());
+			npc.add(ConversationStates.ATTENDING,
+					Arrays.asList("co dalej", "co mam zrobić", "co mam zrobic"),
+					active, ConversationStates.ATTENDING, null,
+					(player, sentence, speaker) -> remind(player, speaker));
+			// A witness can have several different topics. Do not guess which
+			// action a generic report refers to in that case.
+			final ChatAction report = entry.getValue().size() == 1 ? entry.getValue().get(0)
+					: (player, sentence, speaker) -> remind(player, speaker);
+			npc.add(ConversationStates.ATTENDING,
+					Arrays.asList("mam wieści", "mam wiesci", "wróciłem", "wrocilem",
+							"wróciłam", "wrocilam", "jestem z powrotem"),
+					active, ConversationStates.ATTENDING, null, report);
+		}
 	}
 
 	protected void offer(final String accepted) {

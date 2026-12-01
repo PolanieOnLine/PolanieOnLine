@@ -2,6 +2,7 @@
 package games.stendhal.server.maps.quests.trail;
 
 import java.util.Map;
+import java.util.Arrays;
 import games.stendhal.common.Direction;
 import games.stendhal.server.core.config.ZoneConfigurator;
 import games.stendhal.server.core.engine.StendhalRPZone;
@@ -130,12 +131,19 @@ public final class OathTrailSites implements ZoneConfigurator {
 									OathTrailProgress.released(player)
 											? "Moi towarzysze odeszli. Dziękuję za pomoc. Zostaję tu z własnej woli, żeby strzec ich mogiły."
 											: "Stój. Dalej idą tylko nasi. #Dowódca nie zwolnił nas z warty."));
-					add(ConversationStates.ATTENDING, "dowódca", null,
+					add(ConversationStates.ATTENDING,
+							Arrays.asList("dowódca", "Borzywoj", "kim był Borzywoj", "kim byl Borzywoj"), null,
 							ConversationStates.ATTENDING, null,
 							(player, sentence, speaker) -> speaker.say(
 									OathTrailProgress.released(player)
 											? "Borzywoj spoczywa ze swoimi ludźmi. Teraz przechodnie poznają jego prawdziwą historię."
 											: "Borzywoj. Miał wrócić po ostatnim wozie. Czekamy na niego."));
+					add(ConversationStates.ATTENDING,
+							Arrays.asList("dlaczego tu czekacie", "czemu czekacie", "przysięga", "przysiega"), null,
+							ConversationStates.ATTENDING, null, (player, sentence, speaker) -> speaker.say(
+									OathTrailProgress.released(player)
+											? "Przysięga została dotrzymana. Moi towarzysze odeszli. Ja zostaję, żeby strzec ich mogiły."
+											: "Dowódca obiecał, że po przeprawieniu ostatniego wozu wróci po nas. Daliśmy słowo, że nie opuścimy traktu. Czekamy, choć droga od dawna jest pusta."));
 					addGoodbye("Uważaj na trakcie.");
 				}
 			};

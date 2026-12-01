@@ -6,6 +6,8 @@ import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.rule.rarity.ItemCreationContext;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.npc.EventRaiser;
+import games.stendhal.server.entity.npc.ConversationStates;
+import java.util.Arrays;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.quests.trail.TrailQuestLine.Step;
 
@@ -34,7 +36,8 @@ public final class OathTrailQuest extends TrailQuest {
 								+ "Zatrzymują wozy i wypytują o dowódcę. Pod ich zbrojami widać ziemię, jakby byli z mgły. "
 								+ "Nie chcę, żeby ktoś rzucił się na nich z widłami. Spróbujesz dowiedzieć się, na kogo czekają?");
 			}, "polegli wartownicy", "poległych wartowników",
-					"poleglych wartownikow");
+					"poleglych wartownikow", "rozmawiałem z Wszemirem", "rozmawiałam z Wszemirem",
+					"rozmawialem z Wszemirem", "rozmawialam z Wszemirem", "wracam od Wszemira");
 			reply(OathTrailProgress.SENTRY, (player, sentence, speaker) -> {
 				if (OathTrailProgress.advance(player, step, "witness",
 						"report"))
@@ -44,7 +47,8 @@ public final class OathTrailQuest extends TrailQuest {
 									+ "Obiecano nam, że po wszystkim wróci i zabierze nas do domu. Wciąż go nie ma. Znasz go?");
 				else
 					remind(player, speaker);
-			}, "polegli wartownicy", "poległych wartowników");
+			}, "polegli wartownicy", "poległych wartowników", "kim jesteście", "kim jestescie");
+			addCommanderQuestions();
 			break;
 		case OATH_NAMES:
 			offer("Na północno-zachodnich polach, kawałek na zachód od wartownika, poszukaj resztek tarczy i kamienia z imionami. "
@@ -56,7 +60,9 @@ public final class OathTrailQuest extends TrailQuest {
 						"Wagabundus przysłał wieść o dawnych wojownikach. Imię Borzywoj coś mi mówi, "
 								+ "ale w starych zapiskach ludzie często mieszali nazwiska z przydomkami. Obejrzysz #'znak oddziału' i spis poległych? "
 								+ "Wtedy porównam je z tym, co mam w księgach.");
-			}, "znak oddziału", "znak oddzialu", "znaku oddziału");
+			}, "znak oddziału", "znak oddzialu", "znaku oddziału",
+					"mam odrysowane znaki", "mam znak i imiona");
+			addEvidenceQuestions();
 			break;
 		case OATH_GRAVE:
 			offer("Idź na zachodnie pola pod Krakowem. Samotny grób jest w północno-wschodniej części tych pól. "
@@ -67,7 +73,8 @@ public final class OathTrailQuest extends TrailQuest {
 				request(player, speaker,
 						"Borzywoj... Widziałem jego #'samotny grób'. Napisano tam, że porzucił swoich ludzi. "
 								+ "A przecież Wszemir mówi, że został przy przeprawie. Jedno do drugiego nie pasuje. Sprawdzisz tę mogiłę?");
-			}, "samotny grób", "samotny grob", "samotnym grobie");
+			}, "samotny grób", "samotny grob", "samotnym grobie",
+					"obejrzałem grób", "obejrzałam grób", "obejrzalem grob", "obejrzalam grob", "wracam z mogiły");
 			break;
 		case OATH_TRUTH:
 			offer("Niedaleko samotnego grobu, nieco na południe, zostały kamienie dawnego posterunku. "
@@ -78,7 +85,7 @@ public final class OathTrailQuest extends TrailQuest {
 				request(player, speaker,
 						"Pozostał przy przeprawie, a jednak nazwano go zdrajcą... Tak łatwo skrzywdzić człowieka jednym zdaniem. "
 								+ "Potrzebujemy czegoś więcej niż kolejnej opowieści. Odszukasz #'ostatni rozkaz', który dostał Borzywoj?");
-			}, "ostatni rozkaz", "ostatnim rozkazie");
+			}, "ostatni rozkaz", "ostatnim rozkazie", "mam rozkaz", "znalazłem rozkaz", "znalazlam rozkaz");
 			break;
 		case OATH_BANNER:
 			offer("Chorągiew została na zachodnich polach, na południe od grobu Borzywoja. Pilnuje jej nasz chorąży. "
@@ -89,7 +96,8 @@ public final class OathTrailQuest extends TrailQuest {
 				request(player, speaker,
 						"Znam te słowa. Borzywoj powtarzał je, kiedy wysyłał nas na trakt. A więc nie odszedł bez nas... "
 								+ "To my nie wróciliśmy po niego. Jeśli ma spocząć z oddziałem, potrzebna jest #'chorągiew oddziału'. Przyniesiesz ją?");
-			}, "chorągiew oddziału", "choragiew oddzialu", "chorągwi oddziału");
+			}, "chorągiew oddziału", "choragiew oddzialu", "chorągwi oddziału",
+					"mam chorągiew", "mam choragiew", "przynoszę chorągiew", "przynosze choragiew");
 			break;
 		case OATH_BURIAL:
 			offer("Wróć do samotnego grobu i przygotuj szczątki Borzywoja do przeniesienia. "
@@ -105,7 +113,8 @@ public final class OathTrailQuest extends TrailQuest {
 				request(player, speaker,
 						"Znamy ich imiona i wiemy już, co się stało. Na tym jednak nie możemy skończyć. "
 								+ "Ludzie dali im słowo, że pochowają ich razem. Doprowadzisz #'wspólny pochówek' do końca? Przygotowałem płótno na szczątki dowódcy.");
-			}, "wspólny pochówek", "wspolny pochowek", "wspólnym pochówku");
+			}, "wspólny pochówek", "wspolny pochowek", "wspólnym pochówku",
+					"oddział odszedł", "oddzial odszedl", "wracam od mogiły", "wracam od mogily");
 			reply(OathTrailProgress.SENTRY, (player, sentence, speaker) -> {
 				if (OathTrailProgress.advance(player, step, "release", "ready"))
 					speaker.say("Już nie słyszę, jak nawołują przy drodze. "
@@ -113,11 +122,54 @@ public final class OathTrailQuest extends TrailQuest {
 							+ "Ktoś musi przypomnieć przechodniom, czyje imiona wyryto w kamieniu. Powiedz Wagabundusowi, że słowo zostało dotrzymane.");
 				else
 					remind(player, speaker);
-			}, "dotrzymane słowo", "dotrzymane slowo", "dotrzymanym słowie");
+			}, "dotrzymane słowo", "dotrzymane slowo", "dotrzymanym słowie",
+					"dotrzymałem obietnicy", "dotrzymałam obietnicy", "dowódca spoczywa z oddziałem");
 			break;
 		default:
 			throw new IllegalArgumentException("Not an oath quest");
 		}
+	}
+
+	private void addCommanderQuestions() {
+		npcs.get("Wagabundus").add(ConversationStates.ATTENDING,
+				Arrays.asList("Borzywoj", "co wiesz o Borzywoju", "kim był Borzywoj", "kim byl Borzywoj"),
+				(player, sentence, speaker) -> player.hasQuest(Step.OATH_WATCH.slot),
+				ConversationStates.ATTENDING, null, (player, sentence, speaker) -> {
+					if (player.isQuestCompleted(Step.OATH_TRUTH.slot))
+						speaker.say("Borzywoj wykonał rozkaz i został przy przeprawie do końca. Niesłusznie go oskarżono. Jego ludzie powinni poznać prawdę.");
+					else if (player.isQuestCompleted(Step.OATH_GRAVE.slot))
+						speaker.say("Napis na mogile przeczy temu, co mówi Wszemir. Samym domysłem nie oczyścimy imienia dowódcy. Amileusz potrzebuje jego ostatniego rozkazu.");
+					else if (player.isQuestCompleted(Step.OATH_WATCH.slot)
+							|| player.isQuestInState(Step.OATH_WATCH.slot, "report"))
+						speaker.say("A więc to na Borzywoja czekają. Amileusz zna stare oddziały i ich znaki. Może ustali, co stało się z dowódcą.");
+					else
+						speaker.say("Nie wiem jeszcze, kto dowodził tymi ludźmi. Najpierw porozmawiaj z wartownikami. Bez ich opowieści będziemy tylko zgadywać.");
+				});
+		npcs.get(OathTrailProgress.SENTRY).add(ConversationStates.ATTENDING,
+				Arrays.asList("nie znam go", "nie wiem kim jest", "nie znam Borzywoja", "nie"),
+				(player, sentence, speaker) -> player.isQuestInState(Step.OATH_WATCH.slot, "report"),
+				ConversationStates.ATTENDING,
+				"Może Wagabundus będzie wiedział więcej. Znajdziesz go na południe od Krakowa. Powiedz mu, że wciąż czekamy na dowódcę.", null);
+	}
+
+	private void addEvidenceQuestions() {
+		npcs.get("Amileusz").add(ConversationStates.ATTENDING,
+				Arrays.asList("zdrajca", "zdrada", "czy Borzywoj był zdrajcą"),
+				(player, sentence, speaker) -> player.hasQuest(Step.OATH_NAMES.slot),
+				ConversationStates.ATTENDING, null, (player, sentence, speaker) -> speaker.say(
+						player.isQuestCompleted(Step.OATH_TRUTH.slot)
+								? "Rozkaz potwierdza, że Borzywoj osłaniał odwrót. To nie była ucieczka. Ktoś osądził go, nie znając całej historii."
+								: "Tak zapisano przy jego nazwisku, ale zapis też może krzywdzić. Zanim go osądzimy, musimy znaleźć dowody."));
+		npcs.get("Amileusz").add(ConversationStates.ATTENDING,
+				Arrays.asList("znak na tarczy", "co oznacza ten znak", "trzy nacięcia", "trzy naciecia"),
+				(player, sentence, speaker) -> player.hasQuest(Step.OATH_NAMES.slot),
+				ConversationStates.ATTENDING, null, (player, sentence, speaker) -> speaker.say(
+						(OathTrailProgress.mask(player) & 1) != 0
+								? "Trzy nacięcia pod grotem włóczni. Taki znak nosili ludzie osłaniający dawną przeprawę. "
+										+ ((OathTrailProgress.mask(player) & 2) != 0
+												? "Imiona z kamienia potwierdzają, że to ten sam oddział."
+												: "Porównajmy jeszcze imiona poległych.")
+								: "Bez odrysu niewiele ci powiem. Obejrzyj resztki tarczy na zachód od Wszemira i zapamiętaj kształt znaku."));
 	}
 
 	private boolean report(Player player, EventRaiser speaker, String state) {
