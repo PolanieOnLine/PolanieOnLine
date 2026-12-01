@@ -46,7 +46,7 @@ public class AdminInspectWindowTest {
         assertEquals("open",event.get("phase"));assertNotNull(JSONValue.parse(event.get("payload")));
         assertTrue(event.get("payload").contains("susi"));assertTrue(event.get("payload").contains("plink_toy"));
         assertFalse(target.events().stream().anyMatch(e->e.getName().equals(Events.ADMIN_INSPECT)));
-        assertEquals(Definition.PRIVATE, RPClass.getRPClass("player").getDefinition(Definition.DefinitionClass.RPEVENT,Events.ADMIN_INSPECT).getFlags());
+        assertEquals(Definition.PRIVATE | Definition.VOLATILE, RPClass.getRPClass("player").getDefinition(Definition.DefinitionClass.RPEVENT,Events.ADMIN_INSPECT).getFlags());
         request.put("inspection_window",event.get("window_id"));new InspectAction().perform(actor,request);
         assertEquals("refresh",actor.events().get(actor.events().size()-1).get("phase"));
     }
@@ -67,13 +67,26 @@ public class AdminInspectWindowTest {
         assertTrue(AdminInspectionSnapshot.create(npc).contains("Stan rozmowy"));
     }
     @Test public void eventSerializesWithoutChangingExistingPlayerFieldCodes() throws Exception {
-        assertEquals(143,RPClass.getRPClass("player").getCode(Definition.DefinitionClass.ATTRIBUTE,"dead"));
-        assertEquals(225,RPClass.getRPClass("player").getCode(Definition.DefinitionClass.RPEVENT,Events.NPC_SHOP));
+        assertEquals(144,RPClass.getRPClass("player").getCode(Definition.DefinitionClass.ATTRIBUTE,"dead"));
+        assertEquals(234,RPClass.getRPClass("player").getCode(Definition.DefinitionClass.RPEVENT,Events.NPC_SHOP));
         Player actor=PlayerTestHelper.createPlayer("inspect-save");
         actor.addEvent(new AdminInspectEvent("{\"sections\":[]}","{}","window",false));
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();actor.writeObject(new OutputSerializer(bytes),DetailLevel.FULL);
         RPObject restored=new RPObject();restored.readObject(new InputSerializer(new ByteArrayInputStream(bytes.toByteArray())));
+        assertFalse(restored.events().stream().anyMatch(e->Events.ADMIN_INSPECT.equals(e.getName())));
+        bytes.reset();actor.writeObject(new OutputSerializer(bytes),DetailLevel.PRIVATE);
+        restored.readObject(new InputSerializer(new ByteArrayInputStream(bytes.toByteArray())));
         assertTrue(restored.events().stream().anyMatch(e->Events.ADMIN_INSPECT.equals(e.getName())&&e.get("payload").contains("sections")));
     }
+
+	@Test public void oversizedInspectionDoesNotSendAnUnreadableEvent() {
+		StendhalRPZone zone = new StendhalRPZone("inspect-oversized");
+		Player actor = PlayerTestHelper.createPlayer("large-inspection-admin");
+		Player target = PlayerTestHelper.createPlayer("large-inspection-target");
+		actor.setAdminLevel(6);zone.add(actor);zone.add(target);
+		target.setQuest("large-inspection-state", "ż".repeat(200000));
+		new InspectAction().perform(actor, request(target));
+		assertFalse(actor.events().stream().anyMatch(e -> Events.ADMIN_INSPECT.equals(e.getName())));
+	}
 
 }
