@@ -114,21 +114,24 @@ final class SaltMineProgress {
 					+ " w centralnej części kopalni.";
 		case SALT_RESCUE:
 			if ("brace".equals(state))
-				return "Podeprzyj strop rozpórkami ze skrzynki na południe od Radosta.";
+				return "Przynieś jedno polano na kliny. Podeprzyj nimi i rozpórkami ze skrzynki strop na południe od Radosta.";
 			if ("fight".equals(state))
 				return "Pokonaj solny szlam w chodniku na wschód od szybu, dalej za mokrymi linami.";
 			if ("report".equals(state))
 				return "Powiadom Radosta, że obaj górnicy dotrą do szybu. Powiedz: odcięci górnicy.";
 			int miners = mask(player, step, "report");
 			return "Wskaż drogę: "
-					+ ((miners & 1) == 0 ? "Bogdanowi we wschodnim odgałęzieniu niedaleko szybu" : "")
+					+ ((miners & 1) == 0 ? "Bogdanowi w dalszym chodniku na wschodzie" : "")
 					+ (miners == 0 ? " i " : "")
 					+ ((miners & 2) == 0 ? "Wojmirowi w odnodze prowadzącej dalej na północ" : "")
 					+ ". Powiedz: odcięci górnicy.";
 		case SALT_SAMPLE:
+			if (player.isQuestInState(step.slot, SaltMineSupplies.DELIVERY)
+					&& SaltMineSupplies.carriedSample(player) == null)
+				return "Próbka zaginęła. Weź jedną pustą butelkę i ponownie pobierz solankę z wypływu na południowy wschód od szybu.";
 			return "agrypin".equals(state)
 					? "Zanieś próbkę Agrypinowi w jego domu w Wieliczce. Powiedz: próbka solanki."
-					: "Pobierz próbkę z wypływu solanki w chodniku na południowy wschód od szybu.";
+					: "Weź jedną pustą butelkę i pobierz próbkę z wypływu solanki w chodniku na południowy wschód od szybu.";
 		case SALT_SOURCE:
 			if ("report".equals(state))
 				return "Wyjaśnij Radostowi, którędy płynie woda. Powiedz: stary zbiornik.";

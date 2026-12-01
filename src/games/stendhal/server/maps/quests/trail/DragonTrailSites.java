@@ -40,7 +40,7 @@ public final class DragonTrailSites implements ZoneConfigurator {
 				"wygasłe palenisko",
 				DragonTrailProgress.SOUTH,
 				34,
-				119,
+				108,
 				"item/campfires",
 				0,
 				2,
@@ -48,7 +48,7 @@ public final class DragonTrailSites implements ZoneConfigurator {
 				"traces",
 				null,
 				2,
-				"Pod popiołem zostały ślady kół i przewrócony kociołek. Wóz zatrzymał się przy ognisku, zanim wszystko spłonęło. Radowit siedzi kawałek obok, z ręką owiniętą szmatą."),
+				"Pod popiołem zostały ślady kół i przewrócony kociołek. Wóz zatrzymał się przy ognisku, zanim wszystko spłonęło. Radowit odczołgał się na południowy wschód stąd. Siedzi z dala od zgliszcz, z ręką owiniętą szmatą."),
 		CARGO(
 				"porzucony ładunek",
 				DragonTrailProgress.NORTH,
@@ -78,8 +78,8 @@ public final class DragonTrailSites implements ZoneConfigurator {
 		EGGS(
 				"skrzynia ze smoczymi jajami",
 				DragonTrailProgress.NORTH,
-				107,
-				41,
+				115,
+				18,
 				"item/pot/crate_small",
 				1,
 				2,
@@ -91,8 +91,8 @@ public final class DragonTrailSites implements ZoneConfigurator {
 		WASH(
 				"naczynie do obmycia jaj",
 				DragonTrailProgress.NORTH,
-				97,
-				43,
+				82,
+				48,
 				"item/pot/clay_pot",
 				0,
 				1,
@@ -179,7 +179,7 @@ public final class DragonTrailSites implements ZoneConfigurator {
 			addWitness(zone, DragonTrailProgress.GUIDE, 99, 43,
 					"Oto Ostrobor. Na jego nadgarstkach widać otarcia po linie.");
 		} else if (DragonTrailProgress.SOUTH.equals(name))
-			addWitness(zone, DragonTrailProgress.SURVIVOR, 31, 118,
+			addWitness(zone, DragonTrailProgress.SURVIVOR, 43, 116,
 					"Oto Radowit. Ma nadpalone ubranie i zabandażowaną rękę.");
 	}
 

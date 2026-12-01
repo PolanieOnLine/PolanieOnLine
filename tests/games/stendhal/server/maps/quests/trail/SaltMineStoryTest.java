@@ -235,6 +235,8 @@ public class SaltMineStoryTest {
 	@Test
 	public void wholeRescueUsesClickableTopicsAndRewardsOnlyOnce() {
 		ready(250);
+		give("polano", 1);
+		give("butelka", 1);
 		int xp = player.getXP();
 		shift();
 		accept("Radost", "odciętych górnikach");
@@ -307,6 +309,7 @@ public class SaltMineStoryTest {
 		assertTrue(use(Kind.ROPES));
 		assertEquals("report", player.getQuest(Step.SALT_SHIFT.slot));
 		before(Step.SALT_RESCUE);
+		give("polano", 1);
 		accept("Radost", "odcięci górnicy");
 		visit("górnik Bogdan");
 		say("górnik Bogdan", "odcięci górnicy");
@@ -459,6 +462,148 @@ public class SaltMineStoryTest {
 		assertFalse(player.hasQuest(Step.SALT_SOURCE.slot));
 		accept("Agrypin", "stary zbiornik");
 		assertEquals("channels;0", player.getQuest(Step.SALT_SOURCE.slot));
+	}
+
+	@Test
+	public void minersRequireExploringDifferentMineCorridors() {
+		SpeakerNPC foreman = NPCList.get().get("Radost");
+		SpeakerNPC bogdan = NPCList.get().get("górnik Bogdan");
+		SpeakerNPC wojmir = NPCList.get().get("górnik Wojmir");
+		assertTrue(foreman.squaredDistance(bogdan) > 16 * 16);
+		assertTrue(foreman.squaredDistance(wojmir) > 16 * 16);
+		assertTrue(bogdan.squaredDistance(wojmir) > 16 * 16);
+	}
+
+	private void give(String name, int amount) {
+		Item item = SingletonRepository.getEntityManager().getItem(name);
+		assertNotNull(name, item);
+		if (item instanceof StackableItem) ((StackableItem) item).setQuantity(amount);
+		assertTrue(player.equipToInventoryOnly(item));
+	}
+
+	private void fillBag() {
+		while (!player.getSlot("bag").isFull())
+			player.getSlot("bag").add(SingletonRepository.getEntityManager().getItem("miecz"));
+	}
+
+	@Test
+	public void bracingUsesOneLogOnlyWhenTheCurrentStageSucceeds() {
+		before(Step.SALT_RESCUE);
+		accept("Radost", "odcięci górnicy");
+		assertFalse(use(Kind.SUPPORT));
+		assertEquals("brace", player.getQuest(Step.SALT_RESCUE.slot));
+		give("polano", 2);
+		assertTrue(use(Kind.SUPPORT));
+		assertEquals("fight", player.getQuest(Step.SALT_RESCUE.slot));
+		assertEquals(1, player.getTotalNumberOf("polano"));
+		assertFalse(use(Kind.SUPPORT));
+		assertEquals(1, player.getTotalNumberOf("polano"));
+	}
+
+	@Test
+	public void brineBottleIsBoundDeliveredAndRewardedOnlyOnce() {
+		before(Step.SALT_SAMPLE);
+		accept("Radost", "próbka solanki");
+		assertFalse(use(Kind.SAMPLE));
+		assertEquals("sample", player.getQuest(Step.SALT_SAMPLE.slot));
+		give("butelka", 2);
+		assertTrue(use(Kind.SAMPLE));
+		assertEquals("agrypin;sample", player.getQuest(Step.SALT_SAMPLE.slot));
+		Item sample = player.getFirstEquipped("próbka solanki");
+		assertNotNull(sample);
+		assertEquals(player.getName(), sample.getBoundTo());
+		assertEquals(1, player.getTotalNumberOf("butelka"));
+		assertFalse(use(Kind.SAMPLE));
+		assertEquals(1, player.getTotalNumberOf("próbka solanki"));
+		visit("Agrypin");
+		say("Agrypin", "próbka solanki");
+		assertTrue(player.isQuestCompleted(Step.SALT_SAMPLE.slot));
+		assertEquals(0, player.getTotalNumberOf("próbka solanki"));
+		int xp = player.getXP();
+		say("Agrypin", "próbka solanki");
+		assertEquals(xp, player.getXP());
+	}
+
+	@Test
+	public void fullBagDoesNotConsumeAStackedBottleOrAdvanceTheQuest() {
+		before(Step.SALT_SAMPLE);
+		accept("Radost", "próbka solanki");
+		give("butelka", 2);
+		fillBag();
+		assertFalse(use(Kind.SAMPLE));
+		assertEquals("sample", player.getQuest(Step.SALT_SAMPLE.slot));
+		assertEquals(2, player.getTotalNumberOf("butelka"));
+		assertEquals(0, player.getTotalNumberOf("próbka solanki"));
+	}
+
+	@Test
+	public void oneBottleCanBeReplacedInAFullBag() {
+		before(Step.SALT_SAMPLE);
+		accept("Radost", "próbka solanki");
+		give("butelka", 1);
+		fillBag();
+		assertTrue(use(Kind.SAMPLE));
+		assertEquals(0, player.getTotalNumberOf("butelka"));
+		assertEquals(1, player.getTotalNumberOf("próbka solanki"));
+		assertTrue(player.getSlot("bag").isFull());
+	}
+
+	@Test
+	public void lostSamplesCanBeRecoveredAndTheCompassReturnsToTheSource() {
+		before(Step.SALT_SAMPLE);
+		accept("Radost", "próbka solanki");
+		give("butelka", 2);
+		assertTrue(use(Kind.SAMPLE));
+		player.drop("próbka solanki");
+		visit("Agrypin");
+		say("Agrypin", "próbka solanki");
+		assertFalse(player.isQuestCompleted(Step.SALT_SAMPLE.slot));
+		assertTrue(SaltMineSites.needed(player, Kind.SAMPLE));
+		assertTrue(TrailNavigationTargets.targets(player).stream().anyMatch(
+				goal -> SaltMineProgress.MINE.equals(goal.zone)
+						&& goal.x == Kind.SAMPLE.x && goal.y == Kind.SAMPLE.y));
+		assertTrue(use(Kind.SAMPLE));
+		visit("Agrypin");
+		say("Agrypin", "mam wieści");
+		assertTrue(player.isQuestCompleted(Step.SALT_SAMPLE.slot));
+	}
+
+	@Test
+	public void sourceRemainsUsableWhenTheSampleIsLostWithoutLeavingTheMine() {
+		before(Step.SALT_SAMPLE);
+		accept("Radost", "próbka solanki");
+		give("butelka", 2);
+		refreshScene();
+		SaltMineSites.Evidence source = ownedSource();
+		player.setPosition(source.getX(), source.getY() + 1);
+		assertTrue(source.onUsed(player));
+		refreshScene();
+		source = ownedSource();
+		assertFalse(TrailNavigationTargets.targets(player).stream().anyMatch(
+				goal -> SaltMineProgress.MINE.equals(goal.zone)
+						&& goal.x == Kind.SAMPLE.x && goal.y == Kind.SAMPLE.y));
+		assertTrue(player.drop("próbka solanki"));
+		assertEquals(zones.get(SaltMineProgress.MINE), source.getZone());
+		assertTrue(source.onUsed(player));
+		assertNotNull(player.getFirstEquipped("próbka solanki"));
+	}
+
+	private SaltMineSites.Evidence ownedSource() {
+		for (Entity entity : zones.get(SaltMineProgress.MINE).getEntitiesOfClass(SaltMineSites.Evidence.class)) {
+			SaltMineSites.Evidence evidence = (SaltMineSites.Evidence) entity;
+			if (evidence.kind == Kind.SAMPLE && PlayerPrivateScene.isOwnedBy(entity, player))
+				return evidence;
+		}
+		throw new AssertionError("Missing personal brine source");
+	}
+
+	@Test
+	public void playersWhoCollectedTheOldVirtualSampleCanStillCompleteIt() {
+		before(Step.SALT_SAMPLE);
+		player.setQuest(Step.SALT_SAMPLE.slot, "agrypin");
+		visit("Agrypin");
+		say("Agrypin", "próbka solanki");
+		assertTrue(player.isQuestCompleted(Step.SALT_SAMPLE.slot));
 	}
 
 	@Test

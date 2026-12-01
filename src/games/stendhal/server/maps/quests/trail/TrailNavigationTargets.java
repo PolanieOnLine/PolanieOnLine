@@ -56,6 +56,7 @@ public final class TrailNavigationTargets {
 			if (CoastTrailSites.needed(player, k)) add(player, goals, k.step, k.zone, k.x, k.y, k.name);
 		for (SaltMineSites.Kind k : SaltMineSites.Kind.values()) {
 			if (!SaltMineSites.needed(player, k)) continue;
+			if (k == SaltMineSites.Kind.SAMPLE && !SaltMineSupplies.needsSample(player)) continue;
 			for (Step step :
 					new Step[] {
 						Step.SALT_SHIFT,

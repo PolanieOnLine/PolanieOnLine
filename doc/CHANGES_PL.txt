@@ -9,6 +9,9 @@
 * Dodano do rozmów w głównej historii pytania „co dalej?” i „co mam zrobić?” oraz odpowiedzi na „mam wieści” i „wróciłem”. Dotychczasowe hasła nadal działają
 * Rozbudowano rozmowy o Borzywoju, przysiędze wartowników i odnalezionych śladach. Odpowiedzi zmieniają się wraz z postępem śledztwa
 * Uściślono wypowiedź Wojmira o powrocie do szybu i przekazaniu wiadomości Radostowi
+* Rozsunięto postacie i znaleziska w zadaniach Wieliczki, Smoczej Krainy i Kikareukin. Dialogi, wskazówki i kompas prowadzą do ich nowych miejsc
+* Zabezpieczenie stropu w Wieliczce wymaga jednego polana na kliny. Próbkę solanki pobiera się do jednej pustej butelki i zanosi jako przedmiot Agrypinowi. Zgubioną próbkę można pobrać ponownie
+* Przeciwnicy z głównej historii pojawiają się w bestiariuszu wśród anormalnych. Ich nazwy są odkrywane po pokonaniu ich samodzielnie lub wspólnie z innym graczem
 
 *klient i serwer*
 ---

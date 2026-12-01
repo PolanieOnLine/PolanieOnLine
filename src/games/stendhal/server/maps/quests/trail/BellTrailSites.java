@@ -81,10 +81,10 @@ public final class BellTrailSites implements ZoneConfigurator {
 		} else if (BellTrailProgress.ISLANDS.equals(zone.getName())) {
 			addNpc(zone, BellTrailProgress.LEADER, 108, 26, "youngsoldiernpc",
 					"Witosław dowodzi wyprawą. Wciąż nasłuchuje, choć nikt obok nic nie mówi.");
-			addNpc(zone, BellTrailProgress.SCHOLAR, 111, 26, "woodcutternpc",
-					"Borzęta podpiera się kosturem. Podartą nogawkę ma przesiąkniętą krwią.");
-			addNpc(zone, BellTrailProgress.INJURED, 113, 26, "youngsoldiernpc",
-					"Milan ma zabandażowany bark. Co chwilę sprawdza, czy ktoś stoi za nim.");
+			addNpc(zone, BellTrailProgress.SCHOLAR, 90, 18, "woodcutternpc",
+					"Borzęta odpoczywa przy kamiennym posągu i podpiera się kosturem. Podartą nogawkę ma przesiąkniętą krwią.");
+			addNpc(zone, BellTrailProgress.INJURED, 120, 29, "youngsoldiernpc",
+					"Milan schronił się pod palmami. Ma zabandażowany bark i co chwilę sprawdza, czy ktoś stoi za nim.");
 			for (Kind kind : Kind.values()) {
 				TrailSceneRegistry.prop(zone, "bell-evidence-" + kind.name(),
 						player -> needed(player, kind), () -> new Evidence(kind));

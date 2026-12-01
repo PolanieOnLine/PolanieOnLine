@@ -784,7 +784,7 @@ public final class TrailQuestLine {
 				200000,
 				3500,
 				"Borzęta rozpoznaje głos swojego zmarłego nauczyciela. Trzeba poznać prawdę o dzwonie.",
-				"Porozmawiaj z Borzętą w obozie wyprawy na wyspach Kikareukin o głosie z mgły.",
+				"Porozmawiaj z Borzętą przy kamiennym posągu na północny zachód od obozu na wyspach Kikareukin o głosie z mgły.",
 				BELL_CHAPTER,
 				3,
 				Region.KIKAREUKIN,

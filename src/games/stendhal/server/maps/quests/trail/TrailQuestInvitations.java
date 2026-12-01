@@ -130,7 +130,7 @@ public final class TrailQuestInvitations {
 		case BELL_WOUNDED:
 			return "Wieści od Witosława: Moi ludzie ledwo stoją, ale nie zostawię brata we mgle. Przyjdź do obozu na północno-wschodniej wyspie Kikareukin. Może ciebie wysłuchają.";
 		case BELL_VOICE:
-			return "Wieści od Borzęty: Witosław słyszy brata. Ja słyszę kogoś zupełnie innego. Przyjdź do naszego obozu na wyspach Kikareukin. Coś tu jest bardzo nie w porządku.";
+			return "Wieści od Borzęty: Witosław słyszy brata. Ja słyszę kogoś zupełnie innego. Czekam przy kamiennym posągu na północny zachód od naszego obozu na wyspach Kikareukin. Coś tu jest bardzo nie w porządku.";
 		case BELL_GUARD:
 			return "Wieści od Witosława: Wiem już, czyj głos słyszałem. Nie pójdę za nim drugi raz. Wróć do obozu na wyspach Kikareukin. Musimy uciszyć dzwon.";
 		case BELL_ESCAPE:

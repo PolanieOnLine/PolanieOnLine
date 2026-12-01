@@ -44,8 +44,8 @@ public final class SaltMineQuest extends TrailQuest {
 			}, "zaginiona zmiana", "zaginionej zmianie", "zaginioną zmianę");
 			break;
 		case SALT_RESCUE:
-			offer("Przy skrzynce zostały rozpórki. Podeprzyj nimi belkę, a potem rozpraw się ze szlamem, który zastępuje drogę. "
-					+ "Bogdan jest we wschodnim odgałęzieniu niedaleko szybu, Wojmir dalej na północ. Porozmawiaj z oboma i wskaż im zabezpieczone przejście.");
+			offer("Przynieś jedno polano i wytnij z niego kliny. Przy skrzynce zostały rozpórki, którymi podeprzesz belkę. Potem rozpraw się ze szlamem, który zastępuje drogę. "
+					+ "Bogdan jest w dalszym chodniku na wschodzie, Wojmir w odnodze na północ. Porozmawiaj z oboma i wskaż im zabezpieczone przejście.");
 			reply(step.npc, (p, s, n) -> {
 				if (report(p, n, "report"))
 					return;
@@ -61,7 +61,7 @@ public final class SaltMineQuest extends TrailQuest {
 							+ "Powiedz Radostowi, że jestem cały i wracam do szybu. Niech już się o mnie nie martwi.");
 			break;
 		case SALT_SAMPLE:
-			offer("W dalszej części chodnika, na południowy wschód od szybu, woda wciąż wypływa spod skały. Nabierz jej do naczynia. "
+			offer("Weź jedną pustą butelkę. W dalszej części chodnika, na południowy wschód od szybu, woda wciąż wypływa spod skały. Nabierz jej do butelki i dobrze ją zamknij. "
 					+ "Agrypin ma dom w południowo-wschodniej części Wieliczki. Pokaż mu #'próbkę solanki'. Może powie nam, co wlazło do kopalni.");
 			reply(step.npc, (p, s, n) -> request(p, n,
 					"Ludzie są bezpieczni, ale nie mogę posłać tu następnej zmiany. "
@@ -69,8 +69,19 @@ public final class SaltMineQuest extends TrailQuest {
 					"próbka solanki", "probka solanki", "próbkę solanki",
 					"próbce solanki");
 			reply(SaltMineProgress.SCHOLAR, (p, s, n) -> {
-				if (!report(p, n, "agrypin"))
+				if (!SaltMineProgress.active(p, step)
+						|| !p.isQuestInState(step.slot, 0, "agrypin")) {
 					remind(p, n);
+					return;
+				}
+				Item sample = SaltMineSupplies.carriedSample(p);
+				// Saves from before physical samples already recorded collecting it.
+				if (p.isQuestInState(step.slot, SaltMineSupplies.DELIVERY) && sample == null) {
+					n.say("Nie masz przy sobie próbki. Wróć do wypływu w kopalni i napełnij jeszcze jedną pustą butelkę. Bez solanki niczego nie zbadam.");
+					return;
+				}
+				if (sample != null && !p.drop(sample)) return;
+				complete(p, n, p.getQuest(step.slot));
 			}, "próbka solanki", "probka solanki", "próbkę solanki",
 					"próbce solanki");
 			break;
@@ -182,12 +193,18 @@ public final class SaltMineQuest extends TrailQuest {
 					"Radost czeka pod szybem. Poprosił o sprawdzenie podpory przy skrzynce i mokrych lin w pobliskim chodniku.");
 			break;
 		case SALT_RESCUE:
-			speaker.say(
-					"Najpierw podeprzyj strop i usuń szlam. Potem wskaż bezpieczną drogę Bogdanowi i Wojmirowi. Radost musi wiedzieć, że obaj wrócą.");
+			boolean atForeman = SaltMineProgress.FOREMAN.equals(TrailSceneRegistry.speakerName(speaker.getEntity()));
+			speaker.say(atForeman && player.isQuestInState(step.slot, "report")
+					? "Co z Bogdanem i Wojmirem? Powiedz mi o #'odciętych górnikach', jeśli obaj mogą już wrócić do szybu."
+					: SaltMineProgress.objective(player, step).replace(
+							"na południe od Radosta", atForeman ? "na południe stąd" : "na południe od Radosta"));
 			break;
 		case SALT_SAMPLE:
-			speaker.say(
-					"Pobierz wodę z dalszego wypływu i pokaż Agrypinowi #'próbkę solanki'. Bez tego będziemy tylko zgadywać.");
+			boolean atScholar = SaltMineProgress.SCHOLAR.equals(TrailSceneRegistry.speakerName(speaker.getEntity()));
+			speaker.say(atScholar && player.isQuestInState(step.slot, 0, "agrypin")
+					&& !SaltMineSupplies.needsSample(player)
+					? "Pokaż mi #'próbkę solanki'. Przyjrzę się tym drobinom."
+					: SaltMineProgress.objective(player, step));
 			break;
 		case SALT_SOURCE:
 			speaker.say(

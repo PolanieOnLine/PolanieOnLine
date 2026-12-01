@@ -23,7 +23,7 @@ public final class DragonTrailQuest extends TrailQuest {
 	protected void addDialogs() {
 		switch (step) {
 		case EMBER_CAMP:
-			offer("Obóz był kawałek na wschód stąd. Obejrzyj nadpaloną skrzynię i palenisko, potem porozmawiaj z Radowitem. "
+			offer("Nadpalona skrzynia została tuż za bramą. Od niej idź na północ do wygasłego paleniska. Radowit odczołgał się na wschód od zgliszcz. "
 					+ "Powiedz mu o #'spalonym obozie'. Ocalał z napadu, ale ledwo trzyma się na nogach. Wróć, gdy dowiesz się, co tam zaszło.");
 			reply(step.npc, (p, s, n) -> {
 				if (report(p, n))
@@ -91,7 +91,7 @@ public final class DragonTrailQuest extends TrailQuest {
 					"pojmanego przewodnika");
 			break;
 		case EMBER_EGGS:
-			offer("Herszt pilnuje skrzyni kawałek na północny wschód stąd. Pokonaj go i sprawdź ładunek obok. "
+			offer("Herszt trzyma wartę na polanie na wschód od kamiennej wieży, na północny wschód stąd. Pokonaj go, a potem szukaj skrzyni dalej na północ, przy skraju lasu. "
 					+ "Uważaj na skorupy. Jeśli ocalały, doniesiemy je razem do gniazda. Potem porozmawiajmy o #'skradzionym lęgu'.");
 			reply(step.npc, (p, s, n) -> {
 				if (report(p, n))
@@ -102,7 +102,7 @@ public final class DragonTrailQuest extends TrailQuest {
 			}, "skradziony lęg", "skradziony leg", "skradzionym lęgu");
 			break;
 		case EMBER_RETURN:
-			offer("Przy obozie stoi naczynie z wodą. Użyj środka od Wizariusza, żeby obmyć skorupy i zmienić zabrudzone opakowanie. "
+			offer("Przy drzewach na południowy zachód stąd stoi naczynie z wodą. Użyj środka od Wizariusza, żeby obmyć skorupy i zmienić zabrudzone opakowanie. "
 					+ "Gniazdo jest między kamieniami w południowo-zachodniej części północnych ziem. Najpierw rozbrój zostawione tam sidła, potem odłóż lęg. "
 					+ "Wróć do Racirada i powiedz o #'powrocie do gniazda'. Musi zatrzymać ludzi z pochodniami.");
 			reply(step.npc, (p, s, n) -> request(p, n,
@@ -173,7 +173,7 @@ public final class DragonTrailQuest extends TrailQuest {
 		switch (step) {
 		case EMBER_CAMP:
 			speaker.say(
-					"Obejrzyj skrzynię i palenisko przy południowym wejściu, a potem wysłuchaj Radowita. Racirad musi poznać całą historię obozu.");
+					"Obejrzyj skrzynię przy południowym wejściu i palenisko dalej na północ, a potem wysłuchaj Radowita na wschód od zgliszcz. Racirad musi poznać całą historię obozu.");
 			break;
 		case EMBER_TRANSPORT:
 			speaker.say(
@@ -191,11 +191,11 @@ public final class DragonTrailQuest extends TrailQuest {
 			break;
 		case EMBER_EGGS:
 			speaker.say(
-					"Herszt pilnuje skrzyni z jajami kawałek na północny wschód od Ostrobora. Pokonaj go, odzyskaj ładunek i wróć z wieściami o #'skradzionym lęgu'.");
+					"Herszt trzyma wartę na polanie na wschód od kamiennej wieży, na północny wschód od Ostrobora. Pokonaj go, poszukaj jaj dalej na północ przy skraju lasu i wróć z wieściami o #'skradzionym lęgu'.");
 			break;
 		case EMBER_RETURN:
 			speaker.say(
-					"Obmyj skorupy w obozie, usuń sidła przy dawnym lęgowisku i odłóż jaja. Racirad czeka na wieści przy południowym wejściu. Powiedz mu o #'powrocie do gniazda'.");
+					"Obmyj skorupy w naczyniu przy drzewach na południowy zachód od Ostrobora, usuń sidła przy dawnym lęgowisku i odłóż jaja. Racirad czeka na wieści przy południowym wejściu. Powiedz mu o #'powrocie do gniazda'.");
 			break;
 		default:
 			throw new IllegalArgumentException("Not a dragon story quest");
@@ -216,7 +216,7 @@ public final class DragonTrailQuest extends TrailQuest {
 					+ "Weź środek do obmycia skorup. Wystarczy dodać go do wody. Zanieś Raciradowi te wieści i zapytaj o #'pojmanego przewodnika'. Może wie, kto prowadził handlarzy.";
 		case EMBER_GUIDE:
 			return "Dziękuję. Kazali mi znaleźć stare lęgowisko. Mówili, że zabiorą tylko puste skorupy. "
-					+ "Kiedy zobaczyłem całe jaja, chciałem wrócić. Wtedy mnie związali. Herszt siedzi niedaleko, przy skrzyni. Porozmawiajmy o #'skradzionym lęgu'. Nie zostawię go tutaj.";
+					+ "Kiedy zobaczyłem całe jaja, chciałem wrócić. Wtedy mnie związali. Herszt pilnuje polany na wschód od kamiennej wieży. Skrzynię ukryli dalej na północ, przy skraju lasu. Porozmawiajmy o #'skradzionym lęgu'. Nie zostawię go tutaj.";
 		case EMBER_EGGS:
 			return "Chcieli odciągać dorosłe smoki od gniazd, a potem zabierać kolejne jaja. Ludzkie osady miały za to płacić. "
 					+ "Mamy dowód i mamy lęg. Pozostał #'powrót do gniazda', zanim Racirad zrobi coś, czego nie zdołamy odwrócić.";

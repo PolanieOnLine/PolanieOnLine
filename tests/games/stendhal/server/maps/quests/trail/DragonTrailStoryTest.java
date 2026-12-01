@@ -9,6 +9,7 @@ import org.junit.BeforeClass;
 import org.junit.After;
 import org.junit.Test;
 import games.stendhal.common.Level;
+import games.stendhal.server.core.navigation.NavigationGoal;
 import games.stendhal.common.tiled.LayerDefinition;
 import games.stendhal.server.core.config.zone.TMXLoader;
 import games.stendhal.server.core.engine.SingletonRepository;
@@ -548,6 +549,63 @@ public class DragonTrailStoryTest {
 	}
 
 	@Test
+	public void campEvidenceAndHuntersRequireSeparateSearches() {
+		SpeakerNPC survivor = NPCList.get().get(DragonTrailProgress.SURVIVOR);
+		SpeakerNPC guide = NPCList.get().get(DragonTrailProgress.GUIDE);
+		assertTrue("The survivor has crawled away from the abandoned crate",
+				Math.max(Math.abs(survivor.getX() - Kind.CRATE.x),
+						Math.abs(survivor.getY() - Kind.CRATE.y)) > 8);
+		assertTrue("The survivor must be sought beyond the burnt campfire",
+				Math.max(Math.abs(survivor.getX() - Kind.ASH.x),
+						Math.abs(survivor.getY() - Kind.ASH.y)) > 8);
+		assertTrue("Camp evidence must require looking around",
+				Math.max(Math.abs(Kind.CRATE.x - Kind.ASH.x),
+						Math.abs(Kind.CRATE.y - Kind.ASH.y)) > 8);
+		assertTrue("The captive and guard remain in the same camp",
+				Math.max(Math.abs(guide.getX() - Encounter.CAPTOR.x),
+						Math.abs(guide.getY() - Encounter.CAPTOR.y)) <= 4);
+		assertTrue("The chief has a separate post away from the captive",
+				Math.max(Math.abs(guide.getX() - Encounter.CHIEF.x),
+						Math.abs(guide.getY() - Encounter.CHIEF.y)) > 8);
+		assertTrue("The cache requires a search beyond the chief's post",
+				Math.max(Math.abs(Kind.EGGS.x - Encounter.CHIEF.x),
+						Math.abs(Kind.EGGS.y - Encounter.CHIEF.y)) > 8);
+		assertTrue("Egg washing takes place away from the prisoner's camp",
+				Math.max(Math.abs(Kind.WASH.x - guide.getX()),
+						Math.abs(Kind.WASH.y - guide.getY())) > 8);
+	}
+
+	@Test
+	public void movedEvidenceAndSurvivorMatchThePrivateSceneAndCompass() {
+		for (Kind kind : new Kind[] { Kind.ASH, Kind.EGGS, Kind.WASH }) {
+			before(kind.step);
+			player.setQuest(kind.step.slot, kind.state + (kind.bit == 0 ? "" : ";0"));
+			move(zones.get(kind.zone));
+			refreshScene();
+			assertTrue(kind.name + " compass", TrailNavigationTargets.targets(player).stream()
+					.anyMatch(goal -> kind.zone.equals(goal.zone) && goal.x == kind.x && goal.y == kind.y));
+			assertTrue(kind.name + " personal scene", player.getZone()
+					.getEntitiesOfClass(DragonTrailSites.Evidence.class).stream()
+					.anyMatch(prop -> PlayerPrivateScene.isOwnedBy(prop, player)
+							&& ((DragonTrailSites.Evidence) prop).kind == kind
+							&& prop.getX() == kind.x && prop.getY() == kind.y));
+		}
+		player.setQuest(Step.EMBER_CAMP.slot, "witness");
+		player.setQuest(Step.EMBER_RETURN.slot, "done");
+		move(zones.get(DragonTrailProgress.SOUTH));
+		refreshScene();
+		SpeakerNPC survivor = NPCList.get().get(DragonTrailProgress.SURVIVOR);
+		List<NavigationGoal> goals = TrailNavigationTargets.targets(player);
+		assertEquals(1, goals.size());
+		assertEquals(survivor.getX(), goals.get(0).x);
+		assertEquals(survivor.getY(), goals.get(0).y);
+		assertTrue(player.getZone().getEntitiesOfClass(SpeakerNPC.class).stream()
+				.anyMatch(npc -> PlayerPrivateScene.isOwnedBy(npc, player)
+						&& DragonTrailProgress.SURVIVOR.equals(TrailSceneRegistry.speakerName(npc))
+						&& npc.getX() == survivor.getX() && npc.getY() == survivor.getY()));
+	}
+
+	@Test
 	public void everyStoryObjectAndActorHasAnApproachOnNativeMaps()
 			throws Exception {
 		for (String zone : new String[] { DragonTrailProgress.SOUTH,
@@ -593,6 +651,8 @@ public class DragonTrailStoryTest {
 				SpeakerNPC npc = NPCList.get().get(name);
 				if (npc.getZone() != zones.get(zone))
 					continue;
+				assertTrue(name + " position", seen.contains(npc.getY() * w + npc.getX()));
+				assertEquals(name + " visible", 0, roof.getTileAt(npc.getX(), npc.getY()));
 				boolean approach = false;
 				for (int[] d : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 },
 						{ 0, -1 } })

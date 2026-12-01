@@ -19,7 +19,7 @@ final class DragonTrailProgress {
 
 	enum Encounter {
 		CAPTOR("strażnik łowców jaj", 99, 46, Step.EMBER_GUIDE, "guide"),
-		CHIEF("herszt łowców jaj", 104, 41, Step.EMBER_EGGS, "cache");
+		CHIEF("herszt łowców jaj", 119, 30, Step.EMBER_EGGS, "cache");
 
 		final String name, next;
 		final int x, y;
@@ -94,7 +94,7 @@ final class DragonTrailProgress {
 		player.setQuest(role.step.slot, role.next);
 		player.sendPrivateText(role == Encounter.CAPTOR
 				? "Strażnik nie zagrodzi już drogi. Ostrobor czeka przy obozowisku."
-				: "Herszt nie obroni już ładunku. W skrzyni obok jego stanowiska zostały jaja i zapiski handlarzy.");
+				: "Herszt nie obroni już ładunku. Skrzyni z jajami i zapiskami handlarzy szukaj na północ od jego stanowiska, przy skraju lasu.");
 	}
 
 	static String objective(Player p, Step step) {
@@ -102,14 +102,14 @@ final class DragonTrailProgress {
 		switch (step) {
 		case EMBER_CAMP:
 			if ("witness".equals(state))
-				return "Porozmawiaj z rannym Radowitem przy spalonym obozie, niedaleko południowego wejścia na Smocze Ziemie. Powiedz: spalony obóz.";
+				return "Porozmawiaj z rannym Radowitem na wschód od spalonego obozu, niedaleko południowego wejścia na Smocze Ziemie. Powiedz: spalony obóz.";
 			if ("report".equals(state))
 				return "Wróć do Racirada przy południowym wejściu na Smocze Ziemie. Powiedz: spalony obóz.";
 			int bits = traces(p);
 			return "Obejrzyj "
 					+ ((bits & 1) == 0 ? "nadpaloną skrzynię" : "")
 					+ (bits == 0 ? " i " : "")
-					+ ((bits & 2) == 0 ? "wygasłe palenisko obok skrzyni" : "")
+					+ ((bits & 2) == 0 ? "wygasłe palenisko na północ od skrzyni" : "")
 					+ " przy południowym wejściu na Smocze Ziemie.";
 		case EMBER_TRANSPORT:
 			return "cargo".equals(state)
@@ -125,13 +125,13 @@ final class DragonTrailProgress {
 					: "Porozmawiaj z uwolnionym Ostroborem w obozowisku łowców jaj, niedaleko kamiennej wieży na północnym wschodzie Smoczych Ziem. Powiedz: pojmany przewodnik.";
 		case EMBER_EGGS:
 			if ("fight".equals(state))
-				return "Pokonaj herszta łowców jaj, który pilnuje skrzyni na północny wschód od Ostrobora.";
+				return "Pokonaj herszta łowców jaj na polanie na wschód od kamiennej wieży, na północny wschód od Ostrobora.";
 			return "cache".equals(state)
-					? "Odzyskaj jaja ze skrzyni na wschód od miejsca, którego pilnował herszt łowców."
+					? "Odzyskaj jaja ze skrzyni przy skraju lasu, na północ od stanowiska herszta łowców."
 					: "Powiedz Ostroborowi, że jaja są odzyskane. Temat: skradziony lęg.";
 		case EMBER_RETURN:
 			if ("wash".equals(state))
-				return "Obmyj jaja w naczyniu z wodą obok Ostrobora, po zachodniej stronie obozu handlarzy. Użyj środka od Wizariusza.";
+				return "Obmyj jaja w naczyniu z wodą przy drzewach na południowy zachód od Ostrobora. Użyj środka od Wizariusza.";
 			if ("traps".equals(state))
 				return "Usuń sidła przy lęgowisku między kamieniami, w południowo-zachodniej części północnych Smoczych Ziem.";
 			return "nest".equals(state)

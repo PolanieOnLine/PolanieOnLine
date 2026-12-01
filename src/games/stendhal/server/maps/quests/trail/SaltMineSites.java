@@ -72,7 +72,7 @@ public final class SaltMineSites implements ZoneConfigurator {
 		}
 		addMiner(zone, SaltMineProgress.FOREMAN, 34, 80,
 				"Oto Radost. Sztygar pilnuje wejścia i nasłuchuje odgłosów z chodników.");
-		addMiner(zone, SaltMineProgress.BOGDAN, 43, 79,
+		addMiner(zone, SaltMineProgress.BOGDAN, 62, 77,
 				"Oto górnik Bogdan. Ma podarte ubranie i mocno ściska trzonek kilofa.");
 		addMiner(zone, SaltMineProgress.WOJMIR, 40, 54,
 				"Oto górnik Wojmir. Ostrożnie stawia nogi na mokrej posadzce.");
@@ -132,7 +132,9 @@ public final class SaltMineSites implements ZoneConfigurator {
 			return unmarked(player, Step.SALT_SHIFT, "marks", 2, "report")
 					|| unmarked(player, Step.SALT_RETURN, "verify", 2, "mayor");
 		case SAMPLE:
-			return at(player, Step.SALT_SAMPLE, "sample");
+			return SaltMineProgress.active(player, Step.SALT_SAMPLE)
+					&& (player.isQuestInState(Step.SALT_SAMPLE.slot, "sample")
+							|| player.isQuestInState(Step.SALT_SAMPLE.slot, SaltMineSupplies.DELIVERY));
 		case DRAINAGE:
 			return unmarked(player, Step.SALT_SOURCE, "channels", 1, "report");
 		case CHANNEL:
@@ -201,10 +203,10 @@ public final class SaltMineSites implements ZoneConfigurator {
 						"report")) {
 					changed = true;
 					text = "Podpora odsunęła się od stropu. Obok leżą wyrwane kliny, a w skrzynce zostało kilka rozpórek. Ktoś próbował zabezpieczyć przejście po wstrząsie.";
-				} else if (SaltMineProgress.advance(p, Step.SALT_RESCUE,
-						"brace", "fight")) {
+				} else if (at(p, Step.SALT_RESCUE, "brace")) {
+					if (!SaltMineSupplies.brace(p)) return false;
 					changed = true;
-					text = "Wyciągasz rozpórki ze skrzynki i wsuwasz je pod belkę. Po dobiciu klinów strop przestaje trzeszczeć. W dalszej części chodnika wciąż porusza się solny szlam.";
+					text = "Rozszczepiasz polano na kliny. Wyciągasz rozpórki ze skrzynki i wsuwasz je pod belkę. Po dobiciu klinów strop przestaje trzeszczeć. W dalszej części chodnika wciąż porusza się solny szlam.";
 				} else if (SaltMineProgress.mark(p, Step.SALT_RETURN, "verify",
 						1, "mayor")) {
 					changed = true;
@@ -223,9 +225,10 @@ public final class SaltMineSites implements ZoneConfigurator {
 				}
 				break;
 			case SAMPLE:
-				changed = SaltMineProgress.advance(p, Step.SALT_SAMPLE,
-						"sample", "agrypin");
-				text = "Pobierasz trochę solanki do szczelnego naczynia. Na dnie porusza się jasna zawiesina, choć ręka już się nie trzęsie. Trzeba pokazać to Agrypinowi.";
+				if (!SaltMineSupplies.needsSample(p)) break;
+				changed = SaltMineSupplies.collect(p);
+				if (!changed) return false;
+				text = "Napełniasz butelkę solanką i szczelnie ją zamykasz. Na dnie porusza się jasna zawiesina, choć ręka już się nie trzęsie. Próbka trafia do twojego plecaka. Trzeba pokazać ją Agrypinowi.";
 				break;
 			case DRAINAGE:
 				changed = SaltMineProgress.mark(p, Step.SALT_SOURCE, "channels",

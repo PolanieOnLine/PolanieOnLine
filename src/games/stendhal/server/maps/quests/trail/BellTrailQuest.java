@@ -44,7 +44,7 @@ public final class BellTrailQuest extends TrailQuest {
 			}, "wyprawa", "wyprawę", "wyprawe", "wyprawie");
 			break;
 		case BELL_WOUNDED:
-			offer("Borzęta siedzi przy skrzyni, Milan kawałek obok. Zapytaj obu o #'rannych'. "
+			offer("Borzęta odpoczywa przy kamiennym posągu na północny zachód od obozu. Milan schronił się pod palmami na wschodzie. Zapytaj obu o #'rannych'. "
 					+ "Mnie już nie chcą słuchać. Uważają, że powinienem zostawić brata.");
 			reply(step.npc, (p, s, n) -> {
 				if (!report(p, n)) {
@@ -60,7 +60,7 @@ public final class BellTrailQuest extends TrailQuest {
 							+ "Umarł przy mnie, więc wiem, że nie stoi za dzwonem. "
 							+ (p.isQuestInState(step.slot, "report")
 									? "Opowiedz Witosławowi, co usłyszałeś od nas obu. Może wreszcie nas posłucha."
-									: "Milan też kogoś słyszał. Zapytaj go."));
+									: "Milan też kogoś słyszał. Odpoczywa pod palmami na wschód od obozu. Zapytaj go."));
 				} else {
 					remind(p, n);
 				}
@@ -72,7 +72,7 @@ public final class BellTrailQuest extends TrailQuest {
 							+ "Gdy ruszyłem za głosem, coś uderzyło mnie w bark. "
 							+ (p.isQuestInState(step.slot, "report")
 									? "Powiedz Witosławowi, że chcę wrócić do prawdziwego dziecka."
-									: "Porozmawiaj jeszcze z Borzętą. On też kogoś słyszał."));
+									: "Porozmawiaj jeszcze z Borzętą przy kamiennym posągu na północny zachód od obozu. On też kogoś słyszał."));
 				} else {
 					remind(p, n);
 				}
@@ -93,7 +93,7 @@ public final class BellTrailQuest extends TrailQuest {
 		case BELL_GUARD:
 			offer("Dzwon wiążą dwa kamienie ze znakami. Jeden leży na południowym brzegu wyspy, na zachód od dzwonu. "
 					+ "Drugi jest na północno-wschodnim skraju wyspy. Rozłącz je, zanim podejdziesz do strażnika. "
-					+ "Potem opuść dzwon z mocowania. Ja zostanę z rannymi. Wróć do mnie, gdy zrobi się cicho.");
+					+ "Potem opuść dzwon z mocowania. Ja zaczekam przy zbiórce rannych. Wróć do mnie, gdy zrobi się cicho.");
 			reply(step.npc, (p, s, n) -> {
 				if (!report(p, n)) {
 					request(p, n,
@@ -103,7 +103,7 @@ public final class BellTrailQuest extends TrailQuest {
 			}, "milczący dzwon", "milczacy dzwon", "milczącym dzwonie");
 			break;
 		case BELL_ESCAPE:
-			offer("Przy skrzyni obok mnie jest #'zbiórka rannych'. Poprowadź ich na zachód, przez trzy postoje przy paleniskach. "
+			offer("Ranni zbiorą się przy skrzyni obok mnie. To nasza #'zbiórka rannych'. Poprowadź ich na zachód, przez trzy postoje przy paleniskach. "
 					+ "Nie biegnij. Jeśli coś zagrodzi drogę, pozwól im odpocząć i wróć po nich. Potem powiadom Festris o #'powrocie wyprawy'.");
 			reply(step.npc, (p, s, n) -> request(p, n,
 					"Spakowaliśmy, co uniesiemy. Borzęta ledwo stawia nogę, a Milan nie utrzyma nawet tarczy. "
@@ -178,10 +178,10 @@ public final class BellTrailQuest extends TrailQuest {
 				} else {
 					int heard = BellTrailProgress.counter(player, step);
 					speaker.say(heard == 1
-							? "Milan jest przy skrzyniach w obozie. Zapytaj go, kogo usłyszał."
+							? "Milan odpoczywa pod palmami na wschód od obozu. Zapytaj go, kogo usłyszał."
 							: heard == 2
-									? "Borzęta jest przy skrzyniach w obozie. Jego też warto wysłuchać."
-									: "Borzęta i Milan są przy skrzyniach w obozie. Porozmawiaj z oboma. Każdy słyszy tu kogoś innego.");
+									? "Borzęta odpoczywa przy kamiennym posągu na północny zachód od obozu. Jego też warto wysłuchać."
+									: "Borzęta odpoczywa przy kamiennym posągu na północny zachód od obozu, a Milan pod palmami na wschodzie. Porozmawiaj z oboma. Każdy słyszy tu kogoś innego.");
 				}
 				break;
 			case BELL_VOICE:

@@ -121,13 +121,14 @@ final class BellTrailProgress {
 				return "Opowiedz Witosławowi w obozie na północno-wschodniej wyspie Kikareukin, co usłyszeli ranni. Powiedz: ranni.";
 			}
 			int heard = counter(player, step);
-			String witnesses = heard == 1 ? "z Milanem" : heard == 2
-					? "z Borzętą" : "z Borzętą i Milanem";
+			String witnesses = heard == 1 ? "z Milanem pod palmami na wschód od obozu"
+					: heard == 2 ? "z Borzętą przy kamiennym posągu na północny zachód od obozu"
+							: "z Borzętą przy kamiennym posągu na północny zachód od obozu i z Milanem pod palmami na wschód od obozu";
 			return "Porozmawiaj " + witnesses
-					+ " przy skrzyniach w obozie na północno-wschodniej wyspie Kikareukin. Powiedz: ranni.";
+					+ " na północno-wschodniej wyspie Kikareukin. Powiedz: ranni.";
 		case BELL_VOICE:
 			return "report".equals(state)
-					? "Pokaż Borzęcie zapiski i opowiedz o pustym dzwonie. Czeka przy skrzyniach w obozie na północno-wschodniej wyspie Kikareukin. Powiedz: głos z mgły."
+					? "Pokaż Borzęcie zapiski i opowiedz o pustym dzwonie. Czeka przy kamiennym posągu na północny zachód od obozu, na północno-wschodniej wyspie Kikareukin. Powiedz: głos z mgły."
 					: "Sprawdź skrzynię z zapiskami na zachodnim skraju wyspy, kamień z napisem na północy "
 							+ "oraz stary dzwon na południowy wschód od obozu rannych.";
 		case BELL_GUARD:

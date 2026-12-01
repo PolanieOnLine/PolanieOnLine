@@ -5,6 +5,10 @@ import static utilities.SpeakerNPCTestHelper.getReply;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Queue;
+import java.util.Set;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +17,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import games.stendhal.common.Level;
+import games.stendhal.common.tiled.LayerDefinition;
 import games.stendhal.server.core.navigation.NavigationGoal;
 import games.stendhal.common.tiled.StendhalMapStructure;
 import games.stendhal.server.core.config.zone.TMXLoader;
@@ -241,11 +246,19 @@ public class BellTrailStoryTest {
 			String objective = TrailQuestLine.objective(player, Step.BELL_WOUNDED.slot);
 			assertTrue(objective, objective.contains(heard == 1 ? "Milanem" : "Borzętą"));
 			assertFalse(objective, objective.contains(heard == 1 ? "Borzętą" : "Milanem"));
+			SpeakerNPC remaining = NPCList.get().get(heard == 1 ? "Milan" : "Borzęta");
+			List<NavigationGoal> goals = TrailNavigationTargets.targets(player);
+			assertEquals(1, goals.size());
+			assertEquals(remaining.getX(), goals.get(0).x);
+			assertEquals(remaining.getY(), goals.get(0).y);
+			assertTrue(objective, objective.contains(heard == 1 ? "pod palmami" : "przy kamiennym posągu"));
 			for (String name : new String[] { "Borzęta", "Milan" }) {
 				assertTrue(name + " should remain in the camp", islands.getNPCList().stream()
 						.filter(npc -> npc instanceof SpeakerNPC)
 						.anyMatch(npc -> name.equals(TrailSceneRegistry.speakerName((SpeakerNPC) npc))
-								&& PlayerPrivateScene.canInteract(player, npc)));
+								&& PlayerPrivateScene.canInteract(player, npc)
+								&& npc.getX() == NPCList.get().get(name).getX()
+								&& npc.getY() == NPCList.get().get(name).getY()));
 			}
 		}
 	}
@@ -440,6 +453,43 @@ public class BellTrailStoryTest {
 	}
 
 	@Test
+	public void expeditionMembersWaitAtSeparateShelters() {
+		for (String first : new String[] { "Witosław", "Borzęta", "Milan" }) {
+			for (String second : new String[] { "Witosław", "Borzęta", "Milan" }) {
+				if (first.equals(second)) {
+					continue;
+				}
+				SpeakerNPC a = NPCList.get().get(first), b = NPCList.get().get(second);
+				assertTrue(first + " and " + second + " require separate visits",
+						Math.max(Math.abs(a.getX() - b.getX()),
+								Math.abs(a.getY() - b.getY())) > 8);
+			}
+		}
+	}
+
+	@Test
+	public void legacyConvoyCheckpointsStillRestoreBothWounded() {
+		before(Step.BELL_ESCAPE);
+		for (String state : new String[] { "escort;0", "escort;1", "ambush;1", "escort;2" }) {
+			for (BellTrailEscort escort : BellTrailEscort.group(player)) {
+				islands.remove(escort);
+			}
+			player.setQuest(Step.BELL_ESCAPE.slot, state);
+			assertTrue(use(Kind.ASSEMBLY));
+			assertEquals(state, player.getQuest(Step.BELL_ESCAPE.slot));
+			int checkpoint = BellTrailProgress.counter(player, Step.BELL_ESCAPE);
+			List<BellTrailEscort> group = BellTrailEscort.group(player);
+			assertEquals(2, group.size());
+			for (int number = 0; number < 2; number++) {
+				int expectedY = BellTrailProgress.ROUTE[checkpoint][1] + number;
+				assertTrue(group.stream().anyMatch(escort ->
+						escort.getX() == BellTrailProgress.ROUTE[checkpoint][0]
+								&& escort.getY() == expectedY));
+			}
+		}
+	}
+
+	@Test
 	public void investigationAndBindingStonesAreSpreadAcrossTheIsland() {
 		assertTrue("The expedition left its notes away from the current camp",
 				Math.abs(Kind.LOG.x - Kind.ASSEMBLY.x) >= 24);
@@ -478,10 +528,42 @@ public class BellTrailStoryTest {
 		map.build();
 		islands.addCollisionLayer(islands.getName() + ".collision",
 				map.getLayer("collision"));
+		LayerDefinition collision = map.getLayer("collision");
+		int width = collision.getWidth(), height = collision.getHeight();
+		Set<Integer> reachable = new HashSet<>();
+		Queue<Integer> pending = new ArrayDeque<>();
+		reachable.add(9 * width + 93);
+		pending.add(9 * width + 93);
+		while (!pending.isEmpty()) {
+			int current = pending.remove();
+			for (int[] direction : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) {
+				int x = current % width + direction[0], y = current / width + direction[1];
+				if (x >= 0 && x < width && y >= 0 && y < height
+						&& collision.getTileAt(x, y) == 0 && reachable.add(y * width + x)) {
+					pending.add(y * width + x);
+				}
+			}
+		}
 		for (Kind kind : Kind.values()) {
+			assertTrue(kind.name + " reachable from the northern entry", reachable.contains(kind.y * width + kind.x));
+			assertTrue(kind.name + " approach", reachable.contains((kind.y + 1) * width + kind.x));
 			assertFalse(kind.name, islands.collides(kind.x, kind.y));
-			assertFalse(kind.name, Path.searchPath(islands, 109, 28, kind.x,
+			assertFalse(kind.name, Path.searchPath(islands, 93, 9, kind.x,
 					kind.y, 200).isEmpty());
+		}
+		for (String name : new String[] { "Witosław", "Borzęta", "Milan" }) {
+			SpeakerNPC npc = NPCList.get().get(name);
+			assertFalse(name + " position", islands.collides(npc.getX(), npc.getY()));
+			assertTrue(name + " reachable from the northern entry", reachable.contains(npc.getY() * width + npc.getX()));
+			assertEquals(name + " visible", 0, map.getLayer("3_roof").getTileAt(npc.getX(), npc.getY()));
+			assertFalse(name + " reachable from the northern entry", Path.searchPath(
+					islands, 93, 9, npc.getX(), npc.getY() + 1, 200).isEmpty());
+			assertFalse(name + " conversation approach", islands.collides(npc.getX(), npc.getY() + 1));
+		}
+		for (int[] checkpoint : BellTrailProgress.ROUTE) {
+			for (int number = 0; number < 2; number++) {
+				assertFalse("Convoy checkpoint", islands.collides(checkpoint[0], checkpoint[1] + number));
+			}
 		}
 		for (Encounter role : Encounter.values()) {
 			for (int x = role.x; x < role.x + 3; x++) {
