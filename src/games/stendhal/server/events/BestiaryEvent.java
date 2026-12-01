@@ -16,7 +16,9 @@ import static games.stendhal.common.constants.Events.BESTIARY;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.log4j.Logger;
 
@@ -24,6 +26,7 @@ import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.rule.EntityManager;
 import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.quests.trail.TrailCreatureVariants;
 import marauroa.common.game.Definition;
 import marauroa.common.game.Definition.Type;
 import marauroa.common.game.RPClass;
@@ -90,7 +93,7 @@ public class BestiaryEvent extends RPEvent {
 
 		final StringBuilder formatted = new StringBuilder();
 
-		if (player.hasSlot("!kills")) {
+		if (player.hasSlot("!kills") && player.getSlot("!kills").size() > 0) {
 			String killString = player.getSlot("!kills").getFirst().toAttributeString();
 			final char firstChar = killString.charAt(0);
 			final char lastChar = killString.charAt(killString.length() - 1);
@@ -102,8 +105,6 @@ public class BestiaryEvent extends RPEvent {
 			if (lastChar == ']') {
 				killString = killString.substring(0, killString.length() - 1);
 			}
-
-			final EntityManager em = SingletonRepository.getEntityManager();
 
 			for (String k: killString.split("\\]\\[")) {
 				boolean shared = false;
@@ -133,38 +134,47 @@ public class BestiaryEvent extends RPEvent {
 					logger.warn("Kill count value for creature \"" + count[1] + "\" not numeric");
 				}
 			}
+		}
 
-			// place rare & abnormal enemies in separate lists if entity is not immortal
-			for (final Creature e: em.getCreatures()) {
-				if (!e.isImmortal()) {
-					if (e.isRare()) {
-						rareEnemies.add(e);
-					} else if (e.isAbnormal()) {
-						abnormalEnemies.add(e);
-					} else {
-						standardEnemies.add(e);
-					}
+		// Story combatants are catalogued separately from native map templates.
+		final Set<String> names = new HashSet<>();
+		for (final Creature enemy : TrailCreatureVariants.getBestiaryCreatures()) {
+			if (names.add(enemy.getName())) {
+				abnormalEnemies.add(enemy);
+			}
+		}
+
+		final EntityManager em = SingletonRepository.getEntityManager();
+		// Place rare & abnormal enemies in separate lists if entity is not immortal.
+		for (final Creature e: em.getCreatures()) {
+			if (!e.isImmortal() && names.add(e.getName())) {
+				if (e.isRare()) {
+					rareEnemies.add(e);
+				} else if (e.isAbnormal()) {
+					abnormalEnemies.add(e);
+				} else {
+					standardEnemies.add(e);
 				}
 			}
+		}
 
-			// sort alphabetically
-			final Comparator<Creature> sorter = new Comparator<Creature>() {
-				@Override
-				public int compare(final Creature c1, final Creature c2) {
-					return (c1.getName().toLowerCase().compareTo(c2.getName().toLowerCase()));
-				}
-			};
-			Collections.sort(standardEnemies, sorter);
-			Collections.sort(rareEnemies, sorter);
-			Collections.sort(abnormalEnemies, sorter);
+		// sort alphabetically
+		final Comparator<Creature> sorter = new Comparator<Creature>() {
+			@Override
+			public int compare(final Creature c1, final Creature c2) {
+				return (c1.getName().toLowerCase().compareTo(c2.getName().toLowerCase()));
+			}
+		};
+		Collections.sort(standardEnemies, sorter);
+		Collections.sort(rareEnemies, sorter);
+		Collections.sort(abnormalEnemies, sorter);
 
-			formatted.append(getFormattedString(standardEnemies));
-			if (includeRare) {
-				formatted.append(";" + getFormattedString(rareEnemies));
-			}
-			if (includeAbnormal) {
-				formatted.append(";" + getFormattedString(abnormalEnemies));
-			}
+		formatted.append(getFormattedString(standardEnemies));
+		if (includeRare) {
+			formatted.append(";" + getFormattedString(rareEnemies));
+		}
+		if (includeAbnormal) {
+			formatted.append(";" + getFormattedString(abnormalEnemies));
 		}
 
 		put("enemies", formatted.toString());

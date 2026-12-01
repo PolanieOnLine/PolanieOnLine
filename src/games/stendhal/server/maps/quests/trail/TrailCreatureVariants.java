@@ -1,10 +1,12 @@
 /* Copyright (C) 2026 - PolanieOnLine; GPL version 2 or later. */
 package games.stendhal.server.maps.quests.trail;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 
 import com.google.common.collect.ImmutableList;
@@ -20,7 +22,7 @@ import marauroa.common.game.RPSlot;
  * Detached story variants of native monsters, never global creature
  * definitions.
  */
-final class TrailCreatureVariants {
+public final class TrailCreatureVariants {
 	private static final Map<String, Spec> VARIANTS = new LinkedHashMap<>();
 	static {
 		register(new Spec("strażnik składu", "bandyta",
@@ -222,6 +224,20 @@ final class TrailCreatureVariants {
 
 	private static void register(Spec spec) {
 		VARIANTS.put(spec.name, spec);
+	}
+
+	/**
+	 * Returns detached combat templates for the abnormal bestiary category.
+	 * These copies never enter the global creature or map marker registry.
+	 *
+	 * @return fresh story opponent templates
+	 */
+	public static List<Creature> getBestiaryCreatures() {
+		List<Creature> creatures = new ArrayList<>();
+		for (String name : VARIANTS.keySet()) {
+			creatures.add(create(name));
+		}
+		return creatures;
 	}
 
 	static Creature create(String name) {
