@@ -1,5 +1,21 @@
 ## Changelog
 ---------
+1.44.1
+*zadania i świat*
+---
+* Poprawiono zaproszenia i wskazówki do zadań Pietrka i Adasia. Prowadzą teraz do domku bohaterów na południu Zakopanego
+* Wartownik z głównej historii pod Krakowem nosi teraz imię Wszemir. Usunięto konflikt z Wszeborem z Tatr, który mógł zakłócać rozmowy i przebieg zadań
+* Poprawiono przypomnienia w historii poległych wartowników. Uwzględniają zebrane dowody i aktualny etap zadania, a Wszemir nie mówi już o sobie jak o innej osobie
+* Dodano do rozmów w głównej historii pytania „co dalej?” i „co mam zrobić?” oraz odpowiedzi na „mam wieści” i „wróciłem”. Dotychczasowe hasła nadal działają
+* Rozbudowano rozmowy o Borzywoju, przysiędze wartowników i odnalezionych śladach. Odpowiedzi zmieniają się wraz z postępem śledztwa
+* Uściślono wypowiedź Wojmira o powrocie do szybu i przekazaniu wiadomości Radostowi
+
+*klient i serwer*
+---
+* Poprawiono wyświetlanie mielerza i unoszącego się nad nim dymu przy Smolisławie względem postaci w kliencie Java i webkliencie
+* Naprawiono błąd, który mógł blokować wybór postaci i logowanie po użyciu administracyjnego okna „Zbadaj” na obiekcie zawierającym dużo danych. Zbyt duży podgląd jest teraz zastępowany komunikatem
+
+
 1.44
 *zadania i świat*
 ---
