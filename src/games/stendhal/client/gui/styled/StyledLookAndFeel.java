@@ -15,6 +15,7 @@ package games.stendhal.client.gui.styled;
 import java.awt.Toolkit;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.security.CodeSource;
 
 import javax.swing.KeyStroke;
 import javax.swing.UIDefaults;
@@ -34,10 +35,14 @@ public class StyledLookAndFeel extends MetalLookAndFeel {
 	private static final String pkg = "games.stendhal.client.gui.styled.";
 
 	private final Style style;
+	private final transient ClassLoader uiClassLoader;
 
 	public StyledLookAndFeel(Style style) {
 		super();
 		this.style = style;
+		CodeSource source = StyledLookAndFeel.class.getProtectionDomain().getCodeSource();
+		ClassLoader parent = StyledLookAndFeel.class.getClassLoader();
+		uiClassLoader = source == null ? parent : new StyledUiClassLoader(source.getLocation(), parent);
 	}
 
 	@Override
@@ -45,6 +50,9 @@ public class StyledLookAndFeel extends MetalLookAndFeel {
 		super.initClassDefaults(table);
 
 		Object[] uiDefaults = {
+			// Older launchers bundle only part of this package. Swing must load
+			// all delegates and package-private painting helpers from the client.
+			"ClassLoader", uiClassLoader,
 			// Provide access to the style for the components
 			"StendhalStyle", style,
 			// The component UIs

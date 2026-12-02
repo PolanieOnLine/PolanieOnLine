@@ -371,8 +371,6 @@ public final class stendhal {
 			logger.error("Failed to set Look and Feel", e);
 			}
 
-			UIManager.getLookAndFeelDefaults().put("ClassLoader", stendhal.class.getClassLoader());
-
 			final SoundSystemFacade soundSystem = ClientSoundSystem.create();
 			final Profile profile = Profile.createFromCommandline(args);
 
