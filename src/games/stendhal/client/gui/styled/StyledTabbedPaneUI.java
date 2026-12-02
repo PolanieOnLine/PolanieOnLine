@@ -30,6 +30,9 @@ import games.stendhal.common.MathHelper;
  * UI delegate for JTabbedPanes.
  */
 public class StyledTabbedPaneUI extends BasicTabbedPaneUI {
+	/** Per-pane horizontal label margin, shared across launcher class loaders. */
+	public static final String TAB_LABEL_MARGIN_PROPERTY = "stendhal.tabLabelMargin";
+
 	private final Style style;
 
 	/**
@@ -126,6 +129,18 @@ public class StyledTabbedPaneUI extends BasicTabbedPaneUI {
 		tabInsets = (Insets) tabInsets.clone();
 		tabInsets.left = margin;
 		tabInsets.right = margin;
+	}
+
+	@Override
+	protected Insets getTabInsets(int tabPlacement, int tabIndex) {
+		Insets insets = super.getTabInsets(tabPlacement, tabIndex);
+		Object margin = tabPane.getClientProperty(TAB_LABEL_MARGIN_PROPERTY);
+		if (margin instanceof Integer) {
+			insets = (Insets) insets.clone();
+			insets.left = (Integer) margin;
+			insets.right = (Integer) margin;
+		}
+		return insets;
 	}
 
 	@Override

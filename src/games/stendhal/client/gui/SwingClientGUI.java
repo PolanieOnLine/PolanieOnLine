@@ -48,7 +48,6 @@ import javax.swing.KeyStroke;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.plaf.TabbedPaneUI;
 
 import org.apache.log4j.Logger;
 
@@ -355,10 +354,7 @@ class SwingClientGUI implements J2DClientGUI {
 		JTabbedPane tabs = new JTabbedPane(SwingConstants.BOTTOM);
 		// Adjust the Tab Width, if we can. The default is pretty if there's
 		// space, but in the column there are no pixels to waste.
-		TabbedPaneUI ui = tabs.getUI();
-		if (ui instanceof StyledTabbedPaneUI) {
-			((StyledTabbedPaneUI) ui).setTabLabelMargins(1);
-		}
+		tabs.putClientProperty(StyledTabbedPaneUI.TAB_LABEL_MARGIN_PROPERTY, 1);
 		tabs.setFocusable(false);
 		tabs.add("Przyjaciele", buddyPane);
 
