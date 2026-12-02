@@ -9,7 +9,11 @@ final class StyledUiClassLoader extends URLClassLoader {
 	private static final String STYLE_PACKAGE = "games.stendhal.client.gui.styled.";
 
 	StyledUiClassLoader(URL location, ClassLoader parent) {
-		super(new URL[] {location}, parent);
+		// The look and feel may come from a small update JAR. Unchanged delegates
+		// and helpers remain in older updates or the base client. Preserve their
+		// complete search path and its newest-first order, excluding the starter.
+		super(parent instanceof URLClassLoader
+				? ((URLClassLoader) parent).getURLs() : new URL[] {location}, parent);
 	}
 
 	@Override

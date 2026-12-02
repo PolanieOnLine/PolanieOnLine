@@ -15,7 +15,7 @@
 
 *klient i serwer*
 ---
-* Naprawiono białe tło i nieprawidłowe wyświetlanie paneli klienta Java po aktualizacji z użyciem aktualizatora 1.44
+* Naprawiono białe tło i nieprawidłowe wyświetlanie paneli klienta Java po aktualizacji z użyciem aktualizatora 1.44, także przy pobieraniu kolejnych poprawek
 * Poprawiono wyświetlanie mielerza i unoszącego się nad nim dymu przy Smolisławie względem postaci w kliencie Java i webkliencie
 * Naprawiono błąd, który mógł blokować wybór postaci i logowanie po użyciu administracyjnego okna „Zbadaj” na obiekcie zawierającym dużo danych. Zbyt duży podgląd jest teraz zastępowany komunikatem
 
