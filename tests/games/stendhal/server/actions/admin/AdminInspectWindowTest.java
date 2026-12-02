@@ -79,14 +79,41 @@ public class AdminInspectWindowTest {
         assertTrue(restored.events().stream().anyMatch(e->Events.ADMIN_INSPECT.equals(e.getName())&&e.get("payload").contains("sections")));
     }
 
-	@Test public void oversizedInspectionDoesNotSendAnUnreadableEvent() {
+	@Test public void largeInspectionIsCompressedAndReadableWithoutRaisingNetworkLimits() throws Exception {
 		StendhalRPZone zone = new StendhalRPZone("inspect-oversized");
 		Player actor = PlayerTestHelper.createPlayer("large-inspection-admin");
 		Player target = PlayerTestHelper.createPlayer("large-inspection-target");
 		actor.setAdminLevel(6);zone.add(actor);zone.add(target);
 		target.setQuest("large-inspection-state", "ż".repeat(200000));
 		new InspectAction().perform(actor, request(target));
-		assertFalse(actor.events().stream().anyMatch(e -> Events.ADMIN_INSPECT.equals(e.getName())));
+		RPEvent event = actor.events().stream().filter(e -> Events.ADMIN_INSPECT.equals(e.getName())).findFirst().orElse(null);
+		assertNotNull("Large snapshots should open the inspect window", event);
+		assertTrue(event.has("payload_compressed"));
+		assertNotNull("Older clients still receive a readable explanation", JSONValue.parse(event.get("payload")));
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		actor.writeObject(new OutputSerializer(bytes), DetailLevel.PRIVATE);
+		assertTrue(bytes.size() < marauroa.common.TimeoutConf.MAX_BYTE_ARRAY_ELEMENTS);
+		RPObject restored = new RPObject();
+		restored.readObject(new InputSerializer(new ByteArrayInputStream(bytes.toByteArray())));
+		assertTrue(restored.events().stream().anyMatch(e -> Events.ADMIN_INSPECT.equals(e.getName())));
+		marauroa.common.game.Perception perception = new marauroa.common.game.Perception(
+				marauroa.common.game.Perception.DELTA, new marauroa.common.game.IRPZone.ID(zone.getName()));
+		marauroa.common.net.message.MessageS2CPerception outgoing = new marauroa.common.net.message.MessageS2CPerception(null, perception);
+		outgoing.setMyRPObject(actor, null);
+		bytes.reset();
+		outgoing.writeObject(new OutputSerializer(bytes));
+		marauroa.common.net.message.MessageS2CPerception incoming = new marauroa.common.net.message.MessageS2CPerception();
+		incoming.readObject(new InputSerializer(new ByteArrayInputStream(bytes.toByteArray())));
+		assertNotNull(incoming.getMyRPObjectAdded());
+		RPEvent received = incoming.getMyRPObjectAdded().events().stream().filter(e -> Events.ADMIN_INSPECT.equals(e.getName())).findFirst().get();
+		byte[] compressed = java.util.Base64.getDecoder().decode(received.get("payload_compressed"));
+		java.util.zip.Inflater decompressor = new java.util.zip.Inflater(true);
+		try (java.util.zip.InflaterInputStream input = new java.util.zip.InflaterInputStream(new ByteArrayInputStream(compressed), decompressor)) {
+			String decoded = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+			assertEquals(AdminInspectionSnapshot.create(target), decoded);
+		} finally {
+			decompressor.end();
+		}
 	}
 
 }

@@ -15,10 +15,9 @@ import static games.stendhal.common.constants.Actions.INSPECT;
 import static games.stendhal.common.constants.Actions.TARGET;
 
 import games.stendhal.common.constants.Testing;
+import games.stendhal.common.AdminInspectionPayload;
 import games.stendhal.server.events.AdminInspectEvent;
-import java.nio.charset.StandardCharsets;
 import java.util.UUID;
-import marauroa.common.TimeoutConf;
 import games.stendhal.server.actions.CommandCenter;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.entity.Entity;
@@ -57,12 +56,12 @@ public class InspectAction extends AdministrationAction {
             final boolean refresh=action.has("inspection_window");
             final String window=refresh?action.get("inspection_window"):UUID.randomUUID().toString();
             final String payload = AdminInspectionSnapshot.create(target);
-            if (payload.getBytes(StandardCharsets.UTF_8).length > TimeoutConf.MAX_BYTE_ARRAY_ELEMENTS) {
-                player.sendPrivateText("Ten obiekt ma zbyt dużo danych, aby wyświetlić je w oknie. Użyj polecenia /inspect bez okna lub sprawdź wybrany przedmiot osobno.");
-                return;
-            }
-            player.addEvent(new AdminInspectEvent(payload,
-                    AdminInspectionSnapshot.request(action, target, player),window,refresh));
+			try {
+				player.addEvent(new AdminInspectEvent(payload,
+						AdminInspectionSnapshot.request(action, target, player),window,refresh));
+			} catch (AdminInspectionPayload.TooLargeException tooLarge) {
+				player.sendPrivateText("Dane tego obiektu są zbyt duże nawet po spakowaniu. Sprawdź wybrany przedmiot osobno.");
+			}
             return;
         }
 		final StringBuilder st = new StringBuilder();

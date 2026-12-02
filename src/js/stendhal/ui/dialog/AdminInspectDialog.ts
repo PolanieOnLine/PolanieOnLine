@@ -3,7 +3,7 @@ import { DialogContentComponent } from "../toolkit/DialogContentComponent";
 import { FloatingWindow } from "../toolkit/FloatingWindow";
 
 interface InspectSection {id:string;title:string;columns:string[];rows:string[][];details:string[];}
-interface InspectEvent {payload:string;request:string;phase:string;window_id:string;}
+interface InspectEvent {payload:string;payload_compressed?:string;request:string;phase:string;window_id:string;}
 
 /** Read-only inspection; every server string is inserted as text, never HTML. */
 export class AdminInspectDialog extends DialogContentComponent {
@@ -45,7 +45,18 @@ export class AdminInspectDialog extends DialogContentComponent {
     public static show(data:InspectEvent):void{
         if(data.phase==="refresh"&&(!this.active||this.active.windowId!==data.window_id))return;
         let snapshot:any,request:any;
-        try{snapshot=JSON.parse(data.payload);request=JSON.parse(data.request);}catch{return;}
+		try {
+			let payload = data.payload;
+			if (data.payload_compressed !== undefined) {
+				if (data.payload_compressed.length > 64 * 1024) return;
+				const compressed = Uint8Array.from(atob(data.payload_compressed), character => character.charCodeAt(0));
+				const bytes = new (window as any).Zlib.RawInflate(compressed).decompress();
+				if (bytes.length > 4 * 1024 * 1024) return;
+				payload = new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+			}
+			snapshot = JSON.parse(payload);
+			request = JSON.parse(data.request);
+		} catch { return; }
         if(!Array.isArray(snapshot.sections))return;
         if(!this.active){const dialog=new AdminInspectDialog();const frame=new FloatingWindow("Inspect",dialog,32,32);frame.setId("admin-inspect");dialog.setFrame(frame);this.active=dialog;}
         const dialog=this.active;

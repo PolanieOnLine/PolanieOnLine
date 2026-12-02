@@ -9,6 +9,7 @@ import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import org.json.simple.JSONValue;
 import games.stendhal.client.StendhalClient;
+import games.stendhal.common.AdminInspectionPayload;
 import games.stendhal.client.gui.styled.Style;
 import games.stendhal.client.gui.styled.StyleUtil;
 import marauroa.common.game.RPAction;
@@ -92,19 +94,26 @@ public final class AdminInspectWindow extends JDialog {
         table.getSelectionModel().addListSelectionListener(e->showDetails());
     }
     public static void show(final RPEvent event) {
+		final String payload;
+		try {
+			payload = AdminInspectionPayload.read(event);
+		} catch (IOException failure) {
+			org.apache.log4j.Logger.getLogger(AdminInspectWindow.class).warn("Invalid administrator snapshot", failure);
+			return;
+		}
         SwingUtilities.invokeLater(()->{
             boolean refresh="refresh".equals(event.get("phase"));
             if(refresh&&(instance==null||!instance.isDisplayable()||!instance.windowId.equals(event.get("window_id"))))return;
             if(instance==null||!instance.isDisplayable())instance=new AdminInspectWindow(j2DClient.get().getMainFrame());
-            instance.apply(event);instance.setVisible(true);if(!refresh)instance.toFront();
+            instance.apply(event,payload);instance.setVisible(true);if(!refresh)instance.toFront();
         });
     }
     public static void closeOnLogout() {
         SwingUtilities.invokeLater(()->{AdminInspectWindow old=instance;instance=null;if(old!=null)old.dispose();});
     }
     @SuppressWarnings("unchecked")
-    private void apply(final RPEvent event) {
-        Object parsed=JSONValue.parse(event.get("payload"));if(!(parsed instanceof Map))return;
+    private void apply(final RPEvent event, final String payload) {
+        Object parsed=JSONValue.parse(payload);if(!(parsed instanceof Map))return;
         Map<?,?> snapshot=(Map<?,?>)parsed;
         if(!windowId.equals(event.get("window_id"))){selected="";search.setText("");}
         windowId=event.get("window_id");request=event.get("request");setTitle("Inspect · "+String.valueOf(snapshot.get("title")));
