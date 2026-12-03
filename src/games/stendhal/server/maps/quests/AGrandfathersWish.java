@@ -69,7 +69,7 @@ import games.stendhal.server.util.TimeUtil;
  * Reward:
  * - 5000 XP
  * - 500 karma
- * - 3 more bag slots
+ * - 6 more bag slots (36 to 42, layout 6 x 7)
  */
 public class AGrandfathersWish extends AbstractQuest {
 	public static final String QUEST_SLOT = "a_grandfathers_wish";
