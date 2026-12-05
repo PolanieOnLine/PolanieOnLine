@@ -9,7 +9,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import games.stendhal.server.core.rule.glyph.GlyphProgressionService;
+import games.stendhal.server.core.rule.rarity.ItemAffixRerollService;
 import games.stendhal.server.core.rule.rarity.ItemAffixState;
+import games.stendhal.server.entity.item.Glyph;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.entity.slot.Slots;
@@ -188,6 +191,39 @@ public class StendhalCharacterItemDAO {
 				timestamp);
 		saveModifiers(transaction, charname, slotPath, itemId, "affix",
 				ItemAffixState.getValues(item), timestamp);
+		saveModifiers(transaction, charname, slotPath, itemId, "presentation",
+				presentationMetadata(item), timestamp);
+	}
+
+	/**
+	 * Explicit public-property whitelist; never export private binding names,
+	 * reroll offers, tokens, provenance or arbitrary saved attributes.
+	 */
+	private Map<String, String> presentationMetadata(final Item item) {
+		final Map<String, String> values = new HashMap<String, String>();
+		// Absence of this marker means an older, incomplete presentation export.
+		values.put("snapshot_version", "1");
+		values.put("bound", Boolean.toString(item.isBound()));
+		if (item.has("durability")) {
+			// Durability is the maximum use count, not the remaining amount.
+			values.put("durability", Integer.toString(item.getInt("durability")));
+		}
+		if (item.has("uses")) {
+			values.put("uses", Integer.toString(item.getInt("uses")));
+		}
+		final String rerolled = ItemAffixRerollService.state(item).get("locked");
+		if (rerolled != null && ItemAffixState.has(item, rerolled)) {
+			values.put("rerolled_affix", rerolled);
+		}
+		// Glyphs are separate carried/equipped items, not weapon attachments.
+		if (item instanceof Glyph) {
+			values.put("glyph_name", item.getName());
+			values.put("glyph_key", item.getItemSubclass());
+			if (GlyphProgressionService.isUpgradeable(item)) {
+				values.put("glyph_level", Integer.toString(GlyphProgressionService.getLevel(item)));
+			}
+		}
+		return values;
 	}
 
 	private boolean isWeapon(final Item item) {
