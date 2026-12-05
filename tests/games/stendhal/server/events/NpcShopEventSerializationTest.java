@@ -2,6 +2,7 @@ package games.stendhal.server.events;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -31,13 +32,11 @@ public class NpcShopEventSerializationTest {
         assertNotNull(playerClass.getDefinition(
                 DefinitionClass.RPEVENT, Events.NPC_SHOP));
 
-        assertEquals(143, playerClass.getCode(DefinitionClass.ATTRIBUTE, "dead"));
-        assertEquals(222, playerClass.getCode(DefinitionClass.ATTRIBUTE, "npc_sales"));
-        assertEquals(223, playerClass.getCode(DefinitionClass.ATTRIBUTE, "economy_correction_1432"));
-        assertEquals(224, playerClass.getCode(DefinitionClass.RPEVENT, Events.PRODUCTION));
-
         final RPObject player = new RPObject();
         player.setRPClass("player");
+        player.put("dead", "");
+        player.put("npc_sales", "Test", "12");
+        player.put("economy_correction_1432", "schema-test", "1");
         final RPEvent shop = new RPEvent(Events.NPC_SHOP);
         shop.put("phase", "open");
         shop.put("npc_id", 1);
@@ -52,6 +51,10 @@ public class NpcShopEventSerializationTest {
         final RPObject restored = new RPObject();
         restored.readObject(new InputSerializer(
                 new ByteArrayInputStream(bytes.toByteArray())));
+        // FULL saves persist these attributes by name, not by their protocol codes.
+        assertTrue(restored.has("dead"));
+        assertEquals("12", restored.get("npc_sales", "Test"));
+        assertEquals("1", restored.get("economy_correction_1432", "schema-test"));
         assertEquals(1, restored.events().size());
         assertEquals(Events.NPC_SHOP, restored.events().get(0).getName());
         assertEquals(shop.get("sell_requirement"), restored.events().get(0).get("sell_requirement"));

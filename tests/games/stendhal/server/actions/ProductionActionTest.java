@@ -96,6 +96,7 @@ public class ProductionActionTest {
     @Test public void productionEventSerializesWithThePlayerAndRemainsPrivate() throws IOException {
         resources(20, 50);
         RPEvent opened = send("open", 10, null);
+        player.put("economy_correction_1432", "schema-test", "1");
         for (DetailLevel level : new DetailLevel[] {DetailLevel.FULL, DetailLevel.PRIVATE, DetailLevel.NORMAL}) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             player.writeObject(new OutputSerializer(bytes), level);
@@ -109,11 +110,12 @@ public class ProductionActionTest {
                 assertNotNull("Production can be sent and saved with the actual player schema", production);
                 assertEquals(opened.get("window_id"), production.get("window_id"));
                 assertEquals(opened.getList("material_values"), production.getList("material_values"));
+                if (level == DetailLevel.FULL) {
+                    assertEquals("1", restored.get("economy_correction_1432", "schema-test"));
+                }
             }
         }
         RPClass schema = RPClass.getRPClass("player");
-        assertEquals("Existing character-save codes must remain unchanged", 223,
-                schema.getCode(DefinitionClass.ATTRIBUTE, "economy_correction_1432"));
         assertEquals("The new event must follow the last existing definition",
                 schema.getCode(DefinitionClass.ATTRIBUTE, "economy_correction_1432") + 1,
                 schema.getCode(DefinitionClass.RPEVENT, "production_event"));

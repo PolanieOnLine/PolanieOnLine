@@ -85,8 +85,11 @@ public class QuestDialogueContinuationTranslationTest {
   assertEquals("On behalf of the king, thank you for your help. The rebel guards and knights may return. Come back in 2 hours.",
    Translation.getText("en", "W imieniu króla dziękuję za pomoc. Zbuntowana straż i rycerze mogą powrócić. Wróć za "
     + games.stendhal.server.util.TimeUtil.approxTimeUntil(7200) + "."));
-  assertEquals("zaręcz", Translation.getOriginalKeyword("en", "engage"));
-  assertEquals("imie", Translation.getOriginalKeyword("en", "name"));
-  assertEquals("razem", Translation.getOriginalKeyword("en", "together"));
+  String ceremony = Translation.getText("en",
+   "Ślub możesz wziąć tutaj w tym kościele. Jeżeli chcesz się #zaręczyć to przyprowadź tutaj swojego partnera i powiedz mi #zaręcz #imię.");
+  assertEquals("zaręcz imię", Translation.getOriginalKeyword("en", "engage name", ceremony));
+  String ring = Translation.getText("en",
+   "Jeżeli masz partnera to możesz z nim wziąć #ślub. Gdy będziecie małżeństwem to będziecie mogli używać wedding ring, aby być razem. Moc pierścienia bierze się z więzi pomiędzy parą i działa najlepiej, gdy para jest #razem.");
+  assertEquals("razem", Translation.getOriginalKeyword("en", "together", ring));
  }
 }

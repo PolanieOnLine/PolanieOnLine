@@ -44,7 +44,8 @@ public class CombatStatsPanelTest {
 			panel.setSnapshot(snapshot("35")); assertFalse("Stats access must be opt-in", panel.isVisible());
 			enable(); assertTrue(panel.isVisible());
 			JButton button = find(panel, JButton.class); assertNotNull("Use a regular client button", button);
-			assertTrue(button.getUI() instanceof StyledButtonUI);
+			// The updater can load the same delegate in an isolated class loader.
+			assertEquals(StyledButtonUI.class.getName(), button.getUI().getClass().getName());
 			assertEquals("Statystyki", button.getText());
 			assertEquals("Do not stack a panel frame around the button", 0, panel.getInsets().top);
 			assertEquals(1, panel.getComponentCount());

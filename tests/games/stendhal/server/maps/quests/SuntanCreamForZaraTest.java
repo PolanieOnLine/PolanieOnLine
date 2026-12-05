@@ -107,7 +107,7 @@ public class SuntanCreamForZaraTest {
 		en.step(player, "olejek do opalania");
 		assertEquals("Olejek do opalania Davida i mój jest słynny na całą wyspę, ale że wejście do labiryntu jest zablokowane to nie możemy zdobyć wszystkich składników. Jeżeli przyniesiesz mi składniki to mogę zrobić dla Ciebie nasz specjalny krem do opalania. Powiedz tylko #zrób.", getReply(npc));
 		en.step(player, "mix");
-		assertEquals("Mogę zrobić olejek do opalania jeżeli przyniesiesz mi 1 #'mały eliksir', 1 #arandula, oraz 1 #kokuda.", getReply(npc));
+		assertEquals("Mogę zrobić olejek do opalania jeżeli przyniesiesz mi 1 #'mały eliksir', 1 #arandulę, oraz 1 #kokuda.", getReply(npc));
 		en.step(player, "arandula");
 		assertEquals("Arandula jest ziołem rosnącym w okolicach Semos.", getReply(npc));
 		en.step(player, "kokuda");
@@ -125,7 +125,7 @@ public class SuntanCreamForZaraTest {
 		en.step(player, "hi");
 		assertEquals("Hallo!", getReply(npc));
 		en.step(player, "mix");
-		assertEquals("Potrzebuję, abyś przyniósł mi 1 #'mały eliksir', 1 #arandula, oraz 1 #kokuda do tej pracy, która zajmie 10 minut. Posiadasz to przy sobie?", getReply(npc));
+		assertEquals("Potrzebuję, abyś przyniósł mi 1 #'mały eliksir', 1 #arandulę, oraz 1 #kokuda do tej pracy, która zajmie 10 minut. Posiadasz to przy sobie?", getReply(npc));
 		en.step(player, "yes");
 		assertEquals("Dobrze, zrobię dla Ciebie olejek do opalania, ale zajmie mi to trochę czasu. Wróć za 10 minut.", getReply(npc));
 		en.step(player, "bye");

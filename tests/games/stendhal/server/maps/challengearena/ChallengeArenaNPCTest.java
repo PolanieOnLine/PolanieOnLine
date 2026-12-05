@@ -220,7 +220,7 @@ public class ChallengeArenaNPCTest {
 		engine.step(player, "cześć");
 		assertEquals("Witaj! Masz coś po walce? Chętnie odkupię twoje zdobycze.", getReply(npc));
 		engine.step(player, "oferta");
-		assertEquals("Chętnie odkupię broń, zbroje i inne łupy. Za rzadsze okazy zapłacę więcej. Monet, kluczy i rzeczy przypisanych do postaci nie biorę.", getReply(npc));
+		assertEquals("Chętnie odkupię broń, zbroje i inne łupy. Za rzadsze okazy zapłacę więcej. Monet, kluczy, zwojów i rzeczy przypisanych do postaci nie biorę.", getReply(npc));
 		engine.step(player, "pomoc");
 		assertTrue(getReply(npc).contains("#'sprzedaj polano'"));
 	}
