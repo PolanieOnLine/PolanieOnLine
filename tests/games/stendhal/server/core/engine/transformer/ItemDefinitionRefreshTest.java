@@ -185,6 +185,9 @@ public class ItemDefinitionRefreshTest {
 		final int expectedAttack = saved.getInt("atk");
 		final int expectedMinimum = saved.getInt("damage_min");
 		final int expectedMaximum = saved.getInt("damage_max");
+		// Effective damage includes the upgrade and any damage-changing affix.
+		final int expectedEffectiveMinimum = saved.getDamageMinAtUpgradeLevel(2);
+		final int expectedEffectiveMaximum = saved.getDamageMaxAtUpgradeLevel(2);
 		final Map<String, String> affixes = ItemAffixState.getValues(saved);
 		final Map<String, Double> modifiers = saved.getRarityModifiers();
 		saved.put("atk", 10);
@@ -198,8 +201,10 @@ public class ItemDefinitionRefreshTest {
 		for (int login = 0; login < 3; login++) {
 			saved = restore(saved);
 			assertEquals(expectedAttack, saved.getInt("atk"));
-			assertEquals(expectedMinimum + 2, saved.getDamageMin());
-			assertEquals(expectedMaximum + 2, saved.getDamageMax());
+			assertEquals(expectedMinimum, saved.getInt("damage_min"));
+			assertEquals(expectedMaximum, saved.getInt("damage_max"));
+			assertEquals(expectedEffectiveMinimum, saved.getDamageMin());
+			assertEquals(expectedEffectiveMaximum, saved.getDamageMax());
 			assertEquals(2, saved.getUpgradeLevel());
 			assertEquals(expectedAttack + 2, saved.getAttack());
 			assertEquals(ItemRarity.LEGENDARY, saved.getRarity());

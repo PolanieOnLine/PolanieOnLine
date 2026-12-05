@@ -64,6 +64,7 @@ public class ItemCreationCommandOptionsTest {
 		maximums.put("armor_crushing", 0.15);
 		maximums.put("steady_hand", 0.10);
 		maximums.put("poison_potency", 0.25);
+		maximums.put("bleed_potency", 0.25);
 		final Set<String> selected = new HashSet<String>();
 		final Random seeds = new Random(7L);
 		for (int roll = 0; roll < 64; roll++) {
