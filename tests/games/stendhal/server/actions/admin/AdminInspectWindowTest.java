@@ -13,6 +13,7 @@ import marauroa.common.game.RPClass;
 import marauroa.common.game.Definition;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.util.Arrays;
 import marauroa.common.game.RPObject;
 import marauroa.common.game.DetailLevel;
 import marauroa.common.net.InputSerializer;
@@ -84,7 +85,9 @@ public class AdminInspectWindowTest {
 		Player actor = PlayerTestHelper.createPlayer("large-inspection-admin");
 		Player target = PlayerTestHelper.createPlayer("large-inspection-target");
 		actor.setAdminLevel(6);zone.add(actor);zone.add(target);
-		target.setQuest("large-inspection-state", "ż".repeat(200000));
+		final char[] largeState = new char[200000];
+		Arrays.fill(largeState, 'ż');
+		target.setQuest("large-inspection-state", new String(largeState));
 		new InspectAction().perform(actor, request(target));
 		RPEvent event = actor.events().stream().filter(e -> Events.ADMIN_INSPECT.equals(e.getName())).findFirst().orElse(null);
 		assertNotNull("Large snapshots should open the inspect window", event);
