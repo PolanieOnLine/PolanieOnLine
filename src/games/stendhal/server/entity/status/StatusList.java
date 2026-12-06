@@ -20,6 +20,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import games.stendhal.server.entity.Entity;
+import games.stendhal.server.core.events.TurnNotifier;
 import games.stendhal.server.entity.PlayerPrivateScene;
 import games.stendhal.server.entity.RPEntity;
 
@@ -149,6 +150,7 @@ public class StatusList {
 			}
 		}
 		final RPEntity entity = getEntity();
+		PlayerStatusPersistence.save(this);
 		if (!hasStatus(StatusType.POISONED) && entity != null && entity.has("poisoned")) {
 			entity.remove("poisoned");
 			entity.notifyWorldAboutChanges();
@@ -272,6 +274,7 @@ public class StatusList {
 	 */
 	void addInternal(Status status) {
 		statuses.add(status);
+		PlayerStatusPersistence.save(this);
 		final StatusType stype = status.getStatusType();
 		if ((stype == StatusType.POISONED)
 				|| (stype == StatusType.CONFUSED)
@@ -290,6 +293,15 @@ public class StatusList {
 	 */
 	void removeInternal(Status status) {
 		statuses.remove(status);
+		PlayerStatusPersistence.save(this);
+	}
+
+	/** Stop only the callbacks restored by PlayerStatusPersistence on login. */
+	public void suspendPersistentStatuses() {
+		TurnNotifier.get().dontNotify(new PoisonStatusTurnListener(this));
+		for (ShockStatus shock : getAllStatusByClass(ShockStatus.class)) {
+			shock.cancelNotifications();
+		}
 	}
 
 	/**

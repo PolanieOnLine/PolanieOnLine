@@ -13,7 +13,8 @@ package games.stendhal.server.entity.status;
 
 import games.stendhal.common.NotificationType;
 import games.stendhal.common.Rand;
-import games.stendhal.server.core.events.TurnNotifier;
+import games.stendhal.common.constants.GameTiming;
+import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.entity.Entity;
 import games.stendhal.server.entity.RPEntity;
 
@@ -21,8 +22,6 @@ import games.stendhal.server.entity.RPEntity;
  * handles ShockStatusHandler
  */
 public class ShockStatusHandler implements StatusHandler<ShockStatus> {
-
-	private StatusRemover remover;
 
 	/**
 	 * inflicts a status
@@ -46,11 +45,6 @@ public class ShockStatusHandler implements StatusHandler<ShockStatus> {
 							"Doznałeś szoku przez " + StatusAttacker.sourceName(attacker, entity) + ".");
 				}
 
-				statusList.addInternal(status);
-				statusList.activateStatusAttribute("status_" + status.getName());
-
-				remover = new StatusRemover(statusList, status);
-
 				// lasts between 30 seconds & 5 minutes
 				int persistence = Rand.randUniform(30, 60 * 5);
 				// shock-resistance also alters duration
@@ -58,8 +52,12 @@ public class ShockStatusHandler implements StatusHandler<ShockStatus> {
 					persistence = (int) Math.round(persistence * (1.0 - Math.min(1.0, entity.getDouble(resistName))));
 				}
 
-				TurnNotifier.get().notifyInSeconds(persistence, remover);
-				TurnNotifier.get().notifyInTurns(0, new ShockStatusTurnListener(statusList));
+				int turns = SingletonRepository.getRPWorld().getTurnsInSeconds(persistence);
+				status.setExpiresAt(System.currentTimeMillis()
+						+ (turns + 1L) * GameTiming.MILLISECONDS_PER_TURN);
+				statusList.addInternal(status);
+				statusList.activateStatusAttribute("status_" + status.getName());
+				status.schedule(statusList, turns);
 			}
 		}
 	}
@@ -72,7 +70,11 @@ public class ShockStatusHandler implements StatusHandler<ShockStatus> {
 	 */
 	@Override
 	public void remove(ShockStatus status, StatusList statusList) {
+		if (!statusList.getStatuses().contains(status)) {
+			return;
+		}
 		statusList.removeInternal(status);
+		status.cancelNotifications();
 
 		final RPEntity entity = statusList.getEntity();
 		if (entity == null) {
@@ -82,10 +84,5 @@ public class ShockStatusHandler implements StatusHandler<ShockStatus> {
 		entity.sendPrivateText(NotificationType.SCENE_SETTING, "Nie jesteś już dłużej zszokowany.");
 		entity.remove("status_" + status.getName());
 
-		// disable pending notifications
-		if (remover != null) {
-			TurnNotifier.get().dontNotify(remover);
-			remover = null;
-		}
 	}
 }

@@ -11,6 +11,9 @@
  ***************************************************************************/
 package games.stendhal.server.entity.status;
 
+import games.stendhal.server.core.events.TurnListener;
+import games.stendhal.server.core.events.TurnNotifier;
+
 
 /**
  * A status effect that causes the entity to stop moving after a set amount of
@@ -23,6 +26,36 @@ public class ShockStatus extends Status {
 
 	/** Entity is "shocked" after taking 5 steps */
 	private final int STEPS_DELAY = 5;
+	private long expiresAt;
+	private TurnListener remover;
+	private TurnListener movementListener;
+
+	long getExpiresAt() {
+		return expiresAt;
+	}
+
+	void setExpiresAt(long expiresAt) {
+		this.expiresAt = expiresAt;
+	}
+
+	void schedule(StatusList statuses, int turns) {
+		cancelNotifications();
+		remover = new StatusRemover(statuses, this);
+		movementListener = new ShockStatusTurnListener(statuses);
+		TurnNotifier.get().notifyInTurns(turns, remover);
+		TurnNotifier.get().notifyInTurns(0, movementListener);
+	}
+
+	void cancelNotifications() {
+		if (remover != null) {
+			TurnNotifier.get().dontNotify(remover);
+			remover = null;
+		}
+		if (movementListener != null) {
+			TurnNotifier.get().dontNotify(movementListener);
+			movementListener = null;
+		}
+	}
 
 	/**
 	 * Create the status

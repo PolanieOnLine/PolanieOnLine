@@ -83,6 +83,7 @@ import games.stendhal.server.entity.item.RingOfLife;
 import games.stendhal.server.entity.npc.behaviour.impl.OutfitChangerBehaviour.ExpireOutfit;
 import games.stendhal.server.entity.slot.Slots;
 import games.stendhal.server.entity.status.StatusType;
+import games.stendhal.server.entity.status.PlayerStatusPersistence;
 import games.stendhal.server.events.PrivateTextEvent;
 import games.stendhal.server.events.SoundEvent;
 import games.stendhal.server.maps.challengearena.ChallengeArenaObservation;
@@ -288,6 +289,7 @@ public class Player extends DressedEntity implements UseListener {
 		player.getZone().remove(player);
 
 		player.disconnected = true;
+		player.getStatusList().suspendPersistentStatuses();
 		GlyphRecoveryService.reset(player);
 		LifeTideService.reset(player);
 		HuntingAffixService.reset(player);
@@ -339,6 +341,7 @@ public class Player extends DressedEntity implements UseListener {
 		InevitabilityService.reset(this);
 
 		updateModifiedAttributes();
+		PlayerStatusPersistence.restore(this);
 	}
 
 	/**

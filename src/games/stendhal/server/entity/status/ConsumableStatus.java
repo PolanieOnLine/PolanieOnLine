@@ -97,6 +97,11 @@ abstract class ConsumableStatus extends Status implements Comparable<ConsumableS
 		return left == 0;
 	}
 
+	/** Remaining signed effect, including partial neutralization. */
+	int getRemaining() {
+		return left;
+	}
+
 	/** Reduces the remaining effect without applying it to the entity. */
 	int reduceRemaining(final int amount) {
 		final int removed = (int) Math.min(Math.max(0L, amount), Math.abs((long) left));

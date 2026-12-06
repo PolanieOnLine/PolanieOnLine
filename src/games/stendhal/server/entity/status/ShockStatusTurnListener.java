@@ -39,7 +39,8 @@ public class ShockStatusTurnListener implements TurnListener {
 		ShockStatus status = statusList.getFirstStatusByClass(ShockStatus.class);
 
 		// check that the entity exists and has this status
-		if ((entity == null) || (status == null)) {
+		if ((entity == null) || (status == null)
+				|| (entity instanceof Player && ((Player) entity).isDisconnected())) {
 			return;
 		}
 

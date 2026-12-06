@@ -17,6 +17,7 @@ import java.util.List;
 import games.stendhal.server.core.events.TurnListener;
 import games.stendhal.server.core.events.TurnNotifier;
 import games.stendhal.server.entity.RPEntity;
+import games.stendhal.server.entity.player.Player;
 
 /**
  * poison turn listener
@@ -39,7 +40,12 @@ public class PoisonStatusTurnListener implements TurnListener {
 
 		// check that the entity exists
 		RPEntity entity = statusList.getEntity();
-		if (entity == null) {
+		if (entity == null || (entity instanceof Player && ((Player) entity).isDisconnected())) {
+			return;
+		}
+		// Loading a saved character does not place it in the world yet.
+		if (entity instanceof Player && entity.getZone() == null) {
+			TurnNotifier.get().notifyInTurns(0, this);
 			return;
 		}
 
@@ -73,6 +79,7 @@ public class PoisonStatusTurnListener implements TurnListener {
 		for (final ConsumableStatus consumable : toRemove) {
 			statusList.remove(consumable);
 		}
+		PlayerStatusPersistence.save(statusList);
 		TurnNotifier.get().notifyInTurns(0, this);
 	}
 
