@@ -28,7 +28,7 @@ public class AdminInspectionPayloadTest {
 	@Test
 	public void largeUnicodeSnapshotsRoundTripWithoutTruncation() throws Exception {
 		RPObject event = new RPObject();
-		String payload = "żółć😀".repeat(40000);
+		String payload = repeat("żółć😀", 40000);
 		AdminInspectionPayload.write(event, payload);
 		assertTrue(event.has(AdminInspectionPayload.COMPRESSED_ATTRIBUTE));
 		assertTrue(event.get(AdminInspectionPayload.COMPRESSED_ATTRIBUTE).length() < AdminInspectionPayload.MAX_WIRE_BYTES);
@@ -37,7 +37,15 @@ public class AdminInspectionPayloadTest {
 
 	@Test(expected = AdminInspectionPayload.TooLargeException.class)
 	public void uncompressedLimitCountsUtf8BytesRatherThanCharacters() {
-		AdminInspectionPayload.write(new RPObject(), "ż".repeat(AdminInspectionPayload.MAX_UNCOMPRESSED_BYTES / 2 + 1));
+		AdminInspectionPayload.write(new RPObject(), repeat("ż", AdminInspectionPayload.MAX_UNCOMPRESSED_BYTES / 2 + 1));
+	}
+
+	private static String repeat(String value, int count) {
+		StringBuilder repeated = new StringBuilder(value.length() * count);
+		for (int i = 0; i < count; i++) {
+			repeated.append(value);
+		}
+		return repeated.toString();
 	}
 
 	@Test(expected = AdminInspectionPayload.TooLargeException.class)

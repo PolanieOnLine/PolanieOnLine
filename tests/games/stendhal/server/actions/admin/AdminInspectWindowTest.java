@@ -112,7 +112,13 @@ public class AdminInspectWindowTest {
 		byte[] compressed = java.util.Base64.getDecoder().decode(received.get("payload_compressed"));
 		java.util.zip.Inflater decompressor = new java.util.zip.Inflater(true);
 		try (java.util.zip.InflaterInputStream input = new java.util.zip.InflaterInputStream(new ByteArrayInputStream(compressed), decompressor)) {
-			String decoded = new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+			ByteArrayOutputStream decodedBytes = new ByteArrayOutputStream();
+			byte[] buffer = new byte[4096];
+			int count;
+			while ((count = input.read(buffer)) != -1) {
+				decodedBytes.write(buffer, 0, count);
+			}
+			String decoded = new String(decodedBytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
 			assertEquals(AdminInspectionSnapshot.create(target), decoded);
 		} finally {
 			decompressor.end();
