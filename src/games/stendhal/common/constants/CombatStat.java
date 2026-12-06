@@ -12,7 +12,6 @@ public enum CombatStat {
 	RESIST_BLEEDING("Odporność na krwawienie"),
 	RESIST_SHOCKED("Odporność na porażenie"),
 	RESIST_CONFUSED("Odporność na dezorientację"),
-	RESIST_HEAVY("Odporność na spowolnienie"),
 	RESIST_STUNNED("Odporność na ogłuszenie"),
 	RESIST_LIGHT("Odporność na światło", Nature.LIGHT),
 	RESIST_DARK("Odporność na mrok", Nature.DARK),

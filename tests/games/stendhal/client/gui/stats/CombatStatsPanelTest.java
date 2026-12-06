@@ -153,6 +153,15 @@ public class CombatStatsPanelTest {
 			assertTrue(viewport.getVerticalScrollBar().isVisible()); assertTrue(viewport.getHorizontalScrollBar().isVisible());
 		});
 	}
+	@Test public void retiredSlowResistanceFromOlderServerIsNotRendered() throws Exception {
+		SwingUtilities.invokeAndWait(() -> {
+			enable();
+			Map<String, String> values = snapshot("35");
+			values.put("resist_heavy", "0"); values.put("resist_heavy.limit", "60");
+			panel.setSnapshot(values);
+			assertArrayEquals(new String[] {"Odporność na krwawienie:", "35%"}, cells());
+		});
+	}
 	private InternalManagedWindow window() {
 		try {
 			for (Field field : CombatStatsPanel.class.getDeclaredFields()) {

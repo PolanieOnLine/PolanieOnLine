@@ -72,6 +72,18 @@ public class CombatStatsServiceTest {
 		assertFalse(definition.isVisible());
 		assertFalse(definition.isStorable());
 	}
+	@Test public void retiredSlowResistanceIsNotPublishedAndOldSnapshotKeysAreRemovedOnce() {
+		player.updateItemAtkDef();
+		assertFalse(player.getMap("combat_stats").containsKey("resist_heavy"));
+		assertFalse(player.getMap("combat_stats").containsKey("resist_heavy.limit"));
+		player.put("combat_stats", "resist_heavy", "0");
+		player.put("combat_stats", "resist_heavy.limit", "60");
+		assertTrue(CombatStatsService.update(player));
+		assertFalse(player.getMap("combat_stats").containsKey("resist_heavy"));
+		assertFalse(player.getMap("combat_stats").containsKey("resist_heavy.limit"));
+		assertNumber("resist_bleeding", 0);
+		assertFalse("Do not republish unchanged snapshots every turn", CombatStatsService.update(player));
+	}
 	private Item equip(String slot, String itemClass, String attribute, double value) {
 		Item item = new Item("stats " + slot, itemClass, "test", null);
 		item.put(attribute, value);

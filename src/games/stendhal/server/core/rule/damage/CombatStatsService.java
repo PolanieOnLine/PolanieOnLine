@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 - PolanieOnLine; GPL version 2 or later. */
 package games.stendhal.server.core.rule.damage;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -47,6 +48,13 @@ public final class CombatStatsService {
 		}
 		if (player.hasMap(CombatStat.ATTRIBUTE) && snapshot.equals(player.getMap(CombatStat.ATTRIBUTE))) {
 			return false;
+		}
+		if (player.hasMap(CombatStat.ATTRIBUTE)) {
+			for (String key : new HashSet<String>(player.getMap(CombatStat.ATTRIBUTE).keySet())) {
+				if (!snapshot.containsKey(key)) {
+					player.remove(CombatStat.ATTRIBUTE, key);
+				}
+			}
 		}
 		for (Map.Entry<String, String> entry : snapshot.entrySet()) {
 			if (!entry.getValue().equals(player.get(CombatStat.ATTRIBUTE, entry.getKey()))) {
