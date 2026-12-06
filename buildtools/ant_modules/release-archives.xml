@@ -1,0 +1,36 @@
+<?xml version='1.0'?>
+
+<project>
+
+	<!-- Defaults can be overridden with -D properties or private build settings. -->
+	<property name="dist.rar.executable" value=""/>
+	<property name="dist.rar.required" value="false"/>
+
+	<!-- Reuse the canonical ZIP, including its Windows starter and relative paths. -->
+	<target name="dist_client_archives" description="Create client TAR.GZ and optional RAR from the current client ZIP.">
+		<fail message="Build the client ZIP first with ant dist_client_binary.">
+			<condition><not><available file="${buildroot}/polanieonline-${version}.zip"/></not></condition>
+		</fail>
+		<property name="dist.client.archive.stage" location="${buildroot}/client-archives-${version}"/>
+		<delete dir="${dist.client.archive.stage}"/>
+		<mkdir dir="${dist.client.archive.stage}"/>
+		<unzip src="${buildroot}/polanieonline-${version}.zip" dest="${dist.client.archive.stage}"/>
+
+		<tar destfile="${buildroot}/polanieonline-${version}.tar.gz" compression="gzip" longfile="posix" encoding="UTF-8">
+			<tarfileset dir="${dist.client.archive.stage}" excludes="polanieonline-starter.jar,polanieonline-starter.exe"/>
+			<tarfileset dir="${dist.client.archive.stage}" includes="polanieonline-starter.jar,polanieonline-starter.exe" mode="755"/>
+		</tar>
+
+		<mkdir dir="${buildroot}/release-tools"/>
+		<javac srcdir="${buildtools}/release" destdir="${buildroot}/release-tools" includes="CreateRarArchive.java"
+				source="1.8" target="1.8" encoding="UTF-8" includeantruntime="false"/>
+		<java classname="CreateRarArchive" classpath="${buildroot}/release-tools" fork="true" failonerror="true">
+			<arg file="${dist.client.archive.stage}"/>
+			<arg file="${buildroot}/polanieonline-${version}.rar"/>
+			<arg value="${dist.rar.executable}"/>
+			<arg value="${dist.rar.required}"/>
+		</java>
+		<delete dir="${dist.client.archive.stage}"/>
+	</target>
+
+</project>

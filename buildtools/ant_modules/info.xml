@@ -58,6 +58,7 @@
 		<echo level="info" message="    dist_binary: ...................... Create all binary packages for PolanieOnLine release." />
 		<echo level="info" message="    dist_server_binary: ............... Create server package for release and distribution." />
 		<echo level="info" message="    dist_client_binary: ............... Create Java client package for release and distribution." />
+		<echo level="info" message="    dist_client_archives: ............. Create client TAR.GZ and optional RAR from the current ZIP." />
 		<echo level="info" message="    dist_webclient_binary: ............ Create web client package for release and distribution." />
 		<echo level="info" message="    dist_client_starter: .............. Create Java client starter package (obsolete)." />
 		<echo level="info" message="    dist: ............................. Create all packages for PolanieOnLine release." />

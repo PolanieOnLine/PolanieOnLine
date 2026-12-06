@@ -5,6 +5,7 @@
 	<import file="clean.xml" />
 	<import file="main.xml" />
 	<import file="tools.xml" />
+	<import file="release-archives.xml" />
 
 	<!-- On Microsoft Windows binary files do not have to be on $env.PATH,
 			 so this check does not work.
@@ -69,6 +70,9 @@
 
 		<copy todir="${buildroot}/polanieonline-${version}-src/tests">
 			<fileset dir="tests"/>
+		</copy>
+		<copy todir="${buildroot}/polanieonline-${version}-src/buildtools">
+			<fileset dir="buildtools" includes="ant_modules/**,release/**"/>
 		</copy>
 
 		<copy todir="${buildroot}/polanieonline-${version}-src/data">
@@ -661,6 +665,7 @@
 			<zipfileset dir="${buildroot}/polanieonline-${version}" includes="polanieonline-starter.jar" filemode="755"/>
 			<zipfileset file="buildtools/launch4j/polanieonline-starter.exe" filemode="755"/>
 		</zip>
+		<antcall target="dist_client_archives"/>
 		<delete dir="${buildroot}/polanieonline-${version}"/>
 	</target> <!-- dist_client_binary -->
 
