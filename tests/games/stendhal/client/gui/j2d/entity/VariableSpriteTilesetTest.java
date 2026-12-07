@@ -56,6 +56,24 @@ public class VariableSpriteTilesetTest {
 		object.put("tileset_tile_width", 32); object.put("tileset_tile_height", 48); object.put("tile_index", 4);
 		assertEquals(1, render(object).getWidth()); assertEquals(1, render(object).getHeight());
 	}
+	@Test public void campfireWoodAndStonesStayStillAcrossAllFramesAndColours() throws Exception {
+		BufferedImage reference = ImageIO.read(new File("data/maps/tileset/object/mithril_ring_hearth.png"));
+		for (String name : new String[] {"mithril_ring_hearth", "mithril_ring_hearth_blue"}) {
+			BufferedImage sheet = ImageIO.read(new File("data/maps/tileset/object/" + name + ".png"));
+			for (int frame = 0; frame < 4; frame++) for (int y = 0; y < 48; y++) for (int x = 0; x < 32; x++) {
+				if (x >= 9 && x < 24 && y < 27) continue; // Only the flame may flicker.
+				assertEquals("Wood and stones must not flicker or change with the flame colour",
+						reference.getRGB(x, y), sheet.getRGB(frame % 2 * 32 + x, frame / 2 * 48 + y));
+			}
+		}
+	}
+	@Test public void changingFireColourKeepsTheExactSameFlameSilhouette() throws Exception {
+		BufferedImage warm = ImageIO.read(new File("data/maps/tileset/object/mithril_ring_hearth.png"));
+		BufferedImage blue = ImageIO.read(new File("data/maps/tileset/object/mithril_ring_hearth_blue.png"));
+		for (int y = 0; y < warm.getHeight(); y++) for (int x = 0; x < warm.getWidth(); x++) {
+			assertEquals("A colour change must not redraw or move the fire", warm.getRGB(x, y) >>> 24, blue.getRGB(x, y) >>> 24);
+		}
+	}
 	@Test public void perceptionUpdatesRefreshColourAndFrameWithoutReopeningTheView() {
 		RPObject object = object("object/mithril_ring_hearth", 0, 2);
 		object.put("tileset_tile_width", 32); object.put("tileset_tile_height", 48);
