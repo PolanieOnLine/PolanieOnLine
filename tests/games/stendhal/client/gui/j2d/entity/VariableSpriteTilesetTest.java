@@ -61,7 +61,9 @@ public class VariableSpriteTilesetTest {
 		for (String name : new String[] {"mithril_ring_hearth", "mithril_ring_hearth_blue"}) {
 			BufferedImage sheet = ImageIO.read(new File("data/maps/tileset/object/" + name + ".png"));
 			for (int frame = 0; frame < 4; frame++) for (int y = 0; y < 48; y++) for (int x = 0; x < 32; x++) {
-				if (x >= 9 && x < 24 && y < 27) continue; // Only the flame may flicker.
+				// These two wood pixels touch the flame and must remain part of the static base.
+				boolean woodAtFlameRoot = (x == 17 && y == 25) || (x == 16 && y == 26);
+				if (x >= 9 && x < 24 && y < 27 && !woodAtFlameRoot) continue;
 				assertEquals("Wood and stones must not flicker or change with the flame colour",
 						reference.getRGB(x, y), sheet.getRGB(frame % 2 * 32 + x, frame / 2 * 48 + y));
 			}
