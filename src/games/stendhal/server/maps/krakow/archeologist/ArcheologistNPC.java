@@ -40,7 +40,7 @@ public class ArcheologistNPC implements ZoneConfigurator {
 			protected void createDialog() {
 				addGreeting();
 				addJob("Jestem archeologiem i zbieram różne cenne znaleziska.");
-				addHelp("Oczywiście, że możesz mi pomóc. Powiedz mi tylko #'zadanie'.");
+				addHelp("Oczywiście, że możesz mi pomóc. Powiedz mi tylko #'zadanie'. Mam też krasnoludzką #'księgę mithrilu', którą można odtworzyć od 150. poziomu.");
 				addOffer("Na chwilę obecną nie mam nic Tobie do zaoferowania!");
 				addGoodbye();
 			}

@@ -1,24 +1,18 @@
 package games.stendhal.server.maps.quests.mithrilring;
 
-public class MithrilRingInfo {
-	private static final String QUEST_SLOT = "mithril_ring";
-
-	private static final String GOLD_RING_SLOT = "zloty_pierscien";
-
-	private static final String RING = "złoty pierścień";
-
+public final class MithrilRingInfo {
+	public static final String SLOT = "mithril_ring";
+	public static final int MIN_LEVEL = 150;
+	public static final String RING = "pierścień z mithrilu";
+	public static final String SCHEME = "schemat na pierścień z mithrilu";
+	public static final String[] PAGES = {"pierwsza część schematu", "druga część schematu",
+			"trzecia część schematu", "czwarta część schematu"};
 	public static final String NPC = "Amileusz";
 	public static final String FIRST_SCHEME_NPC = "Mieczysław";
-
-	public String getQuestSlot() {
-		return QUEST_SLOT;
-	}
-
-	public String getShieldQuestSlot() {
-		return GOLD_RING_SLOT;
-	}
-
-	public String getRingName() {
-		return RING;
+	public static final String MAGE = "Czarnoksiężnik";
+	public static final String SMITH = "Kowal Wincenty";
+	public static final int CHARCOAL = 5;
+	public static final int FEE = 100000;
+	private MithrilRingInfo() {
 	}
 }

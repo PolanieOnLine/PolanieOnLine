@@ -3,9 +3,9 @@
 	
 	<!-- START: SCHEMATY -->
 
-	<!-- <item name="schemat na pierścień z mithrilu" condition="stendhal.testserver">
+	<item name="schemat na pierścień z mithrilu">
 		<type class="documents" subclass="scheme_full_mithril_ring" tileid="-1"/>
-		<description/>
+		<description>Oto kompletny schemat na pierścień z mithrilu. Cztery karty opisują kształt, stop, hartowanie i znak mistrza. Na marginesach zachowano odrys z warsztatu oraz rozpoznaną pieczęć.</description>
 		<implementation class-name="games.stendhal.server.entity.item.Item"/>
 		<attributes>
 		</attributes>
@@ -16,12 +16,12 @@
 			<slot name="content"/>
 			<slot name="bag"/>
 		</equipable>
-	</item> -->
+	</item>
 
 	<!-- CZĘŚCI SCHEMATU NA PIERŚCIEŃ -->
-	<!-- <item name="pierwsza część schematu" condition="stendhal.testserver">
+	<item name="pierwsza część schematu">
 		<type class="documents" subclass="scheme1_mithril_ring" tileid="-1"/>
-		<description>Oto pierwsza część schematu na pierścień z mithrilu.</description>
+		<description>Oto karta kształtu pierścienia z mithrilu: dwa rowki i oprawa bez kamienia. Na odwrocie znajduje się wskazówka prowadząca do dawnego warsztatu. Odrys warsztatowego znaku należy zapamiętać i porównać z kartą.</description>
 		<implementation class-name="games.stendhal.server.entity.item.Item"/>
 		<attributes>
 		</attributes>
@@ -34,9 +34,9 @@
 		</equipable>
 	</item>
 
-	<item name="druga część schematu" condition="stendhal.testserver">
+	<item name="druga część schematu">
 		<type class="documents" subclass="scheme2_mithril_ring" tileid="-1"/>
-		<description>Oto druga część schematu na pierścień z mithrilu.</description>
+		<description>Oto karta stopu pierścienia z mithrilu. Potarcie węglem odsłania zatarty tekst. Pieczęć przedstawia otwarty okrąg z trzema promieniami; jej rozpoznany kształt pozostaje wskazówką do odczytania karty.</description>
 		<implementation class-name="games.stendhal.server.entity.item.Item"/>
 		<attributes>
 		</attributes>
@@ -49,9 +49,9 @@
 		</equipable>
 	</item>
 
-	<item name="trzecia część schematu" condition="stendhal.testserver">
+	<item name="trzecia część schematu">
 		<type class="documents" subclass="scheme3_mithril_ring" tileid="-1"/>
-		<description>Oto trzecia część schematu na pierścień z mithrilu.</description>
+		<description>Oto karta hartowania pierścienia z mithrilu. Nakazuje odciąć dopływ powietrza z miecha przed hartowaniem. Kolejność czynności jest równie ważna jak skład stopu.</description>
 		<implementation class-name="games.stendhal.server.entity.item.Item"/>
 		<attributes>
 		</attributes>
@@ -64,9 +64,9 @@
 		</equipable>
 	</item>
 
-	<item name="czwarta część schematu" condition="stendhal.testserver">
+	<item name="czwarta część schematu">
 		<type class="documents" subclass="scheme4_mithril_ring" tileid="-1"/>
-		<description>Oto czwarta część schematu na pierścień z mithrilu.</description>
+		<description>Oto karta znaku mistrza pierścienia z mithrilu. Wyjaśnia, jak rozpoznać rękę dawnego kowala i połączyć pozostałe karty w jeden schemat.</description>
 		<implementation class-name="games.stendhal.server.entity.item.Item"/>
 		<attributes>
 		</attributes>
@@ -77,7 +77,7 @@
 			<slot name="content"/>
 			<slot name="bag"/>
 		</equipable>
-	</item> -->
+	</item>
 
 	<!-- END: SCHEMATY -->
 

@@ -103,3 +103,4 @@ en-bulk-events.txt
 en-bulk-quest-dynamic.txt
 en-bulk-release-world.txt
 en-bulk-zone-names.txt
+en-quests-mithril-ring.txt

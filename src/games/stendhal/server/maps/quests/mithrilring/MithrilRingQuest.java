@@ -1,12 +1,14 @@
+/* Copyright (C) 2026 - PolanieOnLine; GPL version 2 or later. */
 package games.stendhal.server.maps.quests.mithrilring;
 
-public class MithrilRingQuest {
-	private static MithrilRingInfo mithrilring = new MithrilRingInfo();
+import games.stendhal.server.core.engine.SingletonRepository;
 
+public final class MithrilRingQuest {
 	public void addToWorld() {
-		new SearchingSchemes(mithrilring).addToWorld();
-		new MakingScheme(mithrilring).addToWorld();
-		new BringItems(mithrilring).addToWorld();
-		new MakingRing(mithrilring).addToWorld();
+		new SearchingSchemes().addToWorld();
+		new MakingScheme().addToWorld();
+		new BringItems().addToWorld();
+		new MakingRing().addToWorld();
+		MithrilRingWorkshop.register(SingletonRepository.getRPWorld().getZone(MithrilRingWorkshop.PUBLIC_ZONE));
 	}
 }

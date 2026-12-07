@@ -188,6 +188,7 @@ public class StendhalQuestSystem {
 		loadQuest(new MeetSanta());
 		loadQuest(new MeetZynn());
 		loadQuest(new MithrilCloak());
+		loadQuest(new MithrilRing());
 		loadQuest(new MixtureForOrtiv());
 		loadQuest(new MuseumEntranceFee());
 		loadQuest(new NewsFromHackim());
