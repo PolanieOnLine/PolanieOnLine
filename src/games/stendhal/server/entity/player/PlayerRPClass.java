@@ -57,10 +57,6 @@ public class PlayerRPClass {
 		player.addRPEvent(Events.AFFIX_REROLL, Definition.PRIVATE);
 
 		player.addAttribute("dead", Type.FLAG, Definition.PRIVATE);
-		player.addAttribute(PlayerStatusPersistence.POISON,
-				Type.LONG_STRING, Definition.HIDDEN);
-		player.addAttribute(PlayerStatusPersistence.SHOCK,
-				Type.STRING, Definition.HIDDEN);
 		player.addAttribute(SurvivalAffixService.IRON_RESOLVE_COOLDOWN_ATTRIBUTE, Type.STRING, Definition.HIDDEN);
 
 		player.addAttribute("away", Type.LONG_STRING, Definition.VOLATILE);
@@ -225,5 +221,11 @@ public class PlayerRPClass {
 		player.addAttribute("modified_hp", Type.INT, Definition.VOLATILE);
 		player.addAttribute("life_tide_decay", Type.INT, Definition.VOLATILE);
 		player.addRPEvent(Events.ADVENT_CALENDAR, Definition.PRIVATE);
+
+		// Append persisted status fields without changing earlier field and event codes.
+		player.addAttribute(PlayerStatusPersistence.POISON,
+				Type.LONG_STRING, Definition.HIDDEN);
+		player.addAttribute(PlayerStatusPersistence.SHOCK,
+				Type.STRING, Definition.HIDDEN);
 	}
 }
