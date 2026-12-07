@@ -75,6 +75,8 @@ public class Block extends ActiveEntity implements ZoneEnterExitListener,
 		clazz.addAttribute("tileset", Type.STRING);
 		clazz.addAttribute("tile_index", Type.INT);
 		clazz.addAttribute("tileset_columns", Type.INT);
+		clazz.addAttribute("tileset_tile_width", Type.INT);
+		clazz.addAttribute("tileset_tile_height", Type.INT);
 	}
 
 	/**

@@ -607,7 +607,8 @@ public class Entity implements RPObjectChangeListener, IEntity {
 		 */
 		// TODO: move into child class?
 		if (changes.has("state") || changes.has("tileset")
-				|| changes.has("tile_index") || changes.has("tileset_columns")) {
+				|| changes.has("tile_index") || changes.has("tileset_columns")
+				|| changes.has("tileset_tile_width") || changes.has("tileset_tile_height")) {
 			fireChange(PROP_STATE);
 		}
 

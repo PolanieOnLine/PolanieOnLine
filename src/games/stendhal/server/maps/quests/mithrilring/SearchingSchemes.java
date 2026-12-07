@@ -24,8 +24,8 @@ final class SearchingSchemes {
 		MithrilRingDialogue.reply(MithrilRingInfo.MAGE, "karty mithrilu", p -> {
 			if (MithrilRingProgress.hasPage(p, 1)) return MithrilRingProgress.recoverPage(p, 1);
 			return "Pismo na karcie stopu wyblakło. Przy palenisku odsłonimy je węglem, a sadzę zbierzemy do pustej butelki. "
-					+ "Przynieś jedną sztukę węgla drzewnego i pustą butelkę, a potem powiedz #'odsłoń kartę'. Zmianę koloru płomienia opiszę ci słowami.";
+					+ "Przynieś jedną sztukę węgla drzewnego i pustą butelkę, a potem powiedz #'odsłoń kartę' lub użyj paleniska. Zmianę koloru płomienia zobaczysz w palenisku i opisie.";
 		});
-		MithrilRingDialogue.reply(MithrilRingInfo.MAGE, "odsłoń kartę", MithrilRingProgress::revealAlloy);
+		MithrilRingDialogue.reply(MithrilRingInfo.MAGE, "odsłoń kartę", MithrilRingHearth::revealAlloy);
 	}
 }

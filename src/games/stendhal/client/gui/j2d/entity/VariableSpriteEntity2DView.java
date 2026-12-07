@@ -24,6 +24,15 @@ class VariableSpriteEntity2DView<T extends StatefulEntity> extends Entity2DView<
 	private static final String TILESET_ATTRIBUTE = "tileset";
 	private static final String TILE_INDEX_ATTRIBUTE = "tile_index";
 	private static final String TILESET_COLUMNS_ATTRIBUTE = "tileset_columns";
+	private static final String TILE_WIDTH_ATTRIBUTE = "tileset_tile_width";
+	private static final String TILE_HEIGHT_ATTRIBUTE = "tileset_tile_height";
+
+	@Override
+	void entityChanged(final Object property) {
+		super.entityChanged(property);
+		if (property == games.stendhal.client.entity.IEntity.PROP_STATE
+				|| property == games.stendhal.client.entity.IEntity.PROP_CLASS) representationChanged = true;
+	}
 
 	@Override
 	protected void buildRepresentation(T entity) {
@@ -88,15 +97,26 @@ class VariableSpriteEntity2DView<T extends StatefulEntity> extends Entity2DView<
 		final Sprite sheet = store.getModifiedSprite(
 				"data/maps/tileset/" + tileset + ".png",
 				info.getZoneColor(), info.getColorMethod());
-		final int tileSize = IGameScreen.SIZE_UNIT_PIXELS;
-		final int sourceX = tileIndex % columns * tileSize;
-		final int sourceY = tileIndex / columns * tileSize;
+		final int tileWidth = tileDimension(object, TILE_WIDTH_ATTRIBUTE);
+		final int tileHeight = tileDimension(object, TILE_HEIGHT_ATTRIBUTE);
+		final long sourceX = (long) (tileIndex % columns) * tileWidth;
+		final long sourceY = (long) (tileIndex / columns) * tileHeight;
 
-		if (sourceX + tileSize > sheet.getWidth() || sourceY + tileSize > sheet.getHeight()) {
+		if (sourceX + tileWidth > sheet.getWidth() || sourceY + tileHeight > sheet.getHeight()) {
 			setSprite(new EmptySprite(1, 1, null));
 			return;
 		}
 
-		setSprite(store.getTile(sheet, sourceX, sourceY, tileSize, tileSize));
+		setSprite(store.getTile(sheet, (int) sourceX, (int) sourceY, tileWidth, tileHeight));
+	}
+
+	private static int tileDimension(RPObject object, String attribute) {
+		if (object.has(attribute)) {
+			try {
+				int size = Integer.parseInt(object.get(attribute));
+				if (size > 0 && size <= 256) return size;
+			} catch (NumberFormatException ignored) { }
+		}
+		return IGameScreen.SIZE_UNIT_PIXELS;
 	}
 }

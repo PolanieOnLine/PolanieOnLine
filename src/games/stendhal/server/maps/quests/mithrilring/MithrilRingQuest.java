@@ -9,6 +9,7 @@ public final class MithrilRingQuest {
 		new MakingScheme().addToWorld();
 		new BringItems().addToWorld();
 		new MakingRing().addToWorld();
+		MithrilRingHearth.register(SingletonRepository.getNPCList().get(MithrilRingInfo.MAGE).getZone());
 		MithrilRingWorkshop.register(SingletonRepository.getRPWorld().getZone(MithrilRingWorkshop.PUBLIC_ZONE));
 	}
 }

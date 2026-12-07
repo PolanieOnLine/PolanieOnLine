@@ -31,7 +31,7 @@ export class VisibleEntity extends Entity {
 		if (key === "class" && value === "questuseable") {
 			this["action"] = "use";
 		}
-		if (["class", "subclass", "name", "_name", "tileset", "tile_index", "tileset_columns"].indexOf(key) > -1) {
+		if (["class", "subclass", "name", "_name", "tileset", "tile_index", "tileset_columns", "tileset_tile_width", "tileset_tile_height"].indexOf(key) > -1) {
 			this.updateSpriteSource();
 		} else if (key === "state" && !this["tileset"]) {
 			this.sprite.offsetY = Number(value) * 32;
@@ -45,11 +45,13 @@ export class VisibleEntity extends Entity {
 			const tileIndex = Number(this["tile_index"]);
 			const columns = Number(this["tileset_columns"]);
 			if (tileIndex >= 0 && columns > 0) {
+				const width = this.tileDimension(this["tileset_tile_width"]);
+				const height = this.tileDimension(this["tileset_tile_height"]);
 				this.sprite.filename = Paths.tileset + "/" + this["tileset"] + ".png";
-				this.sprite.offsetX = tileIndex % columns * 32;
-				this.sprite.offsetY = Math.floor(tileIndex / columns) * 32;
-				this.sprite.width = 32;
-				this.sprite.height = 32;
+				this.sprite.offsetX = tileIndex % columns * width;
+				this.sprite.offsetY = Math.floor(tileIndex / columns) * height;
+				this.sprite.width = width;
+				this.sprite.height = height;
 				return;
 			}
 		}
@@ -60,6 +62,13 @@ export class VisibleEntity extends Entity {
 			+ (this["_name"] || "") + ".png";
 		this.sprite.offsetX = 0;
 		this.sprite.offsetY = Number(this["state"] || 0) * 32;
+		this.sprite.width = 32;
+		this.sprite.height = 32;
+	}
+
+	private tileDimension(value: any): number {
+		const size = Number(value);
+		return Number.isInteger(size) && size > 0 && size <= 256 ? size : 32;
 	}
 
 	override isVisibleToAction(_filter: boolean) {

@@ -69,6 +69,11 @@ public class MithrilRingDialogueTest {
 			for (String page : MithrilRingInfo.PAGES) player.drop(page);
 		}
 	}
+	@Test public void theMageRoomContainsAVisibleHearth() {
+		assertTrue("The colour change must have an actual map object",
+				npc("Czarnoksiężnik").getZone().getEntitiesOfClass(games.stendhal.server.entity.mapstuff.area.AreaEntity.class)
+				.stream().anyMatch(entity -> "palenisko Czarnoksiężnika".equals(entity.getName())));
+	}
 	private void museum() {
 		say("Mieczysław", "karty mithrilu");
 		say("Mieczysław", "odlew z kamieniem");
