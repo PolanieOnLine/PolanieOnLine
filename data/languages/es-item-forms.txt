@@ -4377,3 +4377,20 @@ kawałków węgla drzewnego=trozos de carbón vegetal
 {number:0} mięt={0} ramitas de menta
 {number:0} mięty={0} ramitas de menta
 {number:0} pokrzyw={0} ortigas
+
+# Schemat i cztery karty pierścienia z mithrilu.
+{number:0} schemat na pierścień z mithrilu={0} planos del anillo de mithril
+{number:0} sztuki schemat na pierścień z mithrilu={0} planos del anillo de mithril
+{number:0} sztuk schemat na pierścień z mithrilu={0} planos del anillo de mithril
+{number:0} pierwsza część schematu={0} primeros fragmentos del plano
+{number:0} sztuki pierwsza część schematu={0} primeros fragmentos del plano
+{number:0} sztuk pierwsza część schematu={0} primeros fragmentos del plano
+{number:0} druga część schematu={0} segundos fragmentos del plano
+{number:0} sztuki druga część schematu={0} segundos fragmentos del plano
+{number:0} sztuk druga część schematu={0} segundos fragmentos del plano
+{number:0} trzecia część schematu={0} terceros fragmentos del plano
+{number:0} sztuki trzecia część schematu={0} terceros fragmentos del plano
+{number:0} sztuk trzecia część schematu={0} terceros fragmentos del plano
+{number:0} czwarta część schematu={0} cuartos fragmentos del plano
+{number:0} sztuki czwarta część schematu={0} cuartos fragmentos del plano
+{number:0} sztuk czwarta część schematu={0} cuartos fragmentos del plano
