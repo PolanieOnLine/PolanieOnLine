@@ -60,8 +60,8 @@ public class MithrilRingHearthTest {
 		for (int i = 0; i < MithrilRingHearth.BLUE_TURNS - 1; i++) tick();
 		assertEquals(MithrilRingHearth.BLUE, hearth.get("tileset"));
 		tick(); assertEquals(MithrilRingHearth.WARM, hearth.get("tileset"));
-		assertEquals(48, hearth.getInt("tileset_tile_width"));
-		assertEquals(64, hearth.getInt("tileset_tile_height"));
+		assertEquals(32, hearth.getInt("tileset_tile_width"));
+		assertEquals(48, hearth.getInt("tileset_tile_height"));
 	}
 	@Test public void missingMaterialsOrDistantUseCannotTurnTheFireBlueOrAdvance() {
 		assertTrue(hearth.onUsed(player));
@@ -79,27 +79,19 @@ public class MithrilRingHearthTest {
 		zone.add(player); tick();
 		assertEquals(1, hearth.getInt("tile_index"));
 	}
-	private games.stendhal.server.entity.Entity firewood() {
-		return zone.getEntitiesOfClass(games.stendhal.server.entity.mapstuff.area.AreaEntity.class).stream()
-				.filter(entity -> entity.has("tileset") && "item/campfires".equals(entity.get("tileset")))
-				.findFirst().get();
-	}
-	@Test public void theFlameRootRestsOnTheFirewoodInsteadOfTheTileBelow() {
-		games.stendhal.server.entity.Entity base = firewood();
-		// Both clients centre each sprite inside its one-tile world position.
-		int flameBottom = hearth.getY() * 32 + (32 - hearth.getInt("tileset_tile_height")) / 2
-				+ hearth.getInt("tileset_tile_height");
-		assertEquals("The base of the flame must meet the centre of the firewood", base.getY() * 32 + 16, flameBottom);
-		assertEquals(base.getX(), hearth.getX());
-		assertEquals("Only the firewood should block movement", 0, hearth.getResistance());
-		assertEquals(100, base.getResistance());
+	@Test public void fireAndWoodAreOneCompactSpriteAtTheInteractionTile() {
+		assertEquals("Separate world entities must not shift or cover the flame", 1,
+				zone.getEntitiesOfClass(games.stendhal.server.entity.mapstuff.area.AreaEntity.class).size());
+		assertEquals(11, hearth.getX());
+		assertEquals(5, hearth.getY());
+		assertEquals(32, hearth.getInt("tileset_tile_width"));
+		assertEquals(48, hearth.getInt("tileset_tile_height"));
+		assertEquals(100, hearth.getResistance());
 	}
 	@Test public void clickingTheFirewoodUsesTheHearthWithoutMovingItsInteractionArea() {
 		give("węgiel drzewny", 1); give("butelka", 1);
-		games.stendhal.server.entity.Entity base = firewood();
-		assertTrue("The firewood remains usable after lifting the flame", base instanceof games.stendhal.server.core.events.UseListener);
 		player.setPosition(11, 6);
-		assertTrue(((games.stendhal.server.core.events.UseListener) base).onUsed(player));
+		assertTrue(hearth.onUsed(player));
 		assertTrue(MithrilRingProgress.hasPage(player, 1));
 		assertEquals(MithrilRingHearth.BLUE, hearth.get("tileset"));
 	}

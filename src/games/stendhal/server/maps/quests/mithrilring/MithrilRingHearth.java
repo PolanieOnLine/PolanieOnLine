@@ -15,50 +15,31 @@ import marauroa.common.game.RPObject;
 
 /** One shared visible fire. Its animation never gates the player's card or costs. */
 public final class MithrilRingHearth extends AreaEntity implements UseListener, TurnListener, ZoneEnterExitListener {
-	static final String WARM = "object/mithril_ring_flame";
-	static final String BLUE = "object/mithril_ring_flame_blue";
+	static final String WARM = "object/mithril_ring_hearth";
+	static final String BLUE = "object/mithril_ring_hearth_blue";
 	static final int BLUE_TURNS = 34;
 	public static final String NAME = "palenisko Czarnoksiężnika";
 	private final StendhalRPZone room;
-	private final HearthBase base;
 	private int blueTurns;
 	private int frame;
 	private boolean scheduled;
 
-	private MithrilRingHearth(StendhalRPZone room, HearthBase base) {
+	private MithrilRingHearth(StendhalRPZone room) {
 		super(1, 1);
 		this.room = room;
-		this.base = base;
 		setRPClass("block"); put("type", "block"); put("class", "questuseable");
 		put("name", NAME); put("z", 8000);
-		put("tileset", WARM); put("tile_index", 0); put("tileset_columns", 4);
-		put("tileset_tile_width", 48); put("tileset_tile_height", 64);
-		// The 64px image is centred on its tile: lifting it one tile puts its
-		// foot on the firewood, while the interaction and collision stay below.
-		setPosition(base.getX(), base.getY() - 1); setResistance(0); setCursor("ACTIVITY"); setMenu("Użyj");
+		put("tileset", WARM); put("tile_index", 0); put("tileset_columns", 2);
+		put("tileset_tile_width", 32); put("tileset_tile_height", 48);
+		// Wood and flame share one registered frame and the same interaction tile.
+		setPosition(11, 5); setResistance(100); setCursor("ACTIVITY"); setMenu("Użyj");
 		setDescription("Oto palenisko Czarnoksiężnika. Jego płomień pomaga odsłonić wyblakłe pismo na karcie stopu.");
 	}
 
 	public static void register(StendhalRPZone room) {
 		if (room == null || !room.getEntitiesOfClass(MithrilRingHearth.class).isEmpty()) return;
-		HearthBase base = new HearthBase();
-		MithrilRingHearth hearth = new MithrilRingHearth(room, base);
-		base.hearth = hearth;
-		room.add(base);
+		MithrilRingHearth hearth = new MithrilRingHearth(room);
 		room.add(hearth); room.addZoneEnterExitListener(hearth); hearth.schedule();
-	}
-
-	private static final class HearthBase extends AreaEntity implements UseListener {
-		private MithrilRingHearth hearth;
-		HearthBase() {
-			super(1, 1);
-			setRPClass("block"); put("type", "block"); put("class", "questuseable");
-			put("name", NAME); put("z", 2000); setPosition(11, 5);
-			put("tileset", "item/campfires"); put("tile_index", 1); put("tileset_columns", 3);
-			setResistance(100); setCursor("ACTIVITY"); setMenu("Użyj");
-			setDescription("Oto palenisko Czarnoksiężnika. Jego płomień pomaga odsłonić wyblakłe pismo na karcie stopu.");
-		}
-		@Override public boolean onUsed(RPEntity user) { return hearth.onUsed(user); }
 	}
 
 	public static String revealAlloy(Player player) {
@@ -103,7 +84,7 @@ public final class MithrilRingHearth extends AreaEntity implements UseListener, 
 	}
 
 	@Override public boolean onUsed(RPEntity user) {
-		if (!(user instanceof Player) || user.getZone() != room || !user.nextTo(base)) return false;
+		if (!(user instanceof Player) || user.getZone() != room || !user.nextTo(this)) return false;
 		user.sendPrivateText(revealAlloy((Player) user));
 		return true;
 	}
