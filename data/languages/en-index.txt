@@ -5,6 +5,7 @@ en-creatures.txt
 en-quests.txt
 en-quests-upstream.txt
 en-quests-info.txt
+en-quests-main.txt
 en-quests-hunting.txt
 en-quests-social.txt
 en-quests-dialogue.txt

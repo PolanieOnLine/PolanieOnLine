@@ -7,6 +7,28 @@ const {test} = require("node:test");
 const ts = require(process.env.STENDHAL_TEST_TYPESCRIPT || "typescript");
 const repo = path.resolve(__dirname, "../../../..");
 
+test("main story journal translates chapters, objectives and partial progress while preserving commands", async () => {
+	const {language} = harness();
+	await language.load("/data");
+	language.synchronize("en");
+	assert.equal(language.getText("Dostawa, której nikt nie zamawiał"), "The Delivery Nobody Ordered");
+	assert.equal(language.getText("Aktualny cel: Porozmawiaj z Pietrkiem w domku bohaterów na południu Zakopanego."),
+		"Current objective: Talk to Pietrek in the heroes' cottage in southern Zakopane.");
+	assert.equal(language.getText("Rozdział: Stara warownia. Julius słyszał o orkach schodzących z gór. Trzeba sprawdzić, czy szykują napad, czy opuszczają warownię z innego powodu."),
+		"Chapter: The Old Keep. Julius has heard of orcs coming down from the mountains. Find out whether they are preparing a raid or leaving the keep for another reason.");
+	const source = "Wróć do Juliusa przy głównym wejściu do Ados. Powiedz: stara warownia.";
+	assert.equal(language.getText(source), "Return to Julius at the main entrance to Ados. Say: stara warownia.");
+	assert.equal(language.getText("Aktualny cel: Zbierz węgiel dla Staska: 12/50. Następnie wróć do jego sklepu w Zakopanem C."),
+		"Current objective: Collect coal for Stasek: 12/50. Then return to his shop in Zakopane C.");
+	assert.equal(language.getText("Pokaż zapiski Staskowi w sklepie w Zakopanem C oraz Jagnie w karczmie w Zakopanem NE. Zapytaj o dowody."),
+		"Show the notes to Stasek at his shop in Zakopane C and Jagna at the tavern in Zakopane NE. Ask about the evidence.");
+	assert.equal(language.getText("Pokaż zapiski Jagnie w karczmie w Zakopanem NE. Zapytaj o dowody."),
+		"Show the notes to Jagna at the tavern in Zakopane NE. Ask about the evidence.");
+	assert.equal(language.getText("trail_delivery"), "trail_delivery");
+	language.synchronize("pl");
+	assert.equal(language.getText(source), source);
+});
+
 test("dynamic elite and mist names and corpse descriptions use the English creature catalogue", async () => {
 	const {language} = harness();
 	await language.load("/data");
