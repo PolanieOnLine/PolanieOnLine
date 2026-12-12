@@ -19,6 +19,7 @@ import java.util.Map;
 
 import org.apache.log4j.Logger;
 
+import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.server.core.engine.SingletonRepository;
 import marauroa.common.game.RPObject;
 import marauroa.server.game.rp.DebugInterface;
@@ -41,7 +42,7 @@ public class StackableItem extends Item implements Stackable<StackableItem> {
 		Collection<String> attsToCopy = new LinkedList<String>(Arrays.asList(IMPORTANT_ATTRIBUTES));
 		attsToCopy.add("description");
 		attsToCopy.add("dest");
-		attsToCopy.add(games.stendhal.common.MarkedScrollLabel.ATTRIBUTE);
+		attsToCopy.add(MarkedScrollLabel.ATTRIBUTE);
 		return attsToCopy.toArray(new String[attsToCopy.size()]);
 	}
 

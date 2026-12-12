@@ -18,6 +18,7 @@ import java.util.Set;
 
 import org.apache.log4j.Logger;
 
+import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.server.core.events.seasonal.MineTownLanternSpawns;
 import games.stendhal.server.core.rule.damage.WeaponDamageRangeService;
 import games.stendhal.server.core.rule.glyph.GlyphProgressionService;
@@ -172,7 +173,7 @@ public class ItemTransformer {
 			// make sure saved individual information is restored
 			final String[] individualAttributes = { "itemdata",
 					"bound", "undroppableondeath", "owner",
-					games.stendhal.common.MarkedScrollLabel.ATTRIBUTE,
+					MarkedScrollLabel.ATTRIBUTE,
 					"uses", "improve", "persistent", "logid", "state",
 					ItemLifestealService.VERSION_ATTRIBUTE};
 			for (final String attribute : individualAttributes) {

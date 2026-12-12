@@ -3,24 +3,35 @@ package games.stendhal.server.actions;
 
 import static org.junit.Assert.*;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import org.junit.BeforeClass;
 import org.junit.Test;
+
 import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.common.constants.Actions;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.engine.transformer.ItemTransformer;
+import games.stendhal.server.entity.item.Container;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.entity.item.scroll.MarkedScroll;
 import games.stendhal.server.entity.player.Player;
-import games.stendhal.server.maps.MockStendlRPWorld;
 import games.stendhal.server.maps.MockStendhalRPRuleProcessor;
+import games.stendhal.server.maps.MockStendlRPWorld;
+import marauroa.common.game.Definition.DefinitionClass;
+import marauroa.common.game.DetailLevel;
 import marauroa.common.game.RPAction;
 import marauroa.common.game.RPClass;
-import marauroa.common.game.Definition.DefinitionClass;
 import marauroa.common.game.RPObject;
+import marauroa.common.net.InputSerializer;
+import marauroa.common.net.OutputSerializer;
 import utilities.PlayerTestHelper;
 import utilities.RPClass.ItemTestHelper;
 
@@ -96,7 +107,7 @@ public class RenameScrollActionTest {
 	}
 
 	@Test
-	public void labelsSurviveCopySplitAndRestoreAndControlMerging() throws java.io.IOException {
+	public void labelsSurviveCopySplitAndRestoreAndControlMerging() throws IOException {
 		final MarkedScroll original = scroll();
 		original.setScrollLabel("Olbrzymy, północ (wejście)");
 		assertEquals(MarkedScrollLabel.getLabel(original), MarkedScrollLabel.getLabel(new MarkedScroll(original)));
@@ -110,10 +121,10 @@ public class RenameScrollActionTest {
 		assertTrue(original.isStackable(other));
 		other.setItemData("0_semos_city 31 40");
 		assertFalse(original.isStackable(other));
-		final java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-		original.writeObject(new marauroa.common.net.OutputSerializer(bytes), marauroa.common.game.DetailLevel.FULL);
+		final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		original.writeObject(new OutputSerializer(bytes), DetailLevel.FULL);
 		final RPObject saved = new RPObject();
-		saved.readObject(new marauroa.common.net.InputSerializer(new java.io.ByteArrayInputStream(bytes.toByteArray())));
+		saved.readObject(new InputSerializer(new ByteArrayInputStream(bytes.toByteArray())));
 		assertEquals(MarkedScrollLabel.getLabel(original), saved.get(MarkedScrollLabel.ATTRIBUTE));
 		saved.remove("dest");
 		final MarkedScroll restored = (MarkedScroll) new ItemTransformer().transform(saved);
@@ -125,8 +136,8 @@ public class RenameScrollActionTest {
 	@Test
 	public void rejectsUnsafeLabelsAndDoesNotInterpretThemAsNamesOrMarkup() {
 		assertTrue(MarkedScrollLabel.isValid("Zażółć gęślą jaźń"));
-		assertTrue(MarkedScrollLabel.isValid(String.join("", java.util.Collections.nCopies(32, "😀"))));
-		assertFalse(MarkedScrollLabel.isValid(String.join("", java.util.Collections.nCopies(33, "a"))));
+		assertTrue(MarkedScrollLabel.isValid(String.join("", Collections.nCopies(32, "😀"))));
+		assertFalse(MarkedScrollLabel.isValid(String.join("", Collections.nCopies(33, "a"))));
 		for (String label : Arrays.asList("a\nb", "#link", "<b>", "x§y", "a\u202eb", "a\u0000b")) {
 			assertFalse(label, MarkedScrollLabel.isValid(label));
 		}
@@ -152,7 +163,7 @@ public class RenameScrollActionTest {
 		player.getSlot("bank").add(bank);
 		handler.onAction(player, action(player, bank, "bank", "Bank"));
 		assertEquals("", MarkedScrollLabel.getLabel(bank));
-		for (java.util.List<String> path : Arrays.asList(java.util.Collections.<String>emptyList(), Arrays.asList("bad"), Arrays.asList("0", "bag"), Arrays.asList("0", "bag", "99999"), Arrays.asList("" + player.getID().getObjectID(), "bag", "99999"), Arrays.asList("" + player.getID().getObjectID(), "bag", "bad"))) {
+		for (List<String> path : Arrays.asList(Collections.<String>emptyList(), Arrays.asList("bad"), Arrays.asList("0", "bag"), Arrays.asList("0", "bag", "99999"), Arrays.asList("" + player.getID().getObjectID(), "bag", "99999"), Arrays.asList("" + player.getID().getObjectID(), "bag", "bad"))) {
 			final RPAction invalid = new RPAction();
 			invalid.put(Actions.TARGET_PATH, path);
 			invalid.put("label", "No");
@@ -168,7 +179,7 @@ public class RenameScrollActionTest {
 	@Test
 	public void acceptsNestedCarriedScrollButRejectsBoundOrNonMarkedItem() {
 		final Player player = player("scroll_nested");
-		final Item container = new games.stendhal.server.entity.item.Container("container", "box", "box", null);
+		final Item container = new Container("container", "box", "box", null);
 		container.setEquipableSlots(Arrays.asList("bag"));
 		assertTrue(player.equipToInventoryOnly(container));
 		final MarkedScroll scroll = scroll();

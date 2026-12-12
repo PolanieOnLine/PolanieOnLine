@@ -2,14 +2,14 @@ package games.stendhal.client.gui;
 
 import static org.junit.Assert.*;
 
+import java.awt.Component;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
-import java.lang.reflect.Field;
-import java.lang.reflect.Constructor;
-import java.awt.Component;
-
 import javax.swing.SwingUtilities;
 
 import org.junit.After;
@@ -93,12 +93,12 @@ public class MarkedScrollNamingTest {
 		SwingUtilities.invokeAndWait(() -> {
 			final List<String> saved = new ArrayList<>();
 			final MarkedScrollLabelEditor editor = new MarkedScrollLabelEditor("", saved::add, () -> { });
-			for (final String invalid : new String[] {"<b>Olbrzymy</b>", String.join("", java.util.Collections.nCopies(33, "a"))}) {
+			for (final String invalid : new String[] {"<b>Olbrzymy</b>", String.join("", Collections.nCopies(33, "a"))}) {
 				editor.labelField.setText(invalid);
 				editor.save.doClick();
 				assertTrue(saved.isEmpty());
 			}
-			final String unicode = String.join("", java.util.Collections.nCopies(32, "\uD83C\uDF32"));
+			final String unicode = String.join("", Collections.nCopies(32, "\uD83C\uDF32"));
 			editor.labelField.setText(unicode);
 			editor.save.doClick();
 			assertEquals(Arrays.asList(unicode), saved);

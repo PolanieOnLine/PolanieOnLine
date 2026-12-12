@@ -27,6 +27,7 @@ import org.apache.log4j.Logger;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 
+import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.common.Rand;
 import games.stendhal.common.constants.ItemRarity;
 import games.stendhal.common.constants.Nature;
@@ -365,7 +366,7 @@ public class Item extends PassiveEntity implements TurnListener, EquipListener,
 		entity.addAttribute("glyph_attack_rate_reduction", Type.FLOAT, Definition.HIDDEN);
 
 		// Append new persisted fields to preserve existing serialization codes.
-		entity.addAttribute(games.stendhal.common.MarkedScrollLabel.ATTRIBUTE, Type.STRING);
+		entity.addAttribute(MarkedScrollLabel.ATTRIBUTE, Type.STRING);
 	}
 
 	/**
