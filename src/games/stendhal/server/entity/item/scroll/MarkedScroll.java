@@ -19,6 +19,8 @@ import java.util.StringTokenizer;
 
 import org.apache.log4j.Logger;
 
+import games.stendhal.common.MarkedScrollLabel;
+import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.events.TeleportNotifier;
@@ -136,28 +138,43 @@ public class MarkedScroll extends TeleportScroll {
 		this.applyDestInfo();
 	}
 
+	/** Applies a literal label to this entire stack. An empty value clears it. */
+	public void setScrollLabel(final String raw) {
+		if (!MarkedScrollLabel.isValid(raw)) {
+			throw new IllegalArgumentException("Invalid marked scroll label");
+		}
+		final String label = MarkedScrollLabel.normalize(raw);
+		setDescription(MarkedScrollLabel.removeLegacyDescriptionLabel(getDescription()));
+		if (has("dest")) {
+			remove("dest");
+		}
+		if (label.isEmpty()) {
+			if (has(MarkedScrollLabel.ATTRIBUTE)) {
+				remove(MarkedScrollLabel.ATTRIBUTE);
+			}
+		} else {
+			put(MarkedScrollLabel.ATTRIBUTE, label);
+		}
+		applyDestInfo();
+	}
+
+	@Override
+	public boolean isStackable(final StackableItem onTop) {
+		return onTop instanceof MarkedScroll
+				&& MarkedScrollLabel.getLabel(this).equals(MarkedScrollLabel.getLabel(onTop))
+				&& super.isStackable(onTop);
+	}
+
 	public void applyDestInfo() {
-		if (this.has("itemdata")) {
-			final String[] infos = this.get("itemdata").split(" ");
-			if (infos.length > 2) {
+		if (has("itemdata")) {
+			final String[] infos = get("itemdata").trim().split("\\s+");
+			if (infos.length == 3) {
 				String destInfo = infos[0] + "," + infos[1] + "," + infos[2];
-				final String desc = this.getDescription();
-				// apply custom label
-				int marker = desc.indexOf("Jest na nim napisane: ");
-				if (marker < 0) {
-					marker = desc.indexOf("Napis głosi: ");
+				final String label = MarkedScrollLabel.getLabel(this);
+				if (!label.isEmpty()) {
+					destInfo += " (" + label + ")";
 				}
-				if (marker < 0) {
-					marker = desc.indexOf("Pisze na nim: ");
-				}
-				if (marker >= 0) {
-					final int openingQuote = desc.indexOf('"', marker);
-					final int closingQuote = desc.lastIndexOf('"');
-					if (openingQuote >= 0 && closingQuote > openingQuote) {
-						destInfo += " (" + desc.substring(openingQuote + 1, closingQuote).trim() + ")";
-					}
-				}
-				this.put("dest", destInfo);
+				put("dest", destInfo);
 			}
 		}
 	}

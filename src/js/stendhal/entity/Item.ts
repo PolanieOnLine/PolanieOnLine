@@ -20,6 +20,7 @@ import { glyphColourFilter } from "../data/GlyphAppearance";
 import { ItemRarity } from "../data/ItemRarity";
 import { singletons } from "../SingletonRepo";
 import { GameLanguage } from "../util/GameLanguage";
+import { getMarkedScrollLabel, getScrollDestination, isMarkedScroll } from "../util/MarkedScrollLabel";
 
 import { marauroa } from "marauroa"
 
@@ -167,8 +168,7 @@ export class Item extends Entity {
 		const rarity = this.getRarity();
 		const upgradeLevel = this.getUpgradeValue("improve");
 		const maxUpgradeLevel = this.getUpgradeValue("max_improves");
-		const title = this.getDisplayName()
-				+ (upgradeLevel > 0 ? " +" + upgradeLevel : "");
+		const title = this.getDisplayName();
 		if (title) {
 			lines.push(title);
 		}
@@ -183,12 +183,14 @@ export class Item extends Entity {
 		}
 
 		if (this["class"] === "scroll" && this["dest"]) {
-			const dest = this["dest"].split(",");
+			const dest = getScrollDestination(this).split(",");
 			if (dest.length > 2) {
 				lines.push(dest[0] + " " + dest[1] + "," + dest[2]);
 			}
 		}
-		return lines.map(line => GameLanguage.getText(line)).join("\n");
+		// The heading is already translated; its player-written suffix must stay literal.
+		return lines.map((line, index) => index === 0 && isMarkedScroll(this)
+				? line : GameLanguage.getText(line)).join("\n");
 	}
 
 	public getRarity(): ItemRarity|undefined {
@@ -196,6 +198,10 @@ export class Item extends Entity {
 	}
 
 	public getDisplayName(): string {
+		if (isMarkedScroll(this)) {
+			const label = getMarkedScrollLabel(this);
+			return GameLanguage.getText("zwój zapisany") + (label ? ": " + label : "");
+		}
 		const title = this["title"] || this["_name"] || this["name"];
 		return typeof title === "string" ? GameLanguage.getText(title) : "";
 	}

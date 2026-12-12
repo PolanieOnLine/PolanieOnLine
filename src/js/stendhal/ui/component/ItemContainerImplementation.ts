@@ -28,6 +28,7 @@ import { ItemRarity } from "../../data/ItemRarity";
 import { ItemRarityEffects } from "../../sprite/ItemRarityEffects";
 import { AdminDiagnostics } from "../../util/AdminDiagnostics";
 import { GameLanguage } from "../../util/GameLanguage";
+import { getMarkedScrollLabel } from "../../util/MarkedScrollLabel";
 import { getItemSlotLayers, ItemSlotLayers } from "./ItemSlotPresentation";
 import { ItemSlotAnimation } from "./ItemSlotAnimation";
 import {
@@ -62,6 +63,7 @@ interface InventorySlotView extends ItemSlotLayers {
 export class ItemContainerImplementation {
 	private static rarityToolTip?: HTMLElement;
 	private static rarityToolTipTarget?: HTMLElement;
+	private static readonly literalTooltipTargets = new WeakSet<HTMLElement>();
 
 	private rightClickDuration = 300;
 	private timestampMouseDown = 0;
@@ -745,6 +747,16 @@ export class ItemContainerImplementation {
 	}
 
 	public static updateToolTipFor(target: HTMLElement, item?: Item) {
+		// Tooltips are already localized by Item. Protect the appended player label
+		// from the generic UI observer, including native title/aria attributes.
+		if (getMarkedScrollLabel(item)) {
+			if (!target.hasAttribute("data-no-translate")) {
+				target.setAttribute("data-no-translate", "");
+				ItemContainerImplementation.literalTooltipTargets.add(target);
+			}
+		} else if (ItemContainerImplementation.literalTooltipTargets.delete(target)) {
+			target.removeAttribute("data-no-translate");
+		}
 		for (const rarity of ItemRarity.VALUES) {
 			target.classList.remove(rarity.cssClass);
 		}
@@ -792,6 +804,7 @@ export class ItemContainerImplementation {
 		target.addEventListener("blur", leave);
 		return () => {
 			ItemContainerImplementation.hideRarityToolTip(target, false);
+			if (ItemContainerImplementation.literalTooltipTargets.delete(target)) target.removeAttribute("data-no-translate");
 			target.removeEventListener("mouseenter", enter);
 			target.removeEventListener("mouseleave", leave);
 			target.removeEventListener("focus", focus);
@@ -826,7 +839,14 @@ export class ItemContainerImplementation {
 
 		const name = document.createElement("div");
 		name.className = "item-rarity-tooltip__name";
-		name.textContent = (item.getDisplayName() + (structured.titleSuffix || "")).toUpperCase();
+		const label = getMarkedScrollLabel(item);
+		const type = (label ? GameLanguage.getText("zwój zapisany") : item.getDisplayName()).toLowerCase();
+		const first = Array.from(type)[0] || "";
+		name.textContent = first.toUpperCase() + type.slice(first.length)
+				+ (label ? ": " + label : "") + (structured.titleSuffix || "");
+		if (label) {
+			name.setAttribute("data-no-translate", "");
+		}
 		toolTip.appendChild(name);
 
 		if (rarity) {

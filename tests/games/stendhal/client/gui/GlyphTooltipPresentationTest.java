@@ -25,7 +25,7 @@ public class GlyphTooltipPresentationTest {
         object.put(ItemTooltip.ATTRIBUTE, ItemTooltip.OUT_OF_COMBAT_REGEN, "0.75");
         object.put(ItemTooltip.ATTRIBUTE, ItemTooltip.OUT_OF_COMBAT_REGEN_CAP, "14");
         final String tooltip = ItemRarityPresentation.buildItemToolTip(EntityFactory.createEntity(object));
-        assertTrue(tooltip.contains("GLIF ŻYWEJ WODY II"));
+        assertTrue(tooltip.contains("Glif żywej wody II"));
         assertTrue(tooltip.contains("0,7 zmniejszenia wagi broni"));
         assertTrue(tooltip.contains("0,75% maksymalnych PW"));
         assertTrue(tooltip.contains("limit 14 PW"));

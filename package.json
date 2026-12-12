@@ -8,6 +8,7 @@
     "test": "tests"
   },
   "scripts": {
+	"test:marked-scroll-labels": "node --test src/js/stendhal/entity/marked-scroll-labels.test.js src/js/stendhal/ui/component/item-container.test.js src/js/stendhal/ui/component/item-tooltip-language.test.js src/js/stendhal/util/game-language.test.js",
 	"test:chat": "node --test src/js/stendhal/ui/chatlog.test.js src/js/stendhal/ui/component/chat-channels.test.js",
 	"test:webclient-package": "node --test buildtools/webclient-package.test.cjs",
 	"test:build-tools": "node --test buildtools/render-contributors.test.cjs",

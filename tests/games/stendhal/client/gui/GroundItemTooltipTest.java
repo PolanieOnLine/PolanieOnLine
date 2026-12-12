@@ -29,7 +29,7 @@ public class GroundItemTooltipTest {
 
 		final String tooltip = GroundContainer.buildGroundItemToolTip(item);
 
-		assertTrue(tooltip.contains("MIECZ TESTOWY"));
+		assertTrue(tooltip.contains("Miecz testowy"));
 		assertTrue(tooltip.contains("Epicki"));
 		assertTrue(tooltip.contains("#9b59b6"));
 	}

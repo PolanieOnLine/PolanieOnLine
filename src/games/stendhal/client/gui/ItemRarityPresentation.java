@@ -30,6 +30,7 @@ import games.stendhal.client.gui.settings.SettingsProperties;
 import games.stendhal.client.gui.styled.Style;
 import games.stendhal.client.gui.styled.StyleUtil;
 import games.stendhal.client.gui.wt.core.WtWindowManager;
+import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.common.constants.ItemRarity;
 import games.stendhal.common.constants.ItemTooltip;
 import marauroa.common.game.RPObject;
@@ -124,6 +125,14 @@ public final class ItemRarityPresentation {
 		final RPObject comparisonItem = compareWithEquipment ? equippedItem : null;
 
 		final String scrollDestination = getScrollDestination(entity);
+		if (entity instanceof Item && ((Item) entity).isMarkedScroll()) {
+			// Format the item type while keeping the player-written label literal.
+			final String label = MarkedScrollLabel.getLabel(entity.getRPObject());
+			final String title = sentenceCaseTitle(ClientLanguage.getText(entity.getName()))
+					+ (label.isEmpty() ? "" : ": " + label);
+			return "<html>" + (includeName ? "<b>" + escapeHtml(title) + "</b><br>" : "")
+					+ (scrollDestination == null ? "" : escapeHtml(scrollDestination)) + "</html>";
+		}
 		if (!(entity instanceof Item)) {
 			return scrollDestination;
 		}
@@ -229,12 +238,19 @@ public final class ItemRarityPresentation {
 		}
 	}
 
+	private static String sentenceCaseTitle(final String title) {
+		if (title == null || title.isEmpty()) {
+			return title;
+		}
+		final String lower = title.toLowerCase(Locale.ROOT);
+		final int firstEnd = lower.offsetByCodePoints(0, 1);
+		return lower.substring(0, firstEnd).toUpperCase(Locale.ROOT) + lower.substring(firstEnd);
+	}
+
 	private static void appendHeader(final StringBuilder tooltip,
 			final IEntity entity, final RPObject object, final ItemRarity rarity, final boolean includeName) {
 		final String title = includeName ? entity.getTitle() : null;
 		if (title != null) {
-			final int upgradeLevel = WeaponPerformanceCalculator.getInt(object,
-					ItemTooltip.UPGRADE_LEVEL);
 			final int glyphLevel = WeaponPerformanceCalculator.getInt(object, ItemTooltip.GLYPH_LEVEL);
 			final String glyphSuffix = glyphLevel >= 1 && glyphLevel <= 3
 					? " " + new String[] {"I", "II", "III"}[glyphLevel - 1] : "";
@@ -242,8 +258,7 @@ public final class ItemRarityPresentation {
 					: rarity.getColorHex();
 			tooltip.append("<font size='-1' color='")
 					.append(escapeHtml(titleColor)).append("'><b>")
-					.append(escapeHtml((title + glyphSuffix + (upgradeLevel > 0
-							? " +" + upgradeLevel : "")).toUpperCase(Locale.ROOT)))
+					.append(escapeHtml(sentenceCaseTitle(title) + glyphSuffix))
 					.append("</b></font>");
 		}
 		if (rarity != null && includeName) {
@@ -931,7 +946,11 @@ public final class ItemRarityPresentation {
 	private static String getScrollDestination(final IEntity entity) {
 		final RPObject object = entity.getRPObject();
 		if ("scroll".equals(entity.getEntityClass()) && object.has("dest")) {
-			return object.get("dest").replaceFirst(",", " ");
+			String destination = object.get("dest");
+			if (entity instanceof Item && ((Item) entity).isMarkedScroll()) {
+				destination = destination.replaceFirst("(,-?\\d+,-?\\d+) \\(.*\\)$", "$1");
+			}
+			return destination.replaceFirst(",", " ");
 		}
 		return null;
 	}

@@ -356,6 +356,7 @@ public class Item extends PassiveEntity implements TurnListener, EquipListener,
 
 		// marked scroll
 		entity.addAttribute("dest", Type.STRING, Definition.VOLATILE);
+		entity.addAttribute(games.stendhal.common.MarkedScrollLabel.ATTRIBUTE, Type.STRING);
 
 		// state (e. g. broken)
 		entity.addAttribute("state", Type.INT);

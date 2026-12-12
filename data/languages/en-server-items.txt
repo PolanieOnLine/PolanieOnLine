@@ -115,3 +115,5 @@ Oto przegniłe zwłoki {0}, została zabita przez {1}. Możesz je #przeszukać, 
 Pluszowy miś jest miękki i kojący.=The teddy bear is soft and comforting.
 Oto skrzynia. Jest otwarta. Możesz nacisnąć prawy przycisk myszy, aby zobaczyć zawartość.=You see a chest. It is open. Right-click to view its contents.
 Oto skrzynia. Jest zamknięta.=You see a chest. It is closed.
+Otwierasz kompas.=You open the compass.
+Zamykasz kompas.=You close the compass.

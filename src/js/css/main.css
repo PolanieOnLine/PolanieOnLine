@@ -484,6 +484,16 @@ div.itemSlot {
 	font-size: 12px;
 }
 
+.rename-scroll-dialog {
+	box-sizing: border-box;
+	width: 240px;
+	max-width: calc(100vw - 32px);
+	padding: 8px;
+}
+.rename-scroll-dialog input { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; }
+.rename-scroll-dialog .dialogbuttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.rename-scroll-dialog .dialogbutton { min-height: 44px; min-width: 80px; }
+
 .item-rarity-tooltip__rarity {
 	color: inherit;
 	font-size: 11px;
