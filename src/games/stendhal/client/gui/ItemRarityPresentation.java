@@ -251,8 +251,6 @@ public final class ItemRarityPresentation {
 			final IEntity entity, final RPObject object, final ItemRarity rarity, final boolean includeName) {
 		final String title = includeName ? entity.getTitle() : null;
 		if (title != null) {
-			final int upgradeLevel = WeaponPerformanceCalculator.getInt(object,
-					ItemTooltip.UPGRADE_LEVEL);
 			final int glyphLevel = WeaponPerformanceCalculator.getInt(object, ItemTooltip.GLYPH_LEVEL);
 			final String glyphSuffix = glyphLevel >= 1 && glyphLevel <= 3
 					? " " + new String[] {"I", "II", "III"}[glyphLevel - 1] : "";
@@ -260,8 +258,7 @@ public final class ItemRarityPresentation {
 					: rarity.getColorHex();
 			tooltip.append("<font size='-1' color='")
 					.append(escapeHtml(titleColor)).append("'><b>")
-					.append(escapeHtml(sentenceCaseTitle(title) + glyphSuffix + (upgradeLevel > 0
-							? " +" + upgradeLevel : "")))
+					.append(escapeHtml(sentenceCaseTitle(title) + glyphSuffix))
 					.append("</b></font>");
 		}
 		if (rarity != null && includeName) {

@@ -329,7 +329,7 @@ public class ItemRarityPresentationTest {
 
 		assertTrue(tooltip.contains("+7 ataku"));
 		assertTrue(tooltip.contains("+17 pancerza"));
-		assertTrue(tooltip.contains("Pierścień testowy +2"));
+		assertTrue(tooltip.contains("<b>Pierścień testowy</b>"));
 		assertTrue(tooltip.contains("Ulepszenie: +2 / +4"));
 		assertTrue(tooltip.indexOf("Rzadki")
 				< tooltip.indexOf("Ulepszenie: +2 / +4"));

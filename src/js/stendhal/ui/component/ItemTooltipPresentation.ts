@@ -158,7 +158,7 @@ export function buildStructuredItemTooltip(item: Item,
 
 	return {
 		comparisonName: equippedItem?.getDisplayName(),
-		titleSuffix: glyphLevelSuffix(current) + (upgrade > 0 ? " +" + upgrade : "") || undefined,
+		titleSuffix: glyphLevelSuffix(current) || undefined,
 		upgradeText: maxUpgrade > 0 || upgrade > 0
 				? GameLanguage.getText("Ulepszenie: +" + upgrade + (maxUpgrade > 0 ? " / +" + maxUpgrade : ""))
 				: undefined,

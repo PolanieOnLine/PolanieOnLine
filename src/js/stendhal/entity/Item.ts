@@ -168,8 +168,7 @@ export class Item extends Entity {
 		const rarity = this.getRarity();
 		const upgradeLevel = this.getUpgradeValue("improve");
 		const maxUpgradeLevel = this.getUpgradeValue("max_improves");
-		const title = this.getDisplayName()
-				+ (upgradeLevel > 0 ? " +" + upgradeLevel : "");
+		const title = this.getDisplayName();
 		if (title) {
 			lines.push(title);
 		}
