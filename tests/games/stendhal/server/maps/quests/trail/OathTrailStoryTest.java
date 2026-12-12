@@ -638,9 +638,17 @@ public class OathTrailStoryTest {
 		system.loadQuest(new MithrilRing());
 		watch();
 		visit("Amileusz");
-		say("Amileusz", "task");
-		say("Amileusz", "tak");
-		assertTrue(player.isQuestInState("mithril_ring", 0, "schemes"));
+		say("Amileusz", "księga mithrilu");
+		assertFalse(player.hasQuest("mithril_ring"));
+		say("Amileusz", "odtworzę księgę");
+		assertFalse(player.hasQuest("mithril_ring"));
+
+		player.setXP(Level.getXP(150));
+		player.setLevel(150);
+		say("Amileusz", "księga mithrilu");
+		assertFalse(player.hasQuest("mithril_ring"));
+		say("Amileusz", "odtworzę księgę");
+		assertEquals("pages;0;0", player.getQuest("mithril_ring"));
 		assertFalse(player.hasQuest(Step.OATH_NAMES.slot));
 		say("Amileusz", "znak oddziału");
 		say("Amileusz", "nie");

@@ -4372,3 +4372,20 @@ kawałków węgla drzewnego=pieces of charcoal
 {number:0} mięt={0} mints
 {number:0} mięty={0} mints
 {number:0} pokrzyw={0} nettles
+
+# Mithril ring blueprint and its four cards.
+{number:0} schemat na pierścień z mithrilu={0} mithril ring blueprints
+{number:0} sztuki schemat na pierścień z mithrilu={0} mithril ring blueprints
+{number:0} sztuk schemat na pierścień z mithrilu={0} mithril ring blueprints
+{number:0} pierwsza część schematu={0} first blueprint fragments
+{number:0} sztuki pierwsza część schematu={0} first blueprint fragments
+{number:0} sztuk pierwsza część schematu={0} first blueprint fragments
+{number:0} druga część schematu={0} second blueprint fragments
+{number:0} sztuki druga część schematu={0} second blueprint fragments
+{number:0} sztuk druga część schematu={0} second blueprint fragments
+{number:0} trzecia część schematu={0} third blueprint fragments
+{number:0} sztuki trzecia część schematu={0} third blueprint fragments
+{number:0} sztuk trzecia część schematu={0} third blueprint fragments
+{number:0} czwarta część schematu={0} fourth blueprint fragments
+{number:0} sztuki czwarta część schematu={0} fourth blueprint fragments
+{number:0} sztuk czwarta część schematu={0} fourth blueprint fragments
