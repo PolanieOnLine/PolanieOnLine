@@ -18,6 +18,8 @@ import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendlRPWorld;
 import games.stendhal.server.maps.MockStendhalRPRuleProcessor;
 import marauroa.common.game.RPAction;
+import marauroa.common.game.RPClass;
+import marauroa.common.game.Definition.DefinitionClass;
 import marauroa.common.game.RPObject;
 import utilities.PlayerTestHelper;
 import utilities.RPClass.ItemTestHelper;
@@ -28,6 +30,16 @@ public class RenameScrollActionTest {
 		MockStendlRPWorld.get();
 		MockStendhalRPRuleProcessor.get();
 		ItemTestHelper.generateRPClasses();
+	}
+
+	@Test
+	public void keepsExistingItemFieldCodesWhenAddingTheScrollLabel() {
+		final RPClass schema = RPClass.getRPClass("item");
+		assertEquals(88, schema.getCode(DefinitionClass.ATTRIBUTE, "state"));
+		assertEquals(89, schema.getCode(DefinitionClass.ATTRIBUTE, "glyph_level"));
+		assertEquals(90, schema.getCode(DefinitionClass.ATTRIBUTE, "out_of_combat_regen_cap"));
+		assertEquals(91, schema.getCode(DefinitionClass.ATTRIBUTE, "glyph_attack_rate_reduction"));
+		assertTrue(schema.getCode(DefinitionClass.ATTRIBUTE, MarkedScrollLabel.ATTRIBUTE) > 91);
 	}
 
 	private MarkedScroll scroll() {

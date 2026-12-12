@@ -356,7 +356,6 @@ public class Item extends PassiveEntity implements TurnListener, EquipListener,
 
 		// marked scroll
 		entity.addAttribute("dest", Type.STRING, Definition.VOLATILE);
-		entity.addAttribute(games.stendhal.common.MarkedScrollLabel.ATTRIBUTE, Type.STRING);
 
 		// state (e. g. broken)
 		entity.addAttribute("state", Type.INT);
@@ -364,6 +363,9 @@ public class Item extends PassiveEntity implements TurnListener, EquipListener,
 		entity.addAttribute("glyph_level", Type.BYTE, Definition.HIDDEN);
 		entity.addAttribute("out_of_combat_regen_cap", Type.FLOAT, Definition.HIDDEN);
 		entity.addAttribute("glyph_attack_rate_reduction", Type.FLOAT, Definition.HIDDEN);
+
+		// Append new persisted fields to preserve existing serialization codes.
+		entity.addAttribute(games.stendhal.common.MarkedScrollLabel.ATTRIBUTE, Type.STRING);
 	}
 
 	/**
