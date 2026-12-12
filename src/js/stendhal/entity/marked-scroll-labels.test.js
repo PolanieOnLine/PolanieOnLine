@@ -57,7 +57,8 @@ function harness() {
 	const {Item} = load("Item.ts");
 	function item(extra = {}) {
 		const value = new Item(); Object.assign(value, {id: 21, class: "scroll", subclass: "marked", name: "zwój zapisany", quantity: "9", dest: "0_ados,12,34", ...extra});
-		value._parent = {_name: "bag", _parent: marauroa.me};
+		value._parent = {_name: "bag", _parent: marauroa.me, items: [value], get(id) { return this.items.find(item => item.id === id); }};
+		marauroa.me.bag = value._parent;
 		value.getIdPath = () => `[${marauroa.me.id}\t${value._parent._name}\t21]`;
 		return value;
 	}
@@ -79,10 +80,22 @@ test("persistent label wins over legacy labels, including explicit clear", () =>
 	assert.equal(h.helper.getMarkedScrollLabel(h.item({dest: "zone,1,2 (Olbrzymy)"})), "Olbrzymy");
 	assert.equal(h.helper.getMarkedScrollLabel(h.item({dest: "zone,1,2 (Stale)", description: 'Pisze na nim: "Saved".'})), "Saved");
 	assert.equal(h.helper.getMarkedScrollLabel(h.item({description: 'Pisze na nim: "Kamil\'s".'})), "Kamil's");
+	assert.equal(h.helper.getMarkedScrollLabel(h.item({description: 'Pisze na nim: "Kopalnia "Północ"".'})), 'Kopalnia "Północ"');
 	for (const phrase of ["Jest na nim napisane:", "Napis głosi:", "Pisze na nim:"]) {
 		assert.equal(h.helper.getMarkedScrollLabel(h.item({description: `${phrase} \"Zamknij\".`})), "Zamknij");
 	}
 	assert.equal(h.helper.getMarkedScrollLabel(h.item({scroll_label: "", dest: "zone,1,2 (Old)", description: 'Pisze na nim: "Old".'})), "");
+});
+
+test("an editor cannot rename a replacement scroll reusing the same inventory id", () => {
+	const h = harness(), item = h.item();
+	h.RenameScrollDialog.show(item);
+	const dialog = h.frames[0].content;
+	item._parent.items[0] = {...item};
+	assert.equal(h.helper.canRenameMarkedScroll(item, h.marauroa.me), false);
+	dialog.input.value = "Wrong scroll";
+	dialog.buttons[0].onclick();
+	assert.equal(h.actions.length, 0);
 });
 
 test("rename menu is available only in the player's carried slots", () => {
@@ -123,7 +136,7 @@ test("clear sends an empty label; cancel, Escape and closed windows send nothing
 test("Unicode limit counts codepoints and rejects invalid text, stale paths and changed owner", () => {
 	const h = harness();
 	for (const value of ["🐺".repeat(32), "  " + "a".repeat(32) + "  ", ""]) assert.equal(h.helper.isValidMarkedScrollLabel(value), true);
-	for (const value of ["🐺".repeat(33), "a\n", "\u200b", "\ud800", "<", ">", "#", "§"]) assert.equal(h.helper.isValidMarkedScrollLabel(value), false);
+	for (const value of ["🐺".repeat(33), "a\n", "a\u2028b", "a\u2029b", "\u200b", "\ud800", "<", ">", "#", "§"]) assert.equal(h.helper.isValidMarkedScrollLabel(value), false);
 	for (const mode of ["invalid", "move", "owner"]) {
 		const h = harness(), item = h.item(); h.RenameScrollDialog.show(item); const d = h.frames[0].content;
 		if (mode === "invalid") d.input.value = "a".repeat(33);

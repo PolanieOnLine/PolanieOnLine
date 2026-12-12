@@ -10,7 +10,7 @@ public final class MarkedScrollLabel {
 	public static final String ATTRIBUTE = "scroll_label";
 	public static final int MAX_LENGTH = 32;
 	private static final Pattern LEGACY_DESCRIPTION = Pattern.compile(
-			"(?:Jest na nim napisane: |Napis głosi: |Pisze na nim: )\"([^\"]*)\"\\.?\\s*");
+			"(?:Jest na nim napisane: |Napis głosi: |Pisze na nim: )\"(.*)\"\\.?\\s*");
 	private static final Pattern LEGACY_DESTINATION = Pattern.compile(
 			"^[^,]+,-?\\d+,-?\\d+ \\((.*)\\)$");
 
@@ -74,7 +74,8 @@ public final class MarkedScrollLabel {
 			final int codePoint = raw.codePointAt(offset);
 			final int type = Character.getType(codePoint);
 			if (Character.isISOControl(codePoint) || type == Character.FORMAT
-					|| type == Character.SURROGATE || codePoint == '<' || codePoint == '>'
+					|| type == Character.SURROGATE || type == Character.LINE_SEPARATOR
+					|| type == Character.PARAGRAPH_SEPARATOR || codePoint == '<' || codePoint == '>'
 					|| codePoint == '#' || codePoint == '§') {
 				return false;
 			}

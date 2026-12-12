@@ -75,7 +75,7 @@ public class RenameScrollActionTest {
 	}
 
 	@Test
-	public void renameThenClearPreservesDestinationAndStack() {
+	public void renameThenClearPreservesDestinationAndStack() throws IOException {
 		final Player player = player("scroll_owner");
 		final MarkedScroll scroll = scroll();
 		assertTrue(player.equipToInventoryOnly(scroll));
@@ -88,7 +88,36 @@ public class RenameScrollActionTest {
 		handler.onAction(player, action(player, scroll, "bag", "   "));
 		assertEquals("", MarkedScrollLabel.getLabel(scroll));
 		assertEquals("0_semos_city,30,40", scroll.get("dest"));
-		assertFalse(scroll.has(MarkedScrollLabel.ATTRIBUTE));
+		assertEquals("", scroll.get(MarkedScrollLabel.ATTRIBUTE));
+		final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		scroll.writeObject(new OutputSerializer(bytes), DetailLevel.FULL);
+		final RPObject saved = new RPObject();
+		saved.readObject(new InputSerializer(new ByteArrayInputStream(bytes.toByteArray())));
+		final MarkedScroll restored = (MarkedScroll) new ItemTransformer().transform(saved);
+		assertEquals("", MarkedScrollLabel.getLabel(restored));
+		assertEquals("0_semos_city 30 40", restored.getItemData());
+		assertTrue(restored.isStackable(scroll()));
+	}
+
+	@Test
+	public void inventoryMergingPreservesDifferentLabelsAndAcceptsClearedStacks() {
+		final Player player = player("scroll_stacking");
+		final MarkedScroll first = scroll();
+		first.setScrollLabel("Olbrzymy");
+		assertTrue(player.equipToInventoryOnly(first));
+		final MarkedScroll different = scroll();
+		different.setScrollLabel("Kopalnia");
+		assertTrue(player.equipToInventoryOnly(different));
+		assertEquals(5, first.getQuantity());
+		assertEquals(5, different.getQuantity());
+		final MarkedScroll same = scroll();
+		same.setScrollLabel("Olbrzymy");
+		assertTrue(player.equipToInventoryOnly(same));
+		assertEquals(10, first.getQuantity());
+		first.setScrollLabel("");
+		assertTrue(player.equipToInventoryOnly(scroll()));
+		assertEquals(15, first.getQuantity());
+		assertEquals("Kopalnia", MarkedScrollLabel.getLabel(different));
 	}
 
 	@Test
@@ -134,11 +163,37 @@ public class RenameScrollActionTest {
 	}
 
 	@Test
+	public void clearingDoesNotSendAnInventoryRemovalToTheWebclient() {
+		final Player player = player("scroll_clear_delta");
+		final MarkedScroll scroll = scroll();
+		player.equipToInventoryOnly(scroll);
+		scroll.setScrollLabel("Olbrzymy");
+		player.resetAddedAndDeleted();
+		new RenameScrollAction().onAction(player, action(player, scroll, "bag", ""));
+		final RPObject added = new RPObject();
+		final RPObject removed = new RPObject();
+		player.getDifferences(added, removed);
+		assertFalse("Renaming must not remove the carried object: " + removed, removed.hasSlot("bag"));
+		assertTrue(added.hasSlot("bag"));
+	}
+
+	@Test
+	public void legacyQuotedLabelsAreReadAndClearedCompletely() {
+		final MarkedScroll scroll = scroll();
+		scroll.setDescription("Oto zwój zapisany przez Test. Jest na nim napisane: \"Kopalnia \"Północ\"\". ");
+		scroll.applyDestInfo();
+		assertEquals("Kopalnia \"Północ\"", MarkedScrollLabel.getLabel(scroll));
+		scroll.setScrollLabel("");
+		assertEquals("Oto zwój zapisany przez Test.", scroll.getDescription());
+		assertEquals("", MarkedScrollLabel.getLabel(scroll));
+	}
+
+	@Test
 	public void rejectsUnsafeLabelsAndDoesNotInterpretThemAsNamesOrMarkup() {
 		assertTrue(MarkedScrollLabel.isValid("Zażółć gęślą jaźń"));
 		assertTrue(MarkedScrollLabel.isValid(String.join("", Collections.nCopies(32, "😀"))));
 		assertFalse(MarkedScrollLabel.isValid(String.join("", Collections.nCopies(33, "a"))));
-		for (String label : Arrays.asList("a\nb", "#link", "<b>", "x§y", "a\u202eb", "a\u0000b")) {
+		for (String label : Arrays.asList("a\nb", "#link", "<b>", "x§y", "a\u202eb", "a\u0000b", "a\u2028b", "a\u2029b")) {
 			assertFalse(label, MarkedScrollLabel.isValid(label));
 		}
 		final Player player = player("scroll_validation");

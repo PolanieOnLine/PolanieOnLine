@@ -20,7 +20,7 @@ export function getMarkedScrollLabel(item: any): string {
 	if (!isMarkedScroll(item)) return "";
 	if (typeof item["scroll_label"] === "string") return item["scroll_label"].trim();
 	const description = typeof item["description"] === "string" ? item["description"] : "";
-	const inscription = /(?:Jest na nim napisane:|Napis głosi:|Pisze na nim:)\s*"([^"]*)"/u.exec(description);
+	const inscription = /(?:Jest na nim napisane:|Napis głosi:|Pisze na nim:)\s*"(.*)"/u.exec(description);
 	if (inscription) return inscription[1].trim();
 	const destination = typeof item["dest"] === "string" ? item["dest"] : "";
 	const alias = /^.*?,\s*-?\d+,\s*-?\d+\s+\((.*)\)\s*$/u.exec(destination);
@@ -43,6 +43,8 @@ export function canRenameMarkedScroll(item: any, player: any): boolean {
 	while (current?._parent && !seen.has(current)) {
 		seen.add(current);
 		const slot = current._parent;
+		if (typeof slot.get !== "function" || slot.get(current.id) !== current
+				|| slot._parent?.[slot._name] !== slot) return false;
 		if (slot._parent === player) return CARRIED_SLOTS.has(slot._name);
 		if (slot._name !== "content") return false;
 		current = slot._parent;
@@ -52,5 +54,5 @@ export function canRenameMarkedScroll(item: any, player: any): boolean {
 
 export function isValidMarkedScrollLabel(label: string): boolean {
 	return Array.from(label.trim()).length <= MARKED_SCROLL_LABEL_MAX_LENGTH
-		&& !/[\p{Cc}\p{Cf}\p{Cs}<>#§]/u.test(label);
+		&& !/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>#§]/u.test(label);
 }

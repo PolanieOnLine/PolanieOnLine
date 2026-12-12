@@ -145,16 +145,9 @@ public class MarkedScroll extends TeleportScroll {
 		}
 		final String label = MarkedScrollLabel.normalize(raw);
 		setDescription(MarkedScrollLabel.removeLegacyDescriptionLabel(getDescription()));
-		if (has("dest")) {
-			remove("dest");
-		}
-		if (label.isEmpty()) {
-			if (has(MarkedScrollLabel.ATTRIBUTE)) {
-				remove(MarkedScrollLabel.ATTRIBUTE);
-			}
-		} else {
-			put(MarkedScrollLabel.ATTRIBUTE, label);
-		}
+		// An explicit empty label also suppresses legacy fallbacks. Updating fields
+		// in place avoids a contained-object removal delta in older webclients.
+		put(MarkedScrollLabel.ATTRIBUTE, label);
 		applyDestInfo();
 	}
 
