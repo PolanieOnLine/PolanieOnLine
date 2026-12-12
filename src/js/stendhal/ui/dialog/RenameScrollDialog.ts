@@ -20,18 +20,13 @@ export class RenameScrollDialog extends DialogContentComponent {
 		super("empty-div-template");
 		this.targetPath = item.getIdPath();
 		this.componentElement.classList.add("rename-scroll-dialog");
-		const label = document.createElement("label");
-		label.textContent = GameLanguage.getText("Nazwa zwoju:");
 		this.input.type = "text";
 		this.input.value = getMarkedScrollLabel(item);
 		this.input.setAttribute("data-no-translate", "");
 		this.input.setAttribute("aria-label", GameLanguage.getText("Nazwa zwoju:"));
 		// HTML maxlength counts UTF-16 units, so validate Unicode codepoints instead.
 		this.input.addEventListener("input", () => this.validate());
-		label.appendChild(this.input);
-		const help = document.createElement("p");
-		help.textContent = GameLanguage.getText("Do 32 znaków. Pusta nazwa przywraca zwykłą nazwę zwoju.");
-		this.componentElement.append(label, help);
+		this.componentElement.appendChild(this.input);
 		this.addButton(GameLanguage.getText("Zapisz"), () => this.save());
 		this.addButton(GameLanguage.getText("Anuluj"), () => this.close());
 		this.componentElement.addEventListener("keyup", event => event.stopPropagation());

@@ -486,14 +486,12 @@ div.itemSlot {
 
 .rename-scroll-dialog {
 	box-sizing: border-box;
-	width: 340px;
+	width: 240px;
 	max-width: calc(100vw - 32px);
-	padding: 12px;
+	padding: 8px;
 }
-.rename-scroll-dialog label { display: grid; gap: 6px; }
 .rename-scroll-dialog input { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; }
-.rename-scroll-dialog p { margin: 8px 0; font-size: 12px; }
-.rename-scroll-dialog .dialogbuttons { display: flex; justify-content: flex-end; gap: 8px; }
+.rename-scroll-dialog .dialogbuttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
 .rename-scroll-dialog .dialogbutton { min-height: 44px; min-width: 80px; }
 
 .item-rarity-tooltip__rarity {
