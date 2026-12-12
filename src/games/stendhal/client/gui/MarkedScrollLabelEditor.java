@@ -9,12 +9,14 @@ import java.util.function.Consumer;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.border.Border;
+import javax.swing.plaf.basic.BasicPanelUI;
 
 import games.stendhal.client.ClientLanguage;
 import games.stendhal.common.MarkedScrollLabel;
@@ -28,6 +30,7 @@ final class MarkedScrollLabelEditor extends JPanel {
 
 	MarkedScrollLabelEditor(final String label, final Consumer<String> submit, final Runnable close) {
 		super(new BorderLayout(0, 6));
+		setUI(new BasicPanelUI());
 		setOpaque(false);
 		setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
 		labelField.setText(label);
@@ -35,10 +38,12 @@ final class MarkedScrollLabelEditor extends JPanel {
 		UiTranslation.preserve(labelField);
 		add(labelField, BorderLayout.CENTER);
 		final Border fieldBorder = labelField.getBorder();
-		final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
+		final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+		buttons.setUI(new BasicPanelUI());
 		buttons.setOpaque(false);
 		buttons.setBorder(BorderFactory.createEmptyBorder());
 		buttons.add(save);
+		buttons.add(Box.createHorizontalStrut(4));
 		buttons.add(cancel);
 		add(buttons, BorderLayout.SOUTH);
 		save.addActionListener(event -> {
