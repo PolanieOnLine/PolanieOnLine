@@ -115,3 +115,5 @@ Oto skrzynia. Jest otwarta. Możesz nacisnąć prawy przycisk myszy, aby zobaczy
 Oto skrzynia. Jest zamknięta.=Ves un cofre. Está cerrado.
 Nie możesz użyć pierścienia powrotu w tym miejscu.=No puedes usar el anillo de regreso aquí.
 Pierścień miał zapisane miejsce, do którego nie można już wrócić. Ten zapis został usunięty.=El anillo tenía guardado un destino al que ya no puedes volver. Ese destino se ha borrado.
+Otwierasz kompas.=Abres la brújula.
+Zamykasz kompas.=Cierras la brújula.

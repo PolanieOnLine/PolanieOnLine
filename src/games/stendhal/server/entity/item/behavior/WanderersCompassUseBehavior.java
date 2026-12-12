@@ -31,8 +31,8 @@ public final class WanderersCompassUseBehavior implements UseBehavior {
 		player.put(CompassService.HIDDEN, hide ? 1 : 0);
 		CompassService.update(player);
 		player.sendPrivateText(hide
-				? "Chowasz kompas z ekranu. Użyj go ponownie, aby go pokazać."
-				: "Kompas jest znowu widoczny na ekranie.");
+				? "Zamykasz kompas."
+				: "Otwierasz kompas.");
 		player.notifyWorldAboutChanges();
 		return true;
 	}
