@@ -5,6 +5,7 @@ package games.stendhal.client.gui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.awt.Rectangle;
@@ -68,8 +69,14 @@ public class ItemAffixPresentationLayoutTest {
 				label.setForeground(Color.BLACK);
 				final View view = (View) label.getClientProperty(BasicHTML.propertyKey);
 				final String text = view.getDocument().getText(0, view.getDocument().getLength());
+				final int titleOffset = text.indexOf("Pierścień");
+				final int attackOffset = text.indexOf("+3 ataku");
+				assertTrue("The item title must be present", titleOffset >= 0);
+				assertTrue("The compared stat must be present", attackOffset >= 0);
+				final Color titleColor = textColor(view, titleOffset);
+				assertNotNull("The item title must have a readable color", titleColor);
 				assertEquals("Table cells must inherit the tooltip's readable color",
-						textColor(view, text.indexOf("PIERŚCIEŃ")), textColor(view, text.indexOf("+3 ataku")));
+						titleColor, textColor(view, attackOffset));
 			} catch (final BadLocationException e) {
 				throw new AssertionError(e);
 			}
