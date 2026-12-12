@@ -839,12 +839,13 @@ export class ItemContainerImplementation {
 
 		const name = document.createElement("div");
 		name.className = "item-rarity-tooltip__name";
-		const title = item.getDisplayName() + (structured.titleSuffix || "");
-		if (getMarkedScrollLabel(item)) {
+		const label = getMarkedScrollLabel(item);
+		const type = (label ? GameLanguage.getText("zwój zapisany") : item.getDisplayName()).toLowerCase();
+		const first = Array.from(type)[0] || "";
+		name.textContent = first.toUpperCase() + type.slice(first.length)
+				+ (label ? ": " + label : "") + (structured.titleSuffix || "");
+		if (label) {
 			name.setAttribute("data-no-translate", "");
-			name.textContent = title;
-		} else {
-			name.textContent = title.toUpperCase();
 		}
 		toolTip.appendChild(name);
 

@@ -128,7 +128,7 @@ public class ItemRarityPresentationTest {
 		final String tooltip = ItemRarityPresentation.buildItemToolTip(
 				EntityFactory.createEntity(object));
 
-		assertTrue(tooltip.contains("SWORD &lt;PROTOTYPE&gt;"));
+		assertTrue(tooltip.contains("Sword &lt;prototype&gt;"));
 	}
 
 	@Test
@@ -329,7 +329,7 @@ public class ItemRarityPresentationTest {
 
 		assertTrue(tooltip.contains("+7 ataku"));
 		assertTrue(tooltip.contains("+17 pancerza"));
-		assertTrue(tooltip.contains("PIERŚCIEŃ TESTOWY +2"));
+		assertTrue(tooltip.contains("Pierścień testowy +2"));
 		assertTrue(tooltip.contains("Ulepszenie: +2 / +4"));
 		assertTrue(tooltip.indexOf("Rzadki")
 				< tooltip.indexOf("Ulepszenie: +2 / +4"));
@@ -508,7 +508,7 @@ public class ItemRarityPresentationTest {
 				EntityFactory.createEntity(object));
 
 		assertTrue(tooltip.contains(color));
-		assertTrue(tooltip.contains("TEST SWORD"));
+		assertTrue(tooltip.contains("Test sword"));
 		assertTrue(tooltip.contains(displayName));
 	}
 

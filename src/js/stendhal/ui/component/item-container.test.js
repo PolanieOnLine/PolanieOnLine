@@ -610,7 +610,7 @@ test("ordinary items with category-only metadata show a popup on hover", () => {
 		listener({currentTarget: slot, clientX: 10, clientY: 10});
 	}
 	assert.equal(h.document.body.children.length, 1);
-	assert.equal(h.document.body.children[0].textContent, "POLANO");
+	assert.equal(h.document.body.children[0].textContent, "Polano");
 	for (const listener of slot.listeners.get("mouseleave") || []) { listener({currentTarget: slot}); }
 	assert.equal(h.document.body.children.length, 0);
 	assert.equal(slot.title, "polano");
@@ -625,7 +625,7 @@ test("marked scroll popup shows the saved destination with category-only metadat
     const {parent} = h.makeContainer([item]); const slot = parent.elements[0];
     for (const listener of slot.listeners.get("mouseenter") || []) listener({currentTarget: slot, clientX: 10, clientY: 10});
     const tooltip = h.document.body.children[0];
-    assert.match(tooltip.textContent, /ZWÓJ ZAPISANY/);
+    assert.match(tooltip.textContent, /Zwój zapisany/);
     assert.match(tooltip.textContent, /int_zakopane_townhall 15,7/);
     assert.equal(tooltip.style["--item-rarity-color"], "var(--text-color, #fff)");
 });
@@ -642,7 +642,7 @@ test("marked scroll custom heading keeps case and translation protection, withou
 		assert.match(slot.title, /zwój zapisany: Zamknij/);
 		for (const listener of slot.listeners.get("mouseenter")) listener({currentTarget: slot, clientX: 10, clientY: 10});
 		const tooltip = h.document.body.children[0], heading = tooltip.children[0];
-		assert.equal(heading.textContent, "zwój zapisany: Zamknij");
+		assert.equal(heading.textContent, "Zwój zapisany: Zamknij");
 		assert.ok(heading.hasAttribute("data-no-translate"));
 		assert.equal(tooltip.textContent.includes("Old"), false);
 		assert.match(tooltip.textContent, /int_zakopane_townhall 15,7/);
@@ -683,7 +683,7 @@ test("utility items, keys and trophies have hover popups even without tooltip me
 			listener({currentTarget: slot, clientX: 10, clientY: 10});
 		}
 		assert.equal(h.document.body.children.length, 1, name);
-		assert.equal(h.document.body.children[0].textContent, name.toUpperCase());
+		assert.equal(h.document.body.children[0].textContent, name[0].toUpperCase() + name.slice(1));
 	}
 });
 
