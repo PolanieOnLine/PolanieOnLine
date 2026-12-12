@@ -13,6 +13,7 @@ import { marauroa } from "marauroa";
 
 import { Item } from "../../entity/Item";
 import { GameLanguage } from "../../util/GameLanguage";
+import { getScrollDestination } from "../../util/MarkedScrollLabel";
 
 
 const TOOLTIP_STATS = "tooltip_stats";
@@ -496,7 +497,7 @@ function appendFooter(lines: ItemTooltipLine[], current: Record<string, string>,
 	}
 	// `dest` is the public presentation field; itemdata remains server-private.
 	if (item["class"] === "scroll" && typeof item["dest"] === "string" && item["dest"].trim()) {
-		footer.push({kind: "footer", text: item["dest"].replace(",", " ")});
+		footer.push({kind: "footer", text: getScrollDestination(item).replace(",", " ")});
 	}
 	if (current["saved_position"]) {
 		footer.push({kind: "footer", text: GameLanguage.getText("Zapisana pozycja:")

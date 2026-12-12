@@ -12,6 +12,8 @@
 import { Entity } from "./Entity";
 import { MenuItem } from "../action/MenuItem";
 import { singletons } from "../SingletonRepo";
+import { canRenameMarkedScroll } from "../util/MarkedScrollLabel";
+import { RenameScrollDialog } from "../ui/dialog/RenameScrollDialog";
 
 import { marauroa } from "marauroa"
 
@@ -183,6 +185,9 @@ export const ItemMap: {[index: string]: any} = {
 				}
 				actions = actions.concat(a);
 			}
+		}
+		if (canRenameMarkedScroll(item, marauroa.me)) {
+			actions.push({title: "Zmień nazwę", action: (entity: Entity) => RenameScrollDialog.show(entity)});
 		}
 		return actions;
 	}

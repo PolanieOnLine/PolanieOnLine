@@ -204,6 +204,14 @@ public enum ActionType {
 			return a;
 		}
 	},
+	RENAME_SCROLL("renamescroll", "Zmień nazwę") {
+		@Override
+		public RPAction fillTargetInfo(final IEntity entity) {
+			final RPAction action = new RPAction();
+			action.put("type", "renamescroll");
+			return fillTargetPath(action, entity);
+		}
+	},
 	MARK_ALL("markscroll", "Zapisz wszystkie") {
 		@Override
 		public RPAction fillTargetInfo(final IEntity entity) {

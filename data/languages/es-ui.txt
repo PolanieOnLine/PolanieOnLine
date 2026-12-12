@@ -1300,3 +1300,11 @@ Losowanie zużyje pokazane surowce i monety, nawet jeśli zachowasz obecną cech
 Zużyj surowce i losuj=Gastar materiales e intentar
 Koszt przemiany=Coste de la transformación
 Wymagane:=Se necesita:
+Zmień nazwę=Cambiar nombre
+Nazwa zwoju=Nombre del pergamino
+Nazwa zwoju:=Nombre del pergamino:
+Zmiana obejmuje cały stos.=El cambio se aplica a toda la pila.
+Puste pole przywraca zwykłą nazwę.=Un campo vacío restaura el nombre predeterminado.
+Do 32 znaków. Pusta nazwa przywraca zwykłą nazwę zwoju.=Hasta 32 caracteres. Un nombre vacío restaura el nombre predeterminado del pergamino.
+Nazwa może mieć do 32 znaków, bez znaków sterujących oraz < > # §.=Usa hasta 32 caracteres, sin caracteres de control ni < > # §.
+Nazwa może mieć najwyżej 32 znaki i nie może zawierać znaczników ani znaków sterujących.=El nombre puede contener hasta 32 caracteres, sin etiquetas ni caracteres de control.

@@ -48,6 +48,11 @@ async function harness() {
 		if (name === "marauroa") return {marauroa};
 		if (name === "../../entity/Item") return {Item};
 		if (name === "../../util/GameLanguage") return {GameLanguage: language};
+		if (name === "../../util/MarkedScrollLabel") {
+			const helper = {};
+			vm.runInNewContext(compile("util/MarkedScrollLabel.ts"), {exports: helper});
+			return helper;
+		}
 		throw new Error(name);
 	}});
 	return {language, Item, marauroa,

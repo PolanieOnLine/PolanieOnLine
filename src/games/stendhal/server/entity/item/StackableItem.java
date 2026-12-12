@@ -41,6 +41,7 @@ public class StackableItem extends Item implements Stackable<StackableItem> {
 		Collection<String> attsToCopy = new LinkedList<String>(Arrays.asList(IMPORTANT_ATTRIBUTES));
 		attsToCopy.add("description");
 		attsToCopy.add("dest");
+		attsToCopy.add(games.stendhal.common.MarkedScrollLabel.ATTRIBUTE);
 		return attsToCopy.toArray(new String[attsToCopy.size()]);
 	}
 

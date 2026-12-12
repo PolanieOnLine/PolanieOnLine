@@ -146,6 +146,7 @@ public class CommandCenter {
 		WhoAction.register();
 		register("info", new InfoAction());
 		register("markscroll", new MarkScrollAction());
+		register("renamescroll", new RenameScrollAction());
 	}
 
 	/**

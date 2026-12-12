@@ -553,6 +553,8 @@ class ItemPanel extends JComponent implements DropTarget, Inspectable {
 
 		@Override
 		public void mouseEntered(final MouseEvent e) {
+			putClientProperty(UiTranslation.PRESERVE_TOOLTIP,
+					getEntity() instanceof Item && ((Item) getEntity()).isMarkedScroll());
 			setToolTipText(ItemRarityPresentation.buildItemToolTip(getEntity()));
 		}
 

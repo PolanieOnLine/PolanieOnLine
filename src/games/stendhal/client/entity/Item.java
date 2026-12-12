@@ -12,6 +12,7 @@
 package games.stendhal.client.entity;
 
 import games.stendhal.common.constants.ItemRarity;
+import games.stendhal.common.MarkedScrollLabel;
 import marauroa.common.game.RPObject;
 import marauroa.common.game.RPSlot;
 
@@ -39,7 +40,17 @@ public class Item extends Entity {
 
 	/** Translate the displayed title without changing the canonical item name. */
 	@Override public String getTitle() {
+		if (isMarkedScroll()) {
+			final String type = games.stendhal.client.ClientLanguage.getText(getName());
+			final String label = MarkedScrollLabel.getLabel(rpObject);
+			return label.isEmpty() ? type : type + ": " + label;
+		}
 		return games.stendhal.client.ClientLanguage.getText(super.getTitle());
+	}
+
+	/** Whether this instance is a scroll with an already saved destination. */
+	public boolean isMarkedScroll() {
+		return "scroll".equals(getEntityClass()) && "marked".equals(getEntitySubclass());
 	}
 
 	/**

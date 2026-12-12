@@ -124,6 +124,11 @@ public final class ItemRarityPresentation {
 		final RPObject comparisonItem = compareWithEquipment ? equippedItem : null;
 
 		final String scrollDestination = getScrollDestination(entity);
+		if (entity instanceof Item && ((Item) entity).isMarkedScroll()) {
+			// Player labels must bypass the full-tooltip dictionary and uppercasing.
+			return "<html>" + (includeName ? "<b>" + escapeHtml(entity.getTitle()) + "</b><br>" : "")
+					+ (scrollDestination == null ? "" : escapeHtml(scrollDestination)) + "</html>";
+		}
 		if (!(entity instanceof Item)) {
 			return scrollDestination;
 		}
@@ -931,7 +936,11 @@ public final class ItemRarityPresentation {
 	private static String getScrollDestination(final IEntity entity) {
 		final RPObject object = entity.getRPObject();
 		if ("scroll".equals(entity.getEntityClass()) && object.has("dest")) {
-			return object.get("dest").replaceFirst(",", " ");
+			String destination = object.get("dest");
+			if (entity instanceof Item && ((Item) entity).isMarkedScroll()) {
+				destination = destination.replaceFirst("(,-?\\d+,-?\\d+) \\(.*\\)$", "$1");
+			}
+			return destination.replaceFirst(",", " ");
 		}
 		return null;
 	}

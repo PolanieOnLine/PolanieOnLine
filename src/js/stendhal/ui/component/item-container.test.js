@@ -16,7 +16,7 @@ compiled.set("ui/Inventory.ts", ts.transpileModule(readFileSync(path.join(stendh
 compiled.set("entity/Chest.ts", ts.transpileModule(readFileSync(path.join(stendhalRoot, "entity/Chest.ts"), "utf8"), {
 	compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
 }).outputText);
-for (const name of ["util/Point.ts", "ui/TouchHandler.ts", "util/GameLanguage.ts", "data/ItemRarity.ts", "data/GlyphAppearance.ts", "entity/ItemMap.ts", "entity/Item.ts", "ui/component/ItemSlotPresentation.ts", "ui/component/ItemSlotAnimation.ts", "ui/component/ItemTooltipPresentation.ts", "ui/component/ItemContainerImplementation.ts", "ui/dialog/ActionContextMenu.ts"]) {
+for (const name of ["util/Point.ts", "ui/TouchHandler.ts", "util/GameLanguage.ts", "util/MarkedScrollLabel.ts", "data/ItemRarity.ts", "data/GlyphAppearance.ts", "entity/ItemMap.ts", "entity/Item.ts", "ui/component/ItemSlotPresentation.ts", "ui/component/ItemSlotAnimation.ts", "ui/component/ItemTooltipPresentation.ts", "ui/component/ItemContainerImplementation.ts", "ui/dialog/ActionContextMenu.ts"]) {
 	compiled.set(name, ts.transpileModule(readFileSync(path.join(stendhalRoot, name), "utf8"), {
 		compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
 	}).outputText);
@@ -97,6 +97,8 @@ function createHarness() {
 		set title(value) { this.attributes.set("title", value); }
 		get title() { return this.attributes.get("title") || ""; }
 		setAttribute(key, value) { this.attributes.set(key, value); }
+		getAttribute(key) { return this.attributes.get(key) ?? null; }
+		hasAttribute(key) { return this.attributes.has(key); }
 		removeAttribute(key) { this.attributes.delete(key); }
 		addEventListener(type, listener) {
 			const listeners = this.listeners.get(type) || [];
@@ -213,12 +215,14 @@ function createHarness() {
 	const { ItemRarity } = load("data/ItemRarity.ts", {});
     const glyphAppearance = load("data/GlyphAppearance.ts", {});
 	const { GameLanguage } = load("util/GameLanguage.ts", {});
+	const scrollLabels = load("util/MarkedScrollLabel.ts", {});
 	class Entity {
 		set(key, value) { this[key] = value; }
 		buildActions(list) { list.push({ title: "Zobacz", type: "look" }); }
 		getIdPath() { return `[7\tbag\t${this.id}]`; }
 	}
-	const { ItemMap } = load("entity/ItemMap.ts", { "../SingletonRepo": { singletons }, marauroa: { marauroa } });
+	const { ItemMap } = load("entity/ItemMap.ts", { "../SingletonRepo": { singletons }, marauroa: { marauroa },
+		"../util/MarkedScrollLabel": scrollLabels, "../ui/dialog/RenameScrollDialog": {} });
 	const { Item } = load("entity/Item.ts", {
 		"./ItemMap": { ItemMap },
 		"./Entity": { Entity }, "../sprite/TextSprite": { TextSprite: class {} },
@@ -227,13 +231,15 @@ function createHarness() {
         "../data/GlyphAppearance": glyphAppearance,
 		"../data/ItemRarity": { ItemRarity }, "../SingletonRepo": { singletons },
 		"../util/GameLanguage": { GameLanguage },
+		"../util/MarkedScrollLabel": scrollLabels,
 		marauroa: { marauroa }
 	});
 	const slotPresentation = load("ui/component/ItemSlotPresentation.ts", {
 		"../../data/Paths": { Paths: { gui: "/gui" } }
 	});
 	const tooltipPresentation = load("ui/component/ItemTooltipPresentation.ts", {
-		marauroa: {marauroa}, "../../entity/Item": {Item}, "../../util/GameLanguage": {GameLanguage}
+		marauroa: {marauroa}, "../../entity/Item": {Item}, "../../util/GameLanguage": {GameLanguage},
+		"../../util/MarkedScrollLabel": scrollLabels
 	});
 	const slotAnimation = load("ui/component/ItemSlotAnimation.ts", {
         "../../data/GlyphAppearance": glyphAppearance,
@@ -251,6 +257,7 @@ function createHarness() {
 		"../../sprite/ItemRarityEffects": rarityEffects,
 		"../../util/AdminDiagnostics": { AdminDiagnostics },
 		"../../util/GameLanguage": { GameLanguage },
+		"../../util/MarkedScrollLabel": scrollLabels,
 		"./ItemSlotPresentation": slotPresentation,
 		"./ItemSlotAnimation": slotAnimation
 	});
@@ -612,6 +619,7 @@ test("ordinary items with category-only metadata show a popup on hover", () => {
 test("marked scroll popup shows the saved destination with category-only metadata", () => {
     const h = createHarness(), item = h.makeItem(1);
     item.set("class", "scroll"); item.set("name", "zwój zapisany");
+	item.set("subclass", "marked");
     item.set("dest", "int_zakopane_townhall,15,7");
     item.set("tooltip_stats", {category: "other"});
     const {parent} = h.makeContainer([item]); const slot = parent.elements[0];
@@ -620,6 +628,27 @@ test("marked scroll popup shows the saved destination with category-only metadat
     assert.match(tooltip.textContent, /ZWÓJ ZAPISANY/);
     assert.match(tooltip.textContent, /int_zakopane_townhall 15,7/);
     assert.equal(tooltip.style["--item-rarity-color"], "var(--text-color, #fff)");
+});
+
+test("marked scroll custom heading keeps case and translation protection, without a duplicated destination alias", () => {
+	for (const structured of [false, true]) {
+		const h = createHarness(), item = h.makeItem(1);
+		item.set("class", "scroll"); item.set("name", "zwój zapisany");
+		item.set("subclass", "marked");
+		item.set("scroll_label", "Zamknij"); item.set("dest", "int_zakopane_townhall,15,7 (Old)");
+		if (structured) item.set("tooltip_stats", {category: "other"});
+		const {parent, container, owner} = h.makeContainer([item]), slot = parent.elements[0];
+		assert.ok(slot.hasAttribute("data-no-translate"));
+		assert.match(slot.title, /zwój zapisany: Zamknij/);
+		for (const listener of slot.listeners.get("mouseenter")) listener({currentTarget: slot, clientX: 10, clientY: 10});
+		const tooltip = h.document.body.children[0], heading = tooltip.children[0];
+		assert.equal(heading.textContent, "zwój zapisany: Zamknij");
+		assert.ok(heading.hasAttribute("data-no-translate"));
+		assert.equal(tooltip.textContent.includes("Old"), false);
+		assert.match(tooltip.textContent, /int_zakopane_townhall 15,7/);
+		owner.bag.items = []; container.update();
+		assert.equal(slot.hasAttribute("data-no-translate"), false);
+	}
 });
 
 test("common equipment, potions and food show their server statistics on hover", () => {

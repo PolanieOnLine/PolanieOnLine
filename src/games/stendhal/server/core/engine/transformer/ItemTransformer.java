@@ -172,6 +172,7 @@ public class ItemTransformer {
 			// make sure saved individual information is restored
 			final String[] individualAttributes = { "itemdata",
 					"bound", "undroppableondeath", "owner",
+					games.stendhal.common.MarkedScrollLabel.ATTRIBUTE,
 					"uses", "improve", "persistent", "logid", "state",
 					ItemLifestealService.VERSION_ATTRIBUTE};
 			for (final String attribute : individualAttributes) {
@@ -190,6 +191,9 @@ public class ItemTransformer {
 			}
 
 			if (item instanceof MarkedScroll) {
+				if (rpobject.has("description")) {
+					item.setDescription(rpobject.get("description"));
+				}
 				((MarkedScroll) item).applyDestInfo();
 			}
 

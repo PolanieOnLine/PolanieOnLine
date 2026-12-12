@@ -30,6 +30,7 @@ import games.stendhal.client.entity.User;
 import games.stendhal.client.gui.InternalWindow;
 import games.stendhal.client.gui.InternalWindow.CloseListener;
 import games.stendhal.client.gui.ItemUpgradeWindow;
+import games.stendhal.client.gui.MarkedScrollRenameWindow;
 import games.stendhal.client.gui.SlotWindow;
 import games.stendhal.client.gui.j2d.entity.helpers.DrawingHelper;
 import games.stendhal.client.gui.j2d.entity.helpers.HorizontalAlignment;
@@ -238,6 +239,9 @@ public class Item2DView<T extends Item> extends Entity2DView<T> {
 	@Override
 	protected void buildActions(final List<String> list) {
 		super.buildActions(list);
+		if (MarkedScrollRenameWindow.canRename(entity)) {
+			list.add(ActionType.RENAME_SCROLL.getRepresentation());
+		}
 		if (entity.getRPObject().isContained()
 				&& entity.getRPObject().getContainerBaseOwner()
 						.equals(User.get().getRPObject())
@@ -298,6 +302,11 @@ public class Item2DView<T extends Item> extends Entity2DView<T> {
 	@Override
 	public void onAction(final ActionType at) {
 		switch (at) {
+		case RENAME_SCROLL:
+			if (!isReleased()) {
+				MarkedScrollRenameWindow.open(entity);
+			}
+			break;
 		case ITEM_UPGRADE:
 			if (!isReleased()
 					&& ItemUpgradeWindow.canSelectItemForUpgrade(entity)) {

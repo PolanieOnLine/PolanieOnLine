@@ -42,14 +42,14 @@ const compile = name => ts.transpileModule(readFileSync(path.join(__dirname, nam
 	compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}
 }).outputText;
 
-function harness(document) {
+function harness(document, extra = {}) {
 	const exports = {};
 	const fetched = [];
 	vm.runInNewContext(compile("GameLanguage.ts"), {exports, document, NodeFilter: {SHOW_TEXT: 4},
 		console, fetch: async url => {
 			fetched.push(url);
 			return {ok: true, text: async () => readFileSync(path.join(repo, "data/languages", path.basename(url)), "utf8")};
-		}});
+		}, ...extra});
 	return {language: exports.GameLanguage, fetched};
 }
 
@@ -172,6 +172,29 @@ test("switching a settings label twice does not change an input or its saved val
 	assert.equal(attributes.get("title"), "Zamknij");
 	assert.equal(caption.textContent, "Ustawienia");
 	assert.equal(button.value, "Zamknij");
+});
+
+test("the UI mutation observer preserves protected scroll labels and native tooltip attributes", async () => {
+	let observer;
+	const label = {textContent: "Zamknij", parentElement: {closest: () => ({})}};
+	const ordinary = {textContent: "Zamknij", parentElement: {closest: () => null}};
+	const attributes = new Map([["title", "zwój zapisany: Zamknij"], ["aria-label", "zwój zapisany: Zamknij"]]);
+	const slot = {closest: () => ({}), getAttribute: key => attributes.get(key) ?? null,
+		setAttribute: (key, value) => attributes.set(key, value)};
+	const root = {closest: () => null, querySelectorAll: selector => selector.startsWith("[title]") ? [slot] : []};
+	const document = {querySelectorAll: () => [], createTreeWalker: () => {
+		let index = 0; const nodes = [label, ordinary]; return {nextNode: () => nodes[index++] || null};
+	}};
+	const {language} = harness(document, {MutationObserver: class {
+		constructor(callback) { observer = callback; } observe() {} disconnect() {}
+	}});
+	await language.load("/data"); language.synchronize("en"); language.registerUI(root);
+	assert.equal(label.textContent, "Zamknij"); assert.equal(ordinary.textContent, "Close");
+	ordinary.textContent = "Zamknij"; observer(); await Promise.resolve();
+	assert.equal(label.textContent, "Zamknij"); assert.equal(ordinary.textContent, "Close");
+	assert.equal(attributes.get("title"), "zwój zapisany: Zamknij");
+	assert.equal(attributes.get("aria-label"), "zwój zapisany: Zamknij");
+	language.unregisterUI(root);
 });
 
 test("the same NPC event is displayed per viewer while player chat is untouched", async () => {
