@@ -204,6 +204,12 @@ public enum ActionType {
 			return a;
 		}
 	},
+	CLEAN_ALL("clearscrolls", "Wyczyść wszystkie") {
+		@Override
+		public RPAction fillTargetInfo(final IEntity entity) {
+			return fillTargetPath(super.fillTargetInfo(entity), entity);
+		}
+	},
 	RENAME_SCROLL("renamescroll", "Zmień nazwę") {
 		@Override
 		public RPAction fillTargetInfo(final IEntity entity) {

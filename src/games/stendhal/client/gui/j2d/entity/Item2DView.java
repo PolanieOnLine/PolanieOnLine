@@ -242,12 +242,32 @@ public class Item2DView<T extends Item> extends Entity2DView<T> {
 		if (MarkedScrollRenameWindow.canRename(entity)) {
 			list.add(ActionType.RENAME_SCROLL.getRepresentation());
 		}
+		if (canCleanAllScrolls()) {
+			list.add(ActionType.CLEAN_ALL.getRepresentation());
+		}
 		if (entity.getRPObject().isContained()
 				&& entity.getRPObject().getContainerBaseOwner()
 						.equals(User.get().getRPObject())
 				&& ItemUpgradeWindow.canSelectItemForUpgrade(entity)) {
 			list.add(ActionType.ITEM_UPGRADE.getRepresentation());
 		}
+	}
+
+	private boolean canCleanAllScrolls() {
+		if (User.isNull() || !"zwój czyszczący".equals(entity.getName())) {
+			return false;
+		}
+		final RPObject owner = User.get().getRPObject();
+		final RPObject tool = entity.getRPObject();
+		final RPSlot slot = tool.getContainerSlot();
+		if (tool.getContainer() != owner || slot == null
+				|| !("lhand".equals(slot.getName()) || "rhand".equals(slot.getName()))
+				|| slot.get(tool.getID()) != tool) {
+			return false;
+		}
+		final RPObject scroll = owner.getSlot("lhand".equals(slot.getName()) ? "rhand" : "lhand").getFirst();
+		return scroll != null && "zwój zapisany".equals(scroll.get("name"))
+				&& scroll.has("quantity") && scroll.getInt("quantity") > 1;
 	}
 
 	/**
@@ -302,6 +322,11 @@ public class Item2DView<T extends Item> extends Entity2DView<T> {
 	@Override
 	public void onAction(final ActionType at) {
 		switch (at) {
+		case CLEAN_ALL:
+			if (!isReleased() && canCleanAllScrolls()) {
+				at.send(at.fillTargetInfo(entity));
+			}
+			break;
 		case RENAME_SCROLL:
 			if (!isReleased()) {
 				MarkedScrollRenameWindow.open(entity);

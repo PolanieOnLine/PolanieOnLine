@@ -30,6 +30,35 @@ import marauroa.common.game.RPObject;
 import marauroa.common.game.RPSlot;
 
 public class MarkedScrollNamingTest {
+	@Test public void eraserMenuOffersBatchCleaningOnlyForTheOtherHandStack() {
+		final User user = new User();
+		final RPObject player = object(1);
+		player.addSlot(new RPSlot("lhand"));
+		player.addSlot(new RPSlot("rhand"));
+		player.addSlot(new RPSlot("bag"));
+		user.initialize(player);
+		final RPObject eraser = object(2);
+		eraser.put("type", "item");
+		eraser.put("class", "tool");
+		eraser.put("name", "zwój czyszczący");
+		eraser.put("subclass", "scrolleraser");
+		player.getSlot("lhand").add(eraser);
+		final Item tool = new Item();
+		tool.initialize(eraser);
+		final Item2DView<Item> view = new Item2DView<>();
+		view.initialize(tool);
+		assertFalse(Arrays.asList(view.getActions()).contains("Wyczyść wszystkie"));
+		final RPObject marked = scroll("Olbrzymy").getRPObject();
+		marked.put("quantity", 20);
+		player.getSlot("rhand").add(marked);
+		assertTrue(Arrays.asList(view.getActions()).contains("Wyczyść wszystkie"));
+		final RPAction action = ActionType.CLEAN_ALL.fillTargetInfo(tool);
+		assertEquals("clearscrolls", action.get("type"));
+		assertEquals("[1\tlhand\t0]", action.get("target_path"));
+		marked.put("quantity", 1);
+		assertFalse(Arrays.asList(view.getActions()).contains("Wyczyść wszystkie"));
+	}
+
 	private Field preferences;
 	private Object previousPreferences;
 	private UserInterface previousInterface;

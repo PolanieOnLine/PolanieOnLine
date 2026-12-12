@@ -108,6 +108,25 @@ test("rename menu is available only in the player's carried slots", () => {
 	assert.equal(h.ItemMap.getActions(h.item({name: "niezapisany zwój", subclass: "empty"})).some(action => action.title === "Zmień nazwę"), false);
 });
 
+test("eraser batch action addresses the held tool and requires a marked stack in the other hand", () => {
+	const h = harness();
+	const tool = h.item({name: "zwój czyszczący", class: "tool", subclass: "scrolleraser"});
+	const hand = tool._parent;
+	hand._name = "lhand";
+	h.marauroa.me.lhand = hand;
+	let marked = {name: "zwój zapisany", quantity: "25"};
+	h.marauroa.me.rhand = {first() { return marked; }};
+	const action = h.ItemMap.getActions(tool).find(action => action.title === "Wyczyść wszystkie");
+	assert.ok(action);
+	action.action(tool);
+	assert.deepEqual(JSON.parse(JSON.stringify(h.actions[0])), {type: "clearscrolls", target_path: ["7", "lhand", "21"]});
+	marked.quantity = "1";
+	assert.equal(h.ItemMap.getActions(tool).some(action => action.title === "Wyczyść wszystkie"), false);
+	hand._name = "bag";
+	marked.quantity = "25";
+	assert.equal(h.ItemMap.getActions(tool).some(action => action.title === "Wyczyść wszystkie"), false);
+});
+
 test("menu opens focused floating editor and saves raw label for the whole selected stack once", () => {
 	const h = harness(), item = h.item({scroll_label: "Zamknij"});
 	h.ItemMap.getActions(item).find(action => action.title === "Zmień nazwę").action(item);

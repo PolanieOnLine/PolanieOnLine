@@ -19,6 +19,8 @@ import org.apache.log4j.Logger;
 
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.entity.RPEntity;
+import games.stendhal.server.entity.item.scroll.MarkedScroll;
+import games.stendhal.server.entity.player.Player;
 import marauroa.common.game.RPObject;
 
 public class FoodMill extends Item {
@@ -143,6 +145,41 @@ public class FoodMill extends Item {
 
     	return true;
     }
+
+	/** Clear exactly the stack in the other hand, leaving the tool intact. */
+	public boolean clearAllScrolls(final Player player) {
+		if (!"zwój czyszczący".equals(getName()) || getContainer() != player
+				|| (isBound() && !player.isBoundTo(this))) {
+			return false;
+		}
+		final String hand = getContainerSlot().getName();
+		if (!"lhand".equals(hand) && !"rhand".equals(hand)) {
+			return false;
+		}
+		final String otherHand = getOtherHand(hand);
+		final RPObject object = player.getSlot(otherHand).getFirst();
+		if (!(object instanceof MarkedScroll) || !"zwój zapisany".equals(object.get("name"))) {
+			return false;
+		}
+		final MarkedScroll scroll = (MarkedScroll) object;
+		if (scroll.getQuantity() <= 0 || (scroll.isBound() && !player.isBoundTo(scroll))) {
+			return false;
+		}
+		final Item result = SingletonRepository.getEntityManager().getItem("niezapisany zwój");
+		if (!(result instanceof StackableItem)) {
+			return false;
+		}
+		final int quantity = scroll.getQuantity();
+		((StackableItem) result).setQuantity(quantity);
+		if (!player.drop(scroll, quantity)) {
+			return false;
+		}
+		if (!player.equip(otherHand, result)) {
+			player.equipOrPutOnGround(result);
+		}
+		player.notifyWorldAboutChanges();
+		return true;
+	}
 
     /**
      * @param handSlot should be rhand or lhand

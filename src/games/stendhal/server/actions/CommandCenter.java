@@ -147,6 +147,7 @@ public class CommandCenter {
 		register("info", new InfoAction());
 		register("markscroll", new MarkScrollAction());
 		register("renamescroll", new RenameScrollAction());
+		register("clearscrolls", new CleanScrollsAction());
 	}
 
 	/**

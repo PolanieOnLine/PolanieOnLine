@@ -95,7 +95,19 @@ export const ItemMap: {[index: string]: any} = {
 			cursor: "itemuse"
 		},
 		["zwój czyszczący"]: {
-			cursor: "itemuse"
+			cursor: "itemuse",
+			actions: function(entity: Entity) {
+				const hand = entity._parent;
+				if (!hand || hand._parent !== marauroa.me
+						|| !["lhand", "rhand"].includes(hand._name)
+						|| hand.get(entity["id"]) !== entity) return [];
+				const scroll = marauroa.me[hand._name === "lhand" ? "rhand" : "lhand"]?.first();
+				if (scroll?.["name"] !== "zwój zapisany" || !(Number(scroll["quantity"]) > 1)) return [];
+				return [{title: "Wyczyść wszystkie", index: 1, action: (tool: Entity) => {
+					marauroa.clientFramework.sendAction({type: "clearscrolls",
+						target_path: tool.getIdPath().slice(1, -1).split("\t")});
+				}}];
+			}
 		},
 		["nasiona"]: {
 			cursor: "itemuse"
