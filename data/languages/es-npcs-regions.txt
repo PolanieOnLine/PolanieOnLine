@@ -978,7 +978,16 @@ Zwycięstwo! Masz 60 sekund na zebranie łupów, zanim wrócisz do kupca. Możes
 Arena Wyzwań została przerwana. Wpisowe przepada.=La Arena de Desafíos se ha interrumpido. Pierdes el precio de la entrada.
 Arena Wyzwań rozpoczęta. Do pokonania {0} przeciwników w {1} falach.=La Arena de Desafíos ha comenzado. Derrota a {0} enemigos en {1} oleadas.
 To twoja prywatna arena. Aby się poddać, użyj południowej bramy. Podczas walki wpisowe przepada.=Esta es tu arena privada. Para rendirte, usa la puerta sur. Si lo haces durante la lucha, pierdes el precio de la entrada.
-Witaj wojowniku. W Tarnowie sam wybierasz stawkę i trudność walki. Zapytaj mnie o #arenę.=Bienvenido, guerrero. En Tarnów eliges tu apuesta y la dificultad del combate. Pregúntame por la #arena.
+Witaj wojowniku. Zapytaj o #arenę lub powiedz #tydzień, aby poznać specjalne wyzwanie.=Bienvenido, guerrero. Pregunta por la #arena o di #semana para conocer el desafío especial.
+Trzy eliksiry. Na całą walkę masz trzy użycia eliksirów leczniczych.=Tres pociones. Puedes usar tres pociones curativas durante todo el combate.
+Napór. Kolejna fala rusza po 25 sekundach, nawet jeśli poprzednia nadal walczy.=Embestida. La siguiente oleada llega tras 25 segundos, aunque la anterior siga luchando.
+{0} Wybierz poziom: #próba, #potyczka, #łowca, #weteran, #czempion albo #legenda.={item:0} Elige un nivel: #prueba, #escaramuza, #cazador, #veterano, #campeón o #leyenda.
+{0} Wpisowe: {number:1}. Premia za pierwsze zwycięstwo: {number:2} PD. Fragmenty glifu: {number:3}. Aby zacząć, powiedz #wejście.={item:0} Entrada: {1}. Bonificación por la primera victoria: {2} PX. Fragmentos de glifo: {3}. Di #entrar para empezar.
+{0} Wpisowe: {number:1}. Premia za ten tydzień została już odebrana. Aby zacząć, powiedz #wejście.={item:0} Entrada: {1}. Ya has recibido la bonificación de esta semana. Di #entrar para empezar.
+Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.=El desafío semanal ha cambiado. Di #semana para ver el nuevo desafío.
+Wykorzystałeś już wszystkie eliksiry w tej próbie.=Ya has usado todas tus pociones curativas en este desafío.
+Pozostałe użycia eliksirów: {number:0}.=Usos de pociones curativas restantes: {0}.
+Premia tygodniowa: {number:0} PD. Fragmenty glifu: {number:1}.=Bonificación semanal: {0} PX. Fragmentos de glifo: {1}.
 Prowadzę Arenę Wyzwań w Tarnowie.=Dirijo la Arena de Desafíos de Tarnów.
 Powiedz #arena aby wybrać stawkę. Po wybraniu próby powiedz #wejście albo #tak. Każdy walczy na własnej arenie, bez kolejki i pomocy innych graczy. O osiągnięcia zapytaj mówiąc #wyniki. Aby się poddać podczas walki, użyj południowej bramy. Wpisowe wtedy przepada. Po zwycięstwie masz 60 sekund na łupy; bramą możesz wrócić wcześniej bez utraty nagrody.=Di #arena para elegir tu apuesta. Después de elegir una prueba, di #entrar o #sí. Cada uno lucha en su propia arena, sin colas ni ayuda de otros jugadores. Pregunta por los logros diciendo #resultados. Para rendirte durante el combate, usa la puerta sur: perderás el precio de la entrada. Tras ganar, tienes 60 segundos para recoger el botín. Puedes volver antes por la puerta sin perder la recompensa.
 Wróć gdy będziesz gotowy na kolejną walkę.=Vuelve cuando estés listo para otra lucha.

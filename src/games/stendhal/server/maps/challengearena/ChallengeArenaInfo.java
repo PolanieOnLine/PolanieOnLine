@@ -3,6 +3,8 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
+import java.time.LocalDate;
+
 import games.stendhal.common.Direction;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
@@ -84,13 +86,18 @@ public final class ChallengeArenaInfo {
 
 	public synchronized boolean startSession(final Player player,
 			final ChallengeArenaTier tier) {
+		return startSession(player, tier, null);
+	}
+
+	synchronized boolean startSession(final Player player,
+			final ChallengeArenaTier tier, final LocalDate weeklyDate) {
 		if (player == null || tier == null || !hasOnlyPlayer(player)
 				|| !ChallengeArenaManager.isReservedBy(player.getName())) {
 			return false;
 		}
 		final ChallengeArenaState state = ChallengeArenaState.start(tier);
 		player.setQuest(ChallengeArenaState.QUEST_SLOT, state.serialize());
-		engine = new ChallengeArenaEngine(player, this);
+		engine = new ChallengeArenaEngine(player, this, System::currentTimeMillis, weeklyDate);
 		SingletonRepository.getTurnNotifier().notifyInTurns(0, engine);
 		return true;
 	}

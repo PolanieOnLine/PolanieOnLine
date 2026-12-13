@@ -6,6 +6,8 @@ package games.stendhal.server.maps.challengearena;
 import static org.junit.Assert.*;
 
 import java.awt.geom.Rectangle2D;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +26,7 @@ import games.stendhal.common.tiled.StendhalMapStructure;
 import games.stendhal.server.entity.Entity;
 import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.item.Item;
+import games.stendhal.server.entity.item.Potion;
 import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.npc.NPC;
@@ -78,7 +81,12 @@ public class ChallengeArenaInstanceTest {
 	}
 
 	private ChallengeArenaInfo start(final Player player) {
-		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL).fire(player, null, new EventRaiser(player));
+		return start(player, null);
+	}
+
+	private ChallengeArenaInfo start(final Player player, final LocalDate weeklyDate) {
+		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL, weeklyDate)
+				.fire(player, null, new EventRaiser(player));
 		final ChallengeArenaInfo info = ChallengeArenaManager.getArenaInfo(player.getName());
 		assertNotNull(info);
 		assertEquals(info.getZone().getName(), info.getZone().getAttributes().get("runtime_zone"));
@@ -89,6 +97,82 @@ public class ChallengeArenaInstanceTest {
 					info.getZone().collisionMap.collides(x, ChallengeArenaInstanceFactory.EXIT_Y));
 		}
 		return info;
+	}
+
+	@Test public void fourthHealingPotionDoesNotLeaveTheStackOrHeal() {
+		final Player owner = player("WeeklyPotionOwner");
+		final ChallengeArenaInfo info = start(owner, LocalDate.of(2026, 12, 14));
+		final Potion potion = (Potion) SingletonRepository.getEntityManager().getItem("eliksir");
+		potion.setQuantity(5);
+		owner.getSlot("bag").add(potion);
+		for (int i = 0; i < 3; i++) {
+			owner.setHP(1);
+			assertTrue(potion.onUsed(owner));
+			assertTrue(owner.getHP() > 1);
+		}
+		owner.setHP(1);
+		assertFalse(potion.onUsed(owner));
+		assertEquals(2, potion.getQuantity());
+		assertEquals(1, owner.getHP());
+		assertTrue(info.getEngine().forfeit(owner));
+		assertTrue(potion.onUsed(owner));
+	}
+
+	@Test public void pressureAddsTheSecondWaveWithTheFirstStillAlive() {
+		final Player owner = player("WeeklyPressureOwner");
+		final LocalDate week = LocalDate.of(2026, 12, 21);
+		final ChallengeArenaInfo info = start(owner, week);
+		final long[] now = {1000L};
+		final ChallengeArenaEngine engine = new ChallengeArenaEngine(owner, info, () -> now[0], week);
+		try {
+			engine.onTurnReached(1);
+			final Creature first = (Creature) info.getZone().getEntitiesOfClass(Creature.class).iterator().next();
+			assertEquals(4, state(owner).getSpawnedCreatures());
+			now[0] += 24999;
+			engine.onTurnReached(2);
+			assertEquals(4, state(owner).getSpawnedCreatures());
+			now[0]++;
+			engine.onTurnReached(3);
+			assertEquals(7, state(owner).getSpawnedCreatures());
+			assertTrue(first.getHP() > 0 && info.getZone().has(first.getID()));
+		} finally {
+			engine.stop();
+		}
+	}
+
+	@Test public void repeatVictoryOnlyGrantsOneWeeklyBonusAndDoesNotSetRank() {
+		final Player owner = player("WeeklyRewardOwner");
+		final LocalDate week = LocalDate.of(2026, 12, 14);
+		final int startingXp = owner.getXP();
+		MoneyUtils.removeMoney(owner, 100_000);
+		for (int i = 0; i < 2; i++) {
+			final ChallengeArenaEngine engine = start(owner, week).getEngine();
+			assertEquals((1 - i) * 50_000, MoneyUtils.getTotalMoneyInCopper(owner));
+			assertEquals((1 + i) * 50_000, ChallengeArenaRewardService.getTotalSpent(owner));
+			owner.setQuest(ChallengeArenaState.QUEST_SLOT, state(owner)
+					.withSpawnedCreatures(ChallengeArenaTier.TRIAL.getCreatureCount()).serialize());
+			engine.onTurnReached(1);
+			assertTrue(engine.forfeit(owner));
+		}
+		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
+		assertEquals(startingXp + 60_000, owner.getXP());
+		assertEquals(week.toString(), owner.getQuest(ChallengeArenaWeekly.REWARD_SLOT));
+		assertEquals(0, ChallengeArenaRewardService.getWins(owner));
+		assertTrue(ChallengeArenaWeekly.hasReward(owner, week.plusWeeks(1)));
+	}
+
+	@Test public void weeklyRotationUsesMondayAtMidnightInWarsaw() {
+		final LocalDate sundayWeek = ChallengeArenaWeekly.weekAt(
+				Instant.parse("2026-12-13T22:59:59Z").toEpochMilli());
+		final LocalDate mondayWeek = ChallengeArenaWeekly.weekAt(
+				Instant.parse("2026-12-13T23:00:00Z").toEpochMilli());
+		assertEquals(LocalDate.of(2026, 12, 14), mondayWeek);
+		assertEquals(ChallengeArenaWeekly.PRESSURE, ChallengeArenaWeekly.forWeek(sundayWeek));
+		assertEquals(ChallengeArenaWeekly.THREE_POTIONS, ChallengeArenaWeekly.forWeek(mondayWeek));
+	}
+
+	private ChallengeArenaState state(final Player player) {
+		return ChallengeArenaState.parse(player.getQuest(ChallengeArenaState.QUEST_SLOT));
 	}
 
 	@Test public void concurrentRunsIsolatePlayersLootAndCharges() {
@@ -271,6 +355,10 @@ public class ChallengeArenaInstanceTest {
 		ChallengeArenaManager.configureArena(unreachable);
 		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL).fire(owner, null, new EventRaiser(owner));
 		assertEquals(ChallengeArenaTier.TRIAL.getStake() * 2, MoneyUtils.getTotalMoneyInCopper(owner));
+		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL, LocalDate.of(2026, 12, 14))
+				.fire(owner, null, new EventRaiser(owner));
+		assertEquals(ChallengeArenaTier.TRIAL.getStake() * 2, MoneyUtils.getTotalMoneyInCopper(owner));
+		assertEquals(0, ChallengeArenaRewardService.getTotalSpent(owner));
 		assertSame(lobby, owner.getZone());
 		assertFalse(ChallengeArenaManager.isReserved());
 		assertEquals(initialInstances, SingletonRepository.getRPWorld().getInstanceZoneManager().getInstanceCount());

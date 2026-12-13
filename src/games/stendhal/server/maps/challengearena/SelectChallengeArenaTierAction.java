@@ -3,6 +3,8 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
+import java.time.LocalDate;
+
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.entity.npc.ChatAction;
 import games.stendhal.server.entity.npc.EventRaiser;
@@ -13,15 +15,33 @@ public final class SelectChallengeArenaTierAction implements ChatAction {
 	static final String SELECTION_SLOT = "challenge_arena_selection";
 
 	private final ChallengeArenaTier tier;
+	private final boolean weekly;
 
 	public SelectChallengeArenaTierAction(final ChallengeArenaTier tier) {
+		this(tier, false);
+	}
+
+	SelectChallengeArenaTierAction(final ChallengeArenaTier tier, final boolean weekly) {
 		this.tier = tier;
+		this.weekly = weekly;
 	}
 
 	@Override
 	public void fire(final Player player, final Sentence sentence,
 			final EventRaiser raiser) {
 		if (player == null || tier == null) {
+			return;
+		}
+		if (weekly) {
+			final LocalDate week = ChallengeArenaWeekly.weekAt(System.currentTimeMillis());
+			player.setQuest(SELECTION_SLOT, tier.name() + ";" + week);
+			raiser.say(ChallengeArenaWeekly.forWeek(week).description()
+					+ " Wpisowe: " + ChallengeArenaWeekly.entryFee(tier) + ". "
+					+ (ChallengeArenaWeekly.hasReward(player, week)
+							? "Premia za pierwsze zwycięstwo: " + ChallengeArenaWeekly.bonusXp(tier)
+									+ " PD. Fragmenty glifu: " + ChallengeArenaWeekly.bonusFragments(tier) + "."
+							: "Premia za ten tydzień została już odebrana.")
+					+ " Aby zacząć, powiedz #wejście.");
 			return;
 		}
 		player.setQuest(SELECTION_SLOT, tier.name());

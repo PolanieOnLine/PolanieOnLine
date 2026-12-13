@@ -25,6 +25,7 @@ import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.core.rule.rarity.ItemCreationContext;
 import games.stendhal.common.constants.ItemRarity;
 import games.stendhal.common.Direction;
+import games.stendhal.common.Translation;
 import games.stendhal.common.tiled.StendhalMapStructure;
 import utilities.PlayerTestHelper;
 import utilities.QuestHelper;
@@ -38,6 +39,31 @@ public class ChallengeArenaNPCTest {
 	@After
 	public void after() {
 		SingletonRepository.getNPCList().clear();
+	}
+
+	@Test
+	public void masterShowsWeeklyRuleAndRewardBeforeAskingForConfirmation() {
+		final StendhalRPZone zone = new StendhalRPZone("arena-master-weekly-dialog", 64, 64);
+		ChallengeArenaNPC.create(zone, 10, 10);
+		final SpeakerNPC npc = (SpeakerNPC) zone.getEntitiesOfClass(SpeakerNPC.class).iterator().next();
+		final Player player = PlayerTestHelper.createPlayer("WeeklyArenaVisitor");
+		zone.add(player);
+		final Engine engine = npc.getEngine();
+		engine.step(player, "cześć");
+		engine.step(player, "tydzień");
+		assertEquals(ConversationStates.QUESTION_3, engine.getCurrentState());
+		engine.step(player, "łowca");
+		assertEquals(ConversationStates.QUESTION_2, engine.getCurrentState());
+		final String reply = getReply(npc);
+		assertTrue(reply.contains("Wpisowe: 250000."));
+		assertTrue(reply.contains("Premia za pierwsze zwycięstwo: 250000 PD"));
+		assertTrue(Translation.getText("en", reply).contains("First victory bonus: 250000 XP"));
+		assertTrue(Translation.getText("es", reply).contains("250000 PX"));
+		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("HUNTER;"));
+		engine.step(player, "arena");
+		engine.step(player, "łowca");
+		assertTrue(getReply(npc).contains("za 500000 sztuk złota"));
+		assertEquals("HUNTER", player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
 	}
 
 	@Test

@@ -3,6 +3,8 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
+import java.time.LocalDate;
+
 import games.stendhal.common.MathHelper;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.rule.rarity.ItemCreationContext;
@@ -19,12 +21,8 @@ public final class ChallengeArenaRewardService {
 	private ChallengeArenaRewardService() {
 	}
 
-	public static void recordEntry(final Player player,
-			final ChallengeArenaTier tier) {
-		if (player == null || tier == null) {
-			return;
-		}
-		final long totalSpent = getLong(player, 3) + tier.getStake();
+	static void recordEntry(final Player player, final int entryFee) {
+		final long totalSpent = getLong(player, 3) + entryFee;
 		player.setQuest(STATS_SLOT, 3, Long.toString(totalSpent));
 	}
 
@@ -46,23 +44,53 @@ public final class ChallengeArenaRewardService {
 
 	public static void rewardVictory(final Player player,
 			final ChallengeArenaTier tier, final long durationMillis) {
+		rewardVictory(player, tier, durationMillis, null);
+	}
+
+	static void rewardVictory(final Player player, final ChallengeArenaTier tier,
+			final long durationMillis, final LocalDate weeklyDate) {
 		if (player == null || tier == null) {
 			return;
 		}
 
+		final boolean weeklyBonus = weeklyDate != null && ChallengeArenaWeekly.hasReward(player, weeklyDate);
+		final int bonusXp = weeklyBonus ? ChallengeArenaWeekly.bonusXp(tier) : 0;
+		final int bonusFragments = weeklyBonus ? ChallengeArenaWeekly.bonusFragments(tier) : 0;
 		final int completionXp = Math.max(1, tier.getStake() / 20);
-		player.addXP(completionXp);
+		player.addXP(completionXp + bonusXp);
 
 		final int fragments = getFragmentReward(tier);
 		final StackableItem fragment = (StackableItem) SingletonRepository
 				.getEntityManager().getItem("fragment glifu");
-		fragment.setQuantity(fragments);
+		fragment.setQuantity(fragments + bonusFragments);
 		player.equipOrPutOnGround(fragment);
-		player.incObtainedForItem(fragment.getName(), fragments);
+		player.incObtainedForItem(fragment.getName(), fragments + bonusFragments);
 
 		final boolean chestAwarded = tier.awardsEquipmentChest()
 				&& awardEquipmentChest(player, tier);
 
+		if (weeklyBonus) {
+			player.setQuest(ChallengeArenaWeekly.REWARD_SLOT, weeklyDate.toString());
+		}
+		if (weeklyDate == null) {
+			recordRankedVictory(player, tier, durationMillis);
+		}
+
+		String message = "Ukończyłeś Arenę Wyzwań. Otrzymujesz "
+				+ completionXp + " punktów doświadczenia oraz "
+				+ formatFragmentReward(fragments) + ".";
+		if (chestAwarded) {
+			message += " Otrzymujesz również skrzynię z losowym wyposażeniem.";
+		}
+		player.sendPrivateText(message);
+		if (weeklyBonus) {
+			player.sendPrivateText("Premia tygodniowa: " + bonusXp + " PD. Fragmenty glifu: "
+					+ bonusFragments + ".");
+		}
+	}
+
+	private static void recordRankedVictory(final Player player,
+			final ChallengeArenaTier tier, final long durationMillis) {
 		final int wins = getInt(player, 0) + 1;
 		player.setQuest(STATS_SLOT, 0, Integer.toString(wins));
 
@@ -78,14 +106,6 @@ public final class ChallengeArenaRewardService {
 		}
 
 		ChallengeArenaRankingService.updateRanking(player);
-
-		String message = "Ukończyłeś Arenę Wyzwań. Otrzymujesz "
-				+ completionXp + " punktów doświadczenia oraz "
-				+ formatFragmentReward(fragments) + ".";
-		if (chestAwarded) {
-			message += " Otrzymujesz również skrzynię z losowym wyposażeniem.";
-		}
-		player.sendPrivateText(message);
 	}
 
 	private static String formatFragmentReward(final int fragments) {

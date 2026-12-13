@@ -3,6 +3,8 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
+import java.time.LocalDate;
+
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.entity.npc.ChatAction;
 import games.stendhal.server.entity.npc.EventRaiser;
@@ -16,13 +18,22 @@ public final class StartSelectedChallengeArenaAction implements ChatAction {
 		if (player == null) {
 			return;
 		}
-		final ChallengeArenaTier tier = selectedTier(player);
+		final String value = player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT);
+		final String[] selection = value == null ? new String[0] : value.split(";", -1);
+		final ChallengeArenaTier tier = selection.length == 0 ? null : selectedTier(selection[0]);
 		if (tier == null) {
 			raiser.say("Najpierw wybierz jedną z prób Areny Wyzwań.");
 			return;
 		}
 
-		new StartChallengeArenaAction(tier).fire(player, sentence, raiser);
+		final LocalDate week = ChallengeArenaWeekly.weekAt(System.currentTimeMillis());
+		if (selection.length > 1 && !week.toString().equals(selection[1])) {
+			player.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, "");
+			raiser.say("Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.");
+			return;
+		}
+		new StartChallengeArenaAction(tier, selection.length > 1 ? week : null)
+				.fire(player, sentence, raiser);
 		final ChallengeArenaState state = ChallengeArenaState.parse(
 				player.getQuest(ChallengeArenaState.QUEST_SLOT));
 		if (state != null
@@ -31,11 +42,7 @@ public final class StartSelectedChallengeArenaAction implements ChatAction {
 		}
 	}
 
-	private ChallengeArenaTier selectedTier(final Player player) {
-		final String value = player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT);
-		if (value == null || value.trim().isEmpty()) {
-			return null;
-		}
+	private ChallengeArenaTier selectedTier(final String value) {
 		try {
 			return ChallengeArenaTier.valueOf(value.trim());
 		} catch (final IllegalArgumentException e) {

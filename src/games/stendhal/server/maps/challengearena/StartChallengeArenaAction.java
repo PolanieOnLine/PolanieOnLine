@@ -3,6 +3,8 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
+import java.time.LocalDate;
+
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.npc.ChatAction;
@@ -13,9 +15,15 @@ import games.stendhal.server.entity.player.Player;
 /** Charges one fixed stake, moves the player to the arena and starts a run. */
 public final class StartChallengeArenaAction implements ChatAction {
 	private final ChallengeArenaTier tier;
+	private final LocalDate weeklyDate;
 
 	public StartChallengeArenaAction(final ChallengeArenaTier tier) {
+		this(tier, null);
+	}
+
+	StartChallengeArenaAction(final ChallengeArenaTier tier, final LocalDate weeklyDate) {
 		this.tier = tier;
+		this.weeklyDate = weeklyDate;
 	}
 
 	@Override
@@ -43,7 +51,8 @@ public final class StartChallengeArenaAction implements ChatAction {
 			player.setQuest(ChallengeArenaState.QUEST_SLOT, previous.serialize());
 		}
 
-		if (!MoneyUtils.hasEnoughMoney(player, tier.getStake())) {
+		final int entryFee = weeklyDate == null ? tier.getStake() : ChallengeArenaWeekly.entryFee(tier);
+		if (!MoneyUtils.hasEnoughMoney(player, entryFee)) {
 			raiser.say("Nie masz wystarczająco dużo pieniędzy na tę stawkę.");
 			return;
 		}
@@ -54,27 +63,27 @@ public final class StartChallengeArenaAction implements ChatAction {
 			return;
 		}
 
-		if (!MoneyUtils.removeMoney(player, tier.getStake())) {
+		if (!MoneyUtils.removeMoney(player, entryFee)) {
 			ChallengeArenaManager.release(player.getName());
 			raiser.say("Nie udało się pobrać wpisowego.");
 			return;
 		}
 
 		if (!arenaInfo.teleportIntoArena(player) || !arenaInfo.hasOnlyPlayer(player)) {
-			MoneyUtils.giveMoney(player, tier.getStake());
+			MoneyUtils.giveMoney(player, entryFee);
 			ChallengeArenaManager.returnAndRelease(player, arenaInfo);
 			raiser.say("Nie udało się wejść na arenę. Wpisowe zostało zwrócone.");
 			return;
 		}
 
-		if (!arenaInfo.startSession(player, tier)) {
-			MoneyUtils.giveMoney(player, tier.getStake());
+		if (!arenaInfo.startSession(player, tier, weeklyDate)) {
+			MoneyUtils.giveMoney(player, entryFee);
 			ChallengeArenaManager.returnAndRelease(player, arenaInfo);
 			raiser.say("Nie udało się rozpocząć walki. Wpisowe zostało zwrócone.");
 			return;
 		}
 
-		ChallengeArenaRewardService.recordEntry(player, tier);
+		ChallengeArenaRewardService.recordEntry(player, entryFee);
 		raiser.setAttending(null);
 		raiser.setCurrentState(ConversationStates.IDLE);
 	}

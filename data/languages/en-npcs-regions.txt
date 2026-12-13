@@ -518,7 +518,16 @@ Zwycięstwo! Masz 60 sekund na zebranie łupów, zanim wrócisz do kupca. Możes
 Arena Wyzwań została przerwana. Wpisowe przepada.=The Challenge Arena was interrupted. Your entry fee is lost.
 Arena Wyzwań rozpoczęta. Do pokonania {0} przeciwników w {1} falach.=The Challenge Arena has begun. Defeat {0} opponents in {1} waves.
 To twoja prywatna arena. Aby się poddać, użyj południowej bramy. Podczas walki wpisowe przepada.=This is your private arena. To surrender, use the southern gate. During the fight, your entry fee is lost.
-Witaj wojowniku. W Tarnowie sam wybierasz stawkę i trudność walki. Zapytaj mnie o #arenę.=Welcome, warrior. In Tarnow, you choose your stake and the difficulty of the fight. Ask me about the #arena.
+Witaj wojowniku. Zapytaj o #arenę lub powiedz #tydzień, aby poznać specjalne wyzwanie.=Welcome, warrior. Ask about the #arena or say #week to learn about the special challenge.
+Trzy eliksiry. Na całą walkę masz trzy użycia eliksirów leczniczych.=Three Potions. You can use three healing potions during the entire fight.
+Napór. Kolejna fala rusza po 25 sekundach, nawet jeśli poprzednia nadal walczy.=Onslaught. The next wave starts after 25 seconds, even if the previous wave is still fighting.
+{0} Wybierz poziom: #próba, #potyczka, #łowca, #weteran, #czempion albo #legenda.={item:0} Choose a tier: #trial, #skirmish, #hunter, #veteran, #champion or #legend.
+{0} Wpisowe: {number:1}. Premia za pierwsze zwycięstwo: {number:2} PD. Fragmenty glifu: {number:3}. Aby zacząć, powiedz #wejście.={item:0} Entry fee: {1}. First victory bonus: {2} XP. Glyph fragments: {3}. Say #enter to begin.
+{0} Wpisowe: {number:1}. Premia za ten tydzień została już odebrana. Aby zacząć, powiedz #wejście.={item:0} Entry fee: {1}. You have already earned this week's bonus. Say #enter to begin.
+Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.=The weekly challenge has changed. Say #week to see the new challenge.
+Wykorzystałeś już wszystkie eliksiry w tej próbie.=You have used all your healing potions for this challenge.
+Pozostałe użycia eliksirów: {number:0}.=Healing potion uses remaining: {0}.
+Premia tygodniowa: {number:0} PD. Fragmenty glifu: {number:1}.=Weekly bonus: {0} XP. Glyph fragments: {1}.
 Prowadzę Arenę Wyzwań w Tarnowie.=I run the Challenge Arena in Tarnow.
 Powiedz #arena aby wybrać stawkę. Po wybraniu próby powiedz #wejście albo #tak. Każdy walczy na własnej arenie, bez kolejki i pomocy innych graczy. O osiągnięcia zapytaj mówiąc #wyniki. Aby się poddać podczas walki, użyj południowej bramy. Wpisowe wtedy przepada. Po zwycięstwie masz 60 sekund na łupy; bramą możesz wrócić wcześniej bez utraty nagrody.=Say #arena to choose your stake. After choosing a trial, say #enter or #yes. Everyone fights in their own arena, without a queue or help from other players. Ask about achievements by saying #results. To surrender during a fight, use the southern gate. Your entry fee will be lost. After winning, you have 60 seconds to collect loot; you can return through the gate earlier without losing your reward.
 Wróć gdy będziesz gotowy na kolejną walkę.=Come back when you are ready for another fight.
