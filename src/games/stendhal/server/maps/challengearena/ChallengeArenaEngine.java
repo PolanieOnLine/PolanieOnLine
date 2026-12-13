@@ -28,6 +28,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 	private final LongSupplier clock;
 	private final LocalDate weeklyDate;
 	private final ChallengeArenaWeekly weeklyRule;
+	private final int entryFee;
 
 	private boolean running = true;
 	private boolean finishing;
@@ -49,11 +50,17 @@ public final class ChallengeArenaEngine implements TurnListener {
 
 	ChallengeArenaEngine(final Player player, final ChallengeArenaInfo arenaInfo,
 			final LongSupplier clock, final LocalDate weeklyDate) {
+		this(player, arenaInfo, clock, weeklyDate, 0);
+	}
+
+	ChallengeArenaEngine(final Player player, final ChallengeArenaInfo arenaInfo,
+			final LongSupplier clock, final LocalDate weeklyDate, final int entryFee) {
 		this.clock = clock;
 		this.player = player;
 		this.arenaInfo = arenaInfo;
 		this.weeklyDate = weeklyDate;
 		this.weeklyRule = weeklyDate == null ? null : ChallengeArenaWeekly.forWeek(weeklyDate);
+		this.entryFee = entryFee;
 		this.spawner = new ChallengeArenaCreatureSpawner();
 
 		final ChallengeArenaState state = getState();
@@ -214,7 +221,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 			}
 			logger.warn("Challenge Arena could not spawn a wave for "
 					+ player.getName());
-			failRun(state);
+			failRun(state, alreadySpawned == 0 && entryFee > 0);
 			return;
 		}
 
@@ -251,12 +258,23 @@ public final class ChallengeArenaEngine implements TurnListener {
 	}
 
 	private void failRun(final ChallengeArenaState state) {
-		if (!running) {
+		failRun(state, false);
+	}
+
+	private void failRun(final ChallengeArenaState state, final boolean refund) {
+		if (!running || finishing) {
 			return;
 		}
 		if (state != null) {
 			player.setQuest(ChallengeArenaState.QUEST_SLOT,
 					state.withLifecycle(ChallengeArenaState.Lifecycle.FAILED).serialize());
+		}
+		if (refund) {
+			ChallengeArenaRewardService.recordEntry(player, -entryFee);
+			final String message = ChallengeArenaPendingRewards.refund(player, entryFee);
+			finishAndReturnPlayer();
+			player.sendPrivateText("Nie udało się rozpocząć walki. " + message);
+			return;
 		}
 		if (!player.isDisconnected() && player.getHP() > 0) {
 			player.sendPrivateText("Arena Wyzwań została przerwana. Wpisowe przepada.");

@@ -28,7 +28,12 @@ public final class ChallengeArenaNPC {
 
 			@Override
 			protected void createDialog() {
-				addGreeting("Witaj wojowniku. Zapytaj o #arenę lub powiedz #tydzień, aby poznać specjalne wyzwanie.");
+				addGreeting(null, (player, sentence, raiser) -> raiser.say(ChallengeArenaPendingRewards.hasPending(player)
+						? "Witaj, wojowniku. Czekają tu na ciebie nagrody z areny. Powiedz #'odbierz nagrody'."
+						: "Witaj wojowniku. Zapytaj o #arenę lub powiedz #tydzień, aby poznać specjalne wyzwanie."));
+				add(ConversationStates.ANY, Arrays.asList("odbierz nagrody", "odbierz nagrodę", "claim rewards",
+						"recoger recompensas"), null, ConversationStates.ATTENDING, null,
+						(player, sentence, raiser) -> raiser.say(ChallengeArenaPendingRewards.claim(player)));
 				addJob("Prowadzę Arenę Wyzwań w Tarnowie.");
 				addHelp("Powiedz #arena aby wybrać stawkę. Po wybraniu próby powiedz #wejście albo #tak. Każdy walczy na własnej arenie, bez kolejki i pomocy innych graczy. O osiągnięcia zapytaj mówiąc #wyniki. Aby się poddać podczas walki, użyj południowej bramy. Wpisowe wtedy przepada. Po zwycięstwie masz 60 sekund na łupy; bramą możesz wrócić wcześniej bez utraty nagrody.");
 				addGoodbye("Wróć gdy będziesz gotowy na kolejną walkę.");
@@ -67,14 +72,14 @@ public final class ChallengeArenaNPC {
 				addTier(Arrays.asList("legenda", "2m5"),
 						ChallengeArenaTier.LEGEND);
 
-				add(ConversationStates.QUESTION_2,
-						Arrays.asList("wejście", "wejscie", "wchodzę", "wchodze",
-								"wejście na arenę", "wejscie na arene"),
-						null, ConversationStates.QUESTION_2, null,
-						new StartSelectedChallengeArenaAction());
-				add(ConversationStates.QUESTION_2, ConversationPhrases.YES_MESSAGES,
-						null, ConversationStates.QUESTION_2, null,
-						new StartSelectedChallengeArenaAction());
+				for (final ConversationStates confirmation : Arrays.asList(
+						ConversationStates.QUESTION_2, ConversationStates.QUESTION_4)) {
+					add(confirmation, Arrays.asList("wejście", "wejscie", "wchodzę", "wchodze",
+							"wejście na arenę", "wejscie na arene"), null, confirmation, null,
+							new StartSelectedChallengeArenaAction());
+					add(confirmation, ConversationPhrases.YES_MESSAGES, null, confirmation, null,
+							new StartSelectedChallengeArenaAction());
+				}
 
 				add(ConversationStates.ANY,
 						Arrays.asList("rezygnuję", "rezygnuje", "poddaję", "poddaje"),
@@ -94,9 +99,11 @@ public final class ChallengeArenaNPC {
 					final ChallengeArenaTier tier) {
 				final List<String> options = new ArrayList<>(triggers);
 				options.add(Integer.toString(tier.getEntryFee()));
+				final SelectChallengeArenaTierAction weeklySelection = new SelectChallengeArenaTierAction(tier, true);
 				add(ConversationStates.QUESTION_3, options, null,
-						ConversationStates.QUESTION_2, null,
-						new SelectChallengeArenaTierAction(tier, true));
+						ConversationStates.QUESTION_4, null, weeklySelection);
+				add(ConversationStates.QUESTION_4, options, null,
+						ConversationStates.QUESTION_4, null, weeklySelection);
 				add(ConversationStates.ANY, options, null,
 						ConversationStates.QUESTION_2, null,
 						new SelectChallengeArenaTierAction(tier));

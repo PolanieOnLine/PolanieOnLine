@@ -7,6 +7,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static utilities.SpeakerNPCTestHelper.getReply;
 
+import java.time.LocalDate;
+
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -53,13 +55,22 @@ public class ChallengeArenaNPCTest {
 		engine.step(player, "tydzień");
 		assertEquals(ConversationStates.QUESTION_3, engine.getCurrentState());
 		engine.step(player, "łowca");
-		assertEquals(ConversationStates.QUESTION_2, engine.getCurrentState());
+		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
 		final String reply = getReply(npc);
 		assertTrue(reply.contains("Wpisowe: 250000."));
-		assertTrue(reply.contains("Premia za pierwsze zwycięstwo: 250000 PD"));
-		assertTrue(Translation.getText("en", reply).contains("First victory bonus: 250000 XP"));
+		assertTrue(reply.contains("Premia za pierwsze zwycięstwo w tej edycji: 250000 PD"));
+		assertTrue(Translation.getText("en", reply).contains("First victory bonus for this edition: 250000 XP"));
 		assertTrue(Translation.getText("es", reply).contains("250000 PX"));
 		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("HUNTER;"));
+		engine.step(player, "potyczka");
+		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
+		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("SKIRMISH;"));
+		assertTrue(getReply(npc).contains("Wpisowe: 125000."));
+		final LocalDate previousWeek = ChallengeArenaWeekly.weekAt(System.currentTimeMillis()).minusWeeks(1);
+		player.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, "SKIRMISH;" + previousWeek);
+		engine.step(player, "tak");
+		assertTrue(getReply(npc).contains("Zmieniło się wyzwanie tygodnia"));
+		assertEquals("", player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
 		engine.step(player, "arena");
 		final String offer = getReply(npc);
 		assertTrue(offer.contains("#łowca kosztuje 250000 sztuk złota"));

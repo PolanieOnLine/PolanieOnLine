@@ -6,11 +6,7 @@ package games.stendhal.server.maps.challengearena;
 import java.time.LocalDate;
 
 import games.stendhal.common.MathHelper;
-import games.stendhal.server.core.engine.SingletonRepository;
-import games.stendhal.server.core.rule.rarity.ItemCreationContext;
 import games.stendhal.server.entity.item.ChallengeArenaRewardChest;
-import games.stendhal.server.entity.item.Item;
-import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.entity.player.Player;
 
 /** Handles non-money completion rewards and persistent Challenge Arena stats. */
@@ -53,21 +49,19 @@ public final class ChallengeArenaRewardService {
 			return;
 		}
 
-		final boolean weeklyBonus = weeklyDate != null && ChallengeArenaWeekly.hasReward(player, weeklyDate);
+		final boolean weeklyBonus = weeklyDate != null && ChallengeArenaWeekly.isBonusAvailable(player, weeklyDate);
 		final int bonusXp = weeklyBonus ? ChallengeArenaWeekly.bonusXp(tier) : 0;
 		final int bonusFragments = weeklyBonus ? ChallengeArenaWeekly.bonusFragments(tier) : 0;
 		final int completionXp = Math.max(1, tier.getStake() / 20);
 		player.addXP(completionXp + bonusXp);
 
 		final int fragments = getFragmentReward(tier);
-		final StackableItem fragment = (StackableItem) SingletonRepository
-				.getEntityManager().getItem("fragment glifu");
-		fragment.setQuantity(fragments + bonusFragments);
-		player.equipOrPutOnGround(fragment);
-		player.incObtainedForItem(fragment.getName(), fragments + bonusFragments);
-
-		final boolean chestAwarded = tier.awardsEquipmentChest()
-				&& awardEquipmentChest(player, tier);
+		final ChallengeArenaPendingRewards rewards = new ChallengeArenaPendingRewards(player);
+		rewards.grant(ChallengeArenaPendingRewards.FRAGMENT, fragments + bonusFragments);
+		if (tier.awardsEquipmentChest()) {
+			rewards.grant(ChallengeArenaRewardChest.createRewardData(tier, Math.max(1, player.getLevel())), 1);
+		}
+		final boolean waitingAtMaster = rewards.save();
 
 		if (weeklyBonus) {
 			player.setQuest(ChallengeArenaWeekly.REWARD_SLOT, weeklyDate.toString());
@@ -79,13 +73,16 @@ public final class ChallengeArenaRewardService {
 		String message = "Ukończyłeś Arenę Wyzwań. Otrzymujesz "
 				+ completionXp + " punktów doświadczenia oraz "
 				+ formatFragmentReward(fragments) + ".";
-		if (chestAwarded) {
+		if (tier.awardsEquipmentChest()) {
 			message += " Otrzymujesz również skrzynię z losowym wyposażeniem.";
 		}
 		player.sendPrivateText(message);
 		if (weeklyBonus) {
 			player.sendPrivateText("Premia tygodniowa: " + bonusXp + " PD. Fragmenty glifu: "
 					+ bonusFragments + ".");
+		}
+		if (waitingAtMaster) {
+			player.sendPrivateText("Nagrody, które nie zmieściły się w plecaku, czekają u Mistrza Wyzwań. Powiedz mu #'odbierz nagrody'.");
 		}
 	}
 
@@ -111,23 +108,6 @@ public final class ChallengeArenaRewardService {
 	private static String formatFragmentReward(final int fragments) {
 		return fragments == 1 ? "1 fragment glifu"
 				: fragments + " fragmentów glifu";
-	}
-
-	private static boolean awardEquipmentChest(final Player player,
-			final ChallengeArenaTier tier) {
-		final Item item = SingletonRepository.getEntityManager().getItem(
-				REWARD_CHEST_NAME, ItemCreationContext.defaultCreation());
-		if (!(item instanceof ChallengeArenaRewardChest)) {
-			return false;
-		}
-		final ChallengeArenaRewardChest chest = (ChallengeArenaRewardChest) item;
-		chest.setItemData(ChallengeArenaRewardChest.createRewardData(
-				tier, Math.max(1, player.getLevel())));
-		chest.setBoundTo(player.getName());
-		chest.setPersistent(true);
-		player.equipOrPutOnGround(chest);
-		player.incObtainedForItem(chest.getName(), 1);
-		return true;
 	}
 
 	static int getFragmentReward(final ChallengeArenaTier tier) {

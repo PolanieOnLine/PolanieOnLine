@@ -45,7 +45,8 @@ enum ChallengeArenaWeekly {
 		return title + ". " + rule;
 	}
 
-	static boolean hasReward(final Player player, final LocalDate week) {
+	/** The run keeps its edition's Monday date even if it finishes in a later week. */
+	static boolean isBonusAvailable(final Player player, final LocalDate week) {
 		final String lastReward = player.getQuest(REWARD_SLOT);
 		return lastReward == null || lastReward.compareTo(week.toString()) < 0;
 	}

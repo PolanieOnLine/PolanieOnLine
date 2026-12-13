@@ -37,10 +37,10 @@ public final class SelectChallengeArenaTierAction implements ChatAction {
 			player.setQuest(SELECTION_SLOT, tier.name() + ";" + week);
 			raiser.say(ChallengeArenaWeekly.forWeek(week).description()
 					+ " Wpisowe: " + tier.getEntryFee() + ". "
-					+ (ChallengeArenaWeekly.hasReward(player, week)
-							? "Premia za pierwsze zwycięstwo: " + ChallengeArenaWeekly.bonusXp(tier)
+					+ (ChallengeArenaWeekly.isBonusAvailable(player, week)
+							? "Premia za pierwsze zwycięstwo w tej edycji: " + ChallengeArenaWeekly.bonusXp(tier)
 									+ " PD. Fragmenty glifu: " + ChallengeArenaWeekly.bonusFragments(tier) + "."
-							: "Premia za ten tydzień została już odebrana.")
+							: "Premia za tę edycję została już odebrana.")
 					+ " Aby zacząć, powiedz #wejście.");
 			return;
 		}

@@ -70,21 +70,24 @@ public final class StartChallengeArenaAction implements ChatAction {
 		}
 
 		if (!arenaInfo.teleportIntoArena(player) || !arenaInfo.hasOnlyPlayer(player)) {
-			MoneyUtils.giveMoney(player, entryFee);
+			refundEntry(player, raiser, entryFee, "Nie udało się wejść na arenę.");
 			ChallengeArenaManager.returnAndRelease(player, arenaInfo);
-			raiser.say("Nie udało się wejść na arenę. Wpisowe zostało zwrócone.");
 			return;
 		}
 
-		if (!arenaInfo.startSession(player, tier, weeklyDate)) {
-			MoneyUtils.giveMoney(player, entryFee);
+		if (!arenaInfo.startSession(player, tier, weeklyDate, entryFee)) {
+			refundEntry(player, raiser, entryFee, "Nie udało się rozpocząć walki.");
 			ChallengeArenaManager.returnAndRelease(player, arenaInfo);
-			raiser.say("Nie udało się rozpocząć walki. Wpisowe zostało zwrócone.");
 			return;
 		}
 
 		ChallengeArenaRewardService.recordEntry(player, entryFee);
 		raiser.setAttending(null);
 		raiser.setCurrentState(ConversationStates.IDLE);
+	}
+
+	private void refundEntry(final Player player, final EventRaiser raiser, final int entryFee,
+			final String reason) {
+		raiser.say(reason + " " + ChallengeArenaPendingRewards.refund(player, entryFee));
 	}
 }

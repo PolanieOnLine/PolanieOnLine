@@ -86,18 +86,18 @@ public final class ChallengeArenaInfo {
 
 	public synchronized boolean startSession(final Player player,
 			final ChallengeArenaTier tier) {
-		return startSession(player, tier, null);
+		return startSession(player, tier, null, 0);
 	}
 
 	synchronized boolean startSession(final Player player,
-			final ChallengeArenaTier tier, final LocalDate weeklyDate) {
+			final ChallengeArenaTier tier, final LocalDate weeklyDate, final int entryFee) {
 		if (player == null || tier == null || !hasOnlyPlayer(player)
 				|| !ChallengeArenaManager.isReservedBy(player.getName())) {
 			return false;
 		}
 		final ChallengeArenaState state = ChallengeArenaState.start(tier);
 		player.setQuest(ChallengeArenaState.QUEST_SLOT, state.serialize());
-		engine = new ChallengeArenaEngine(player, this, System::currentTimeMillis, weeklyDate);
+		engine = new ChallengeArenaEngine(player, this, System::currentTimeMillis, weeklyDate, entryFee);
 		SingletonRepository.getTurnNotifier().notifyInTurns(0, engine);
 		return true;
 	}
