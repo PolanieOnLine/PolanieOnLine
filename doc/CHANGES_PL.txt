@@ -3,7 +3,33 @@
 1.44.2
 *Arena Wyzwań*
 ---
-* Dodano tygodniowe wyzwania u Mistrza Wyzwań w Tarnowie. Co poniedziałek na zmianę dostępne są „Trzy eliksiry” z limitem trzech użyć eliksirów leczniczych na walkę i „Napór”, w którym kolejne fale nadchodzą co 25 sekund. Wpisowe za każdą próbę wynosi połowę stawki zwykłej areny. Pierwsze zwycięstwo postaci w tygodniu daje od 50 000 do 2 000 000 dodatkowych PD oraz od 1 do 4 fragmentów glifu, zależnie od poziomu trudności
+* Dodano tygodniowe wyzwania u Mistrza Wyzwań w Tarnowie. Co poniedziałek na zmianę dostępne są „Trzy eliksiry” z limitem trzech użyć eliksirów leczniczych na walkę i „Napór”, w którym kolejne fale nadchodzą co 25 sekund. Pierwsze zwycięstwo postaci w tygodniu daje od 50 000 do 2 000 000 dodatkowych PD oraz od 1 do 4 fragmentów glifu, zależnie od poziomu trudności
+* Obniżono o połowę wpisowe na wszystkich poziomach Areny Wyzwań w Tarnowie. Zwykłe i tygodniowe próby kosztują teraz od 50 000 do 2 500 000 sztuk złota za wejście
+
+*przedmioty i klient*
+---
+* Dodano możliwość nadawania własnych nazw zapisanym zwojom. Zapisanie pustego pola przywraca domyślną nazwę
+* Dodano opcję „Wyczyść wszystkie” na zwoju czyszczącym. Czyści cały stos zapisanych zwojów trzymany w drugiej dłoni
+* Nazwy w podpowiedziach przedmiotów zaczynają się wielką literą. Poziom ulepszenia jest widoczny w osobnym wierszu opisu
+* Poprawiono wyświetlanie paneli i skórek klienta Java po kolejnych automatycznych aktualizacjach
+* Skrócono komunikaty o otwieraniu i zamykaniu kompasu wędrowca
+
+*świat i rozgrywka*
+---
+* Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
+* Usunięto nieużywaną odporność na spowolnienie z okna statystyk
+* Odblokowano wąskie przejścia przy stanowisku Smolisława
+
+*tłumaczenia*
+---
+* Przetłumaczono na angielski nazwy, opisy i kroki zadań głównej historii w dzienniku
+* Uzupełniono angielskie i hiszpańskie tłumaczenia przedmiotów, rozmów i interfejsu
+
+*administracja i strona*
+---
+* Okno „Zbadaj” wyświetla większe podglądy obiektów, które wcześniej były odrzucane
+* Nowe długie wiadomości do supportu są zapisywane w całości
+* Serwer przekazuje na stronę dodatkowe dane wyposażenia: poziomy glifów, wytrzymałość, przypisanie do postaci i oznaczenie zmienionego afiksu
 
 
 1.44.1
@@ -21,9 +47,9 @@
 
 *klient i serwer*
 ---
-* Naprawiono białe tło i nieprawidłowe wyświetlanie paneli klienta Java po aktualizacji z użyciem aktualizatora 1.44, także przy pobieraniu kolejnych poprawek
+* Naprawiono białe tło i nieprawidłowe wyświetlanie paneli klienta Java po aktualizacji z użyciem aktualizatora 1.44
 * Poprawiono wyświetlanie mielerza i unoszącego się nad nim dymu przy Smolisławie względem postaci w kliencie Java i webkliencie
-* Naprawiono błąd, który mógł blokować wybór postaci i logowanie po użyciu administracyjnego okna „Zbadaj” na obiekcie zawierającym dużo danych. Duże podglądy są przesyłane w skompresowanej postaci i wyświetlane w oknie
+* Naprawiono błąd, który mógł blokować wybór postaci i logowanie po użyciu administracyjnego okna „Zbadaj” na obiekcie zawierającym dużo danych. Zbyt duży podgląd jest teraz zastępowany komunikatem
 
 
 1.44
