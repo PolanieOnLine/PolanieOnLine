@@ -10,7 +10,7 @@ import games.stendhal.server.core.rule.rarity.ItemAffixRerollService;
 final class ChallengeArenaWeeklyLoot {
 	private static final String[] BASIC = {"sztabka żelaza", "sztabka srebra", "kryształ ametystu"};
 	private static final String[] ADVANCED = {"sztabka złota", "kryształ rubinu", "kryształ obsydianu"};
-	private static final String[] MASTER = {"sztabka mithrilu", "kryształ diamentu", "kryształ ciemnolitu"};
+	private static final String[] MASTER = {"sztabka mithrilu", "kryształ diamentu", "pióro serafina"};
 
 	final String itemName;
 	final int quantity;
