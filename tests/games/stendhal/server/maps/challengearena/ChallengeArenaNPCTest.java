@@ -24,6 +24,7 @@ import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.entity.item.money.MoneyUtils;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 import games.stendhal.server.core.rule.rarity.ItemCreationContext;
 import games.stendhal.common.constants.ItemRarity;
 import games.stendhal.common.Direction;
@@ -71,7 +72,7 @@ public class ChallengeArenaNPCTest {
 		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
 		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("SKIRMISH;"));
 		assertTrue(getReply(npc).contains("Wpisowe: 125000."));
-		final LocalDate previousWeek = ChallengeArenaWeekly.weekAt(System.currentTimeMillis()).minusWeeks(1);
+		final LocalDate previousWeek = LocalDate.parse(WeeklyChallenge.current().editionId()).minusWeeks(1);
 		player.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, "SKIRMISH;" + previousWeek);
 		engine.step(player, "tak");
 		assertTrue(getReply(npc).contains("Zmieniło się wyzwanie tygodnia"));

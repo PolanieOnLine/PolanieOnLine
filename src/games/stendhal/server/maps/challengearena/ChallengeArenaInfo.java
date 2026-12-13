@@ -3,12 +3,11 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
-import java.time.LocalDate;
-
 import games.stendhal.common.Direction;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 import games.stendhal.server.util.Area;
 
 /** Holds the dedicated world data used by Challenge Arena sessions. */
@@ -90,14 +89,14 @@ public final class ChallengeArenaInfo {
 	}
 
 	synchronized boolean startSession(final Player player,
-			final ChallengeArenaTier tier, final LocalDate weeklyDate, final int entryFee) {
+			final ChallengeArenaTier tier, final WeeklyChallenge weeklyChallenge, final int entryFee) {
 		if (player == null || tier == null || !hasOnlyPlayer(player)
 				|| !ChallengeArenaManager.isReservedBy(player.getName())) {
 			return false;
 		}
 		final ChallengeArenaState state = ChallengeArenaState.start(tier);
 		player.setQuest(ChallengeArenaState.QUEST_SLOT, state.serialize());
-		engine = new ChallengeArenaEngine(player, this, System::currentTimeMillis, weeklyDate, entryFee);
+		engine = new ChallengeArenaEngine(player, this, System::currentTimeMillis, weeklyChallenge, entryFee);
 		SingletonRepository.getTurnNotifier().notifyInTurns(0, engine);
 		return true;
 	}

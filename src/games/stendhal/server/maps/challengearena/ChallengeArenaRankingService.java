@@ -25,9 +25,8 @@ public final class ChallengeArenaRankingService {
 			return;
 		}
 		final ChallengeArenaTier tier = ChallengeArenaTier.forStake(
-				parseInt(player.getQuest(ChallengeArenaRewardService.STATS_SLOT, 1)));
-		final long bestTime = parseLong(
-				player.getQuest(ChallengeArenaRewardService.STATS_SLOT, 2));
+				ChallengeArenaRewardService.getBestStake(player));
+		final long bestTime = ChallengeArenaRewardService.getBestTimeMillis(player);
 		if (tier == null || bestTime <= 0L) {
 			return;
 		}
@@ -56,27 +55,5 @@ public final class ChallengeArenaRankingService {
 		final int timeScore = (int) Math.max(0L,
 				MAX_TIME_SCORE - Math.min((long) MAX_TIME_SCORE, elapsedQuanta));
 		return tierScore + timeScore;
-	}
-
-	private static int parseInt(final String value) {
-		if (value == null || value.length() == 0) {
-			return 0;
-		}
-		try {
-			return Integer.parseInt(value);
-		} catch (final NumberFormatException e) {
-			return 0;
-		}
-	}
-
-	private static long parseLong(final String value) {
-		if (value == null || value.length() == 0) {
-			return 0L;
-		}
-		try {
-			return Long.parseLong(value);
-		} catch (final NumberFormatException e) {
-			return 0L;
-		}
 	}
 }

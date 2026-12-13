@@ -40,11 +40,10 @@ public final class ChallengeArenaManager {
 		return sessions.get(playerName);
 	}
 
-	/** Returns the current run only while its healing potion limit applies. */
-	public static ChallengeArenaEngine getPotionLimitedRun(final Player player) {
+	public static ChallengeArenaRules combatRulesFor(final Player player) {
 		final ChallengeArenaInfo info = getArenaInfo(player.getName());
 		final ChallengeArenaEngine engine = info == null ? null : info.getEngine();
-		return engine != null && engine.limitsHealingPotions(player) ? engine : null;
+		return engine == null ? ChallengeArenaRules.STANDARD : engine.combatRulesFor(player);
 	}
 
 	/** A snapshot; never expose the mutable session registry to the UI. */

@@ -3,12 +3,11 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
-import java.time.LocalDate;
-
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.entity.npc.ChatAction;
 import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 
 /** Starts the tier selected in the current Challenge Arena conversation. */
 public final class StartSelectedChallengeArenaAction implements ChatAction {
@@ -26,14 +25,13 @@ public final class StartSelectedChallengeArenaAction implements ChatAction {
 			return;
 		}
 
-		final LocalDate week = ChallengeArenaWeekly.weekAt(System.currentTimeMillis());
-		if (selection.length > 1 && !week.toString().equals(selection[1])) {
+		final WeeklyChallenge edition = selection.length > 1 ? WeeklyChallenge.current() : null;
+		if (edition != null && !edition.editionId().equals(selection[1])) {
 			player.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, "");
 			raiser.say("Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.");
 			return;
 		}
-		new StartChallengeArenaAction(tier, selection.length > 1 ? week : null)
-				.fire(player, sentence, raiser);
+		new StartChallengeArenaAction(tier, edition).fire(player, sentence, raiser);
 		final ChallengeArenaState state = ChallengeArenaState.parse(
 				player.getQuest(ChallengeArenaState.QUEST_SLOT));
 		if (state != null

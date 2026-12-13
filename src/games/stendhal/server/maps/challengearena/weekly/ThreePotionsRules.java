@@ -1,0 +1,31 @@
+/***************************************************************************
+ *                   (C) Copyright 2026 - PolanieOnLine                   *
+ ***************************************************************************/
+package games.stendhal.server.maps.challengearena.weekly;
+
+import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.ChallengeArenaRules;
+
+final class ThreePotionsRules implements ChallengeArenaRules {
+	private int potionsLeft = 3;
+
+	@Override
+	public String description() {
+		return "Trzy eliksiry. Na całą walkę masz trzy użycia eliksirów leczniczych.";
+	}
+
+	@Override
+	public boolean canUseHealingPotion(final Player player) {
+		if (potionsLeft == 0) {
+			player.sendPrivateText("Wykorzystałeś już wszystkie eliksiry w tej próbie.");
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	public void onHealingPotionUsed(final Player player) {
+		potionsLeft--;
+		player.sendPrivateText("Pozostałe użycia eliksirów: " + potionsLeft + ".");
+	}
+}

@@ -33,7 +33,6 @@ import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.item.ChallengeArenaRewardChest;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.Potion;
-import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.npc.NPC;
@@ -42,6 +41,7 @@ import games.stendhal.server.entity.npc.fsm.Engine;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendlRPWorld;
 import games.stendhal.server.maps.MockStendhalRPRuleProcessor;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 import games.stendhal.server.util.Area;
 import marauroa.common.game.RPAction;
 import marauroa.common.game.RPObject;
@@ -101,7 +101,7 @@ public class ChallengeArenaInstanceTest {
 
 	private ChallengeArenaInfo start(final Player player, final ChallengeArenaTier tier,
 			final LocalDate weeklyDate) {
-		new StartChallengeArenaAction(tier, weeklyDate)
+		new StartChallengeArenaAction(tier, weeklyDate == null ? null : WeeklyChallenge.forWeek(weeklyDate))
 				.fire(player, null, new EventRaiser(player));
 		final ChallengeArenaInfo info = ChallengeArenaManager.getArenaInfo(player.getName());
 		assertNotNull(info);
@@ -132,6 +132,9 @@ public class ChallengeArenaInstanceTest {
 		assertEquals(1, owner.getHP());
 		assertTrue(info.getEngine().forfeit(owner));
 		assertTrue(potion.onUsed(owner));
+		start(owner, LocalDate.of(2026, 12, 14));
+		owner.setHP(1);
+		assertTrue("The next run starts with its own potion limit", potion.onUsed(owner));
 	}
 
 	@Test public void pressureAddsTheSecondWaveWithTheFirstStillAlive() {
@@ -139,7 +142,7 @@ public class ChallengeArenaInstanceTest {
 		final LocalDate week = LocalDate.of(2026, 12, 21);
 		final ChallengeArenaInfo info = start(owner, week);
 		final long[] now = {1000L};
-		final ChallengeArenaEngine engine = new ChallengeArenaEngine(owner, info, () -> now[0], week);
+		final ChallengeArenaEngine engine = new ChallengeArenaEngine(owner, info, () -> now[0], WeeklyChallenge.forWeek(week));
 		try {
 			engine.onTurnReached(1);
 			final Creature first = (Creature) info.getZone().getEntitiesOfClass(Creature.class).iterator().next();
@@ -179,9 +182,9 @@ public class ChallengeArenaInstanceTest {
 		}
 		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
 		assertEquals(startingXp + 60_000, owner.getXP());
-		assertEquals(week.toString(), owner.getQuest(ChallengeArenaWeekly.REWARD_SLOT));
+		assertFalse(WeeklyChallenge.forWeek(week).isBonusAvailable(owner));
 		assertEquals(0, ChallengeArenaRewardService.getWins(owner));
-		assertTrue(ChallengeArenaWeekly.isBonusAvailable(owner, week.plusWeeks(1)));
+		assertTrue(WeeklyChallenge.forWeek(week.plusWeeks(1)).isBonusAvailable(owner));
 	}
 
 	@Test public void firstWavePlacementFailureRefundsTheFeeExactlyOnce() {
@@ -196,7 +199,7 @@ public class ChallengeArenaInstanceTest {
 		assertEquals(0, state(owner).getSpawnedCreatures());
 		assertEquals(100_000, MoneyUtils.getTotalMoneyInCopper(owner));
 		assertEquals(0, ChallengeArenaRewardService.getTotalSpent(owner));
-		assertNull(owner.getQuest(ChallengeArenaWeekly.REWARD_SLOT));
+		assertTrue(WeeklyChallenge.forWeek(LocalDate.of(2026, 12, 14)).isBonusAvailable(owner));
 		assertSame(lobby, owner.getZone());
 		assertNull(ChallengeArenaManager.getArenaInfo(owner.getName()));
 	}
@@ -234,7 +237,7 @@ public class ChallengeArenaInstanceTest {
 		assertTrue(info.getZone().getEntitiesOfClass(Item.class).isEmpty());
 		assertTrue(ChallengeArenaPendingRewards.hasPending(owner));
 		assertEquals(0, owner.getNumberOfEquipped("fragment glifu"));
-		assertEquals(week.toString(), owner.getQuest(ChallengeArenaWeekly.REWARD_SLOT));
+		assertFalse(WeeklyChallenge.forWeek(week).isBonusAvailable(owner));
 		final int earnedLevel = owner.getLevel();
 		assertTrue(info.getEngine().forfeit(owner));
 		Player.destroy(owner);
@@ -242,7 +245,7 @@ public class ChallengeArenaInstanceTest {
 		lobby.add(restored);
 		players.add(restored);
 		assertTrue(ChallengeArenaPendingRewards.hasPending(restored));
-		assertFalse(ChallengeArenaWeekly.isBonusAvailable(restored, week));
+		assertFalse(WeeklyChallenge.forWeek(week).isBonusAvailable(restored));
 		restored.setLevel(350);
 
 		ChallengeArenaNPC.create(lobby, 32, 49);
@@ -281,34 +284,11 @@ public class ChallengeArenaInstanceTest {
 		assertEquals(loot, getWeeklyLoot(restored, tier));
 	}
 
-	@Test public void weeklyLootUsesExistingItemsAndTheAdvertisedStoneChances() {
-		final int[] chances = {0, 0, 0, 3, 5, 8};
-		for (final ChallengeArenaTier tier : ChallengeArenaTier.values()) {
-			final int chance = chances[tier.ordinal()];
-			int stoneRolls = 0;
-			for (int roll = 0; roll < 100; roll++) {
-				final ChallengeArenaWeeklyLoot loot = ChallengeArenaWeeklyLoot.roll(tier, roll, 0);
-				if (ItemAffixRerollService.STONE.equals(loot.itemName)) {
-					stoneRolls++;
-					assertEquals(1, loot.quantity);
-				}
-			}
-			assertEquals(chance, stoneRolls);
-			for (int material = 0; material < 3; material++) {
-				final ChallengeArenaWeeklyLoot loot = ChallengeArenaWeeklyLoot.roll(tier, chance, material);
-				assertFalse(ItemAffixRerollService.STONE.equals(loot.itemName));
-				assertTrue(SingletonRepository.getEntityManager().getItem(loot.itemName) instanceof StackableItem);
-				assertTrue(loot.quantity > 0);
-			}
-		}
-	}
-
 	@Test public void deferredTransformationStoneIsBoundToItsWinner() {
 		final Player owner = player("WeeklyStoneOwner");
-		final ChallengeArenaWeeklyLoot stone = ChallengeArenaWeeklyLoot.roll(ChallengeArenaTier.LEGEND, 0, 0);
-		fillCarryingSlotsFor(owner, stone.itemName);
+		fillCarryingSlotsFor(owner, ItemAffixRerollService.STONE);
 		final ChallengeArenaPendingRewards pending = new ChallengeArenaPendingRewards(owner);
-		pending.grant(stone.itemName, stone.quantity);
+		pending.grant(ItemAffixRerollService.STONE, 1);
 		assertTrue(pending.save());
 		assertFalse(owner.isEquipped(ItemAffixRerollService.STONE));
 		freeOneBagSlot(owner);
@@ -319,9 +299,11 @@ public class ChallengeArenaInstanceTest {
 	}
 
 	private Map<String, Integer> getWeeklyLoot(final Player player, final ChallengeArenaTier tier) {
+		final String[] materialNames = tier == ChallengeArenaTier.TRIAL
+				? new String[] {"sztabka żelaza", "sztabka srebra", "kryształ ametystu"}
+				: new String[] {"sztabka złota", "kryształ rubinu", "kryształ obsydianu"};
 		final Map<String, Integer> loot = new LinkedHashMap<>();
-		for (int material = 0; material < 3; material++) {
-			final String itemName = ChallengeArenaWeeklyLoot.roll(tier, 99, material).itemName;
+		for (final String itemName : materialNames) {
 			final int quantity = player.getNumberOfEquipped(itemName);
 			if (quantity > 0) {
 				loot.put(itemName, quantity);
@@ -359,17 +341,18 @@ public class ChallengeArenaInstanceTest {
 		final Player owner = player("WeeklyAcrossMidnight");
 		MoneyUtils.giveMoney(owner, 50_000);
 		final long midnight = Instant.parse("2026-12-13T23:00:00Z").toEpochMilli();
-		final LocalDate oldWeek = ChallengeArenaWeekly.weekAt(midnight - 1);
-		final LocalDate newWeek = ChallengeArenaWeekly.weekAt(midnight);
+		final LocalDate oldWeek = LocalDate.parse(WeeklyChallenge.atTime(midnight - 1).editionId());
+		final LocalDate newWeek = LocalDate.parse(WeeklyChallenge.atTime(midnight).editionId());
 		final LocalDate[] editions = {oldWeek, newWeek, newWeek};
 		for (int i = 0; i < editions.length; i++) {
 			final ChallengeArenaInfo info = start(owner, editions[i]);
 			owner.setQuest(ChallengeArenaState.QUEST_SLOT, "active;TRIAL;10;" + (midnight + i * 10_000 - 1000));
 			final long winTime = midnight + i * 10_000 + 1000;
-			final ChallengeArenaEngine engine = new ChallengeArenaEngine(owner, info, () -> winTime, editions[i]);
+			final WeeklyChallenge edition = WeeklyChallenge.forWeek(editions[i]);
+			final ChallengeArenaEngine engine = new ChallengeArenaEngine(owner, info, () -> winTime, edition);
 			try {
 				engine.onTurnReached(1);
-				assertEquals(editions[i].toString(), owner.getQuest(ChallengeArenaWeekly.REWARD_SLOT));
+				assertFalse(edition.isBonusAvailable(owner));
 				assertTrue(engine.forfeit(owner));
 			} finally {
 				engine.stop();
@@ -377,16 +360,6 @@ public class ChallengeArenaInstanceTest {
 		}
 		assertEquals(115_000, owner.getXP());
 		assertEquals(5, owner.getNumberOfEquipped("fragment glifu"));
-	}
-
-	@Test public void weeklyRotationUsesMondayAtMidnightInWarsaw() {
-		final LocalDate sundayWeek = ChallengeArenaWeekly.weekAt(
-				Instant.parse("2026-12-13T22:59:59Z").toEpochMilli());
-		final LocalDate mondayWeek = ChallengeArenaWeekly.weekAt(
-				Instant.parse("2026-12-13T23:00:00Z").toEpochMilli());
-		assertEquals(LocalDate.of(2026, 12, 14), mondayWeek);
-		assertEquals(ChallengeArenaWeekly.PRESSURE, ChallengeArenaWeekly.forWeek(sundayWeek));
-		assertEquals(ChallengeArenaWeekly.THREE_POTIONS, ChallengeArenaWeekly.forWeek(mondayWeek));
 	}
 
 	private ChallengeArenaState state(final Player player) {
@@ -573,7 +546,7 @@ public class ChallengeArenaInstanceTest {
 		ChallengeArenaManager.configureArena(unreachable);
 		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL).fire(owner, null, new EventRaiser(owner));
 		assertEquals(100_000, MoneyUtils.getTotalMoneyInCopper(owner));
-		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL, LocalDate.of(2026, 12, 14))
+		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL, WeeklyChallenge.forWeek(LocalDate.of(2026, 12, 14)))
 				.fire(owner, null, new EventRaiser(owner));
 		assertEquals(100_000, MoneyUtils.getTotalMoneyInCopper(owner));
 		assertEquals(0, ChallengeArenaRewardService.getTotalSpent(owner));

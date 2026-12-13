@@ -3,7 +3,6 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -13,6 +12,7 @@ import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.npc.ConversationPhrases;
 import games.stendhal.server.entity.npc.ConversationStates;
 import games.stendhal.server.entity.npc.SpeakerNPC;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 
 /** Creates the master of the Challenge Arena in Tarnow. */
 public final class ChallengeArenaNPC {
@@ -48,9 +48,8 @@ public final class ChallengeArenaNPC {
 						Arrays.asList("tydzień", "tydzien", "wyzwanie tygodnia", "week", "weekly challenge",
 								"semana", "desafío semanal"),
 						null, ConversationStates.QUESTION_3, null, (player, sentence, raiser) -> {
-							final LocalDate week = ChallengeArenaWeekly.weekAt(System.currentTimeMillis());
 							player.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, "");
-							raiser.say(ChallengeArenaWeekly.forWeek(week).description()
+							raiser.say(WeeklyChallenge.current().description()
 									+ " Wybierz poziom: #próba, #potyczka, #łowca, #weteran, #czempion albo #legenda.");
 						});
 
@@ -72,13 +71,14 @@ public final class ChallengeArenaNPC {
 				addTier(Arrays.asList("legenda", "2m5"),
 						ChallengeArenaTier.LEGEND);
 
+				final StartSelectedChallengeArenaAction confirmEntry = new StartSelectedChallengeArenaAction();
 				for (final ConversationStates confirmation : Arrays.asList(
 						ConversationStates.QUESTION_2, ConversationStates.QUESTION_4)) {
 					add(confirmation, Arrays.asList("wejście", "wejscie", "wchodzę", "wchodze",
 							"wejście na arenę", "wejscie na arene"), null, confirmation, null,
-							new StartSelectedChallengeArenaAction());
+							confirmEntry);
 					add(confirmation, ConversationPhrases.YES_MESSAGES, null, confirmation, null,
-							new StartSelectedChallengeArenaAction());
+							confirmEntry);
 				}
 
 				add(ConversationStates.ANY,

@@ -3,11 +3,11 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
-import java.time.LocalDate;
-
 import games.stendhal.common.MathHelper;
 import games.stendhal.server.entity.item.ChallengeArenaRewardChest;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallengeRewards;
 
 /** Handles non-money completion rewards and persistent Challenge Arena stats. */
 public final class ChallengeArenaRewardService {
@@ -44,14 +44,14 @@ public final class ChallengeArenaRewardService {
 	}
 
 	static void rewardVictory(final Player player, final ChallengeArenaTier tier,
-			final long durationMillis, final LocalDate weeklyDate) {
+			final long durationMillis, final WeeklyChallenge edition) {
 		if (player == null || tier == null) {
 			return;
 		}
 
-		final boolean weeklyBonus = weeklyDate != null && ChallengeArenaWeekly.isBonusAvailable(player, weeklyDate);
-		final int bonusXp = weeklyBonus ? ChallengeArenaWeekly.bonusXp(tier) : 0;
-		final int bonusFragments = weeklyBonus ? ChallengeArenaWeekly.bonusFragments(tier) : 0;
+		final WeeklyChallengeRewards bonus = edition == null ? null : edition.bonusFor(player, tier);
+		final int bonusXp = bonus == null ? 0 : bonus.getXp();
+		final int bonusFragments = bonus == null ? 0 : bonus.getFragments();
 		final int completionXp = Math.max(1, tier.getStake() / 20);
 		player.addXP(completionXp + bonusXp);
 
@@ -61,17 +61,16 @@ public final class ChallengeArenaRewardService {
 		if (tier.awardsEquipmentChest()) {
 			rewards.grant(ChallengeArenaRewardChest.createRewardData(tier, Math.max(1, player.getLevel())), 1);
 		}
-		final ChallengeArenaWeeklyLoot weeklyLoot = weeklyBonus ? ChallengeArenaWeeklyLoot.roll(tier) : null;
+		final WeeklyChallengeRewards.Loot weeklyLoot = bonus == null ? null : bonus.drawLoot();
 		if (weeklyLoot != null) {
-			rewards.grant(weeklyLoot.itemName, weeklyLoot.quantity);
+			rewards.grant(weeklyLoot.getItemName(), weeklyLoot.getQuantity());
 		}
 		final boolean waitingAtMaster = rewards.save();
 
-		if (weeklyBonus) {
-			player.setQuest(ChallengeArenaWeekly.REWARD_SLOT, weeklyDate.toString());
-		}
-		if (weeklyDate == null) {
+		if (edition == null) {
 			recordRankedVictory(player, tier, durationMillis);
+		} else if (bonus != null) {
+			edition.recordBonus(player);
 		}
 
 		String message = "Ukończyłeś Arenę Wyzwań. Otrzymujesz "
@@ -81,11 +80,11 @@ public final class ChallengeArenaRewardService {
 			message += " Otrzymujesz również skrzynię z losowym wyposażeniem.";
 		}
 		player.sendPrivateText(message);
-		if (weeklyBonus) {
+		if (weeklyLoot != null) {
 			player.sendPrivateText("Premia tygodniowa: " + bonusXp + " PD. Fragmenty glifu: "
 					+ bonusFragments + ".");
-			player.sendPrivateText("Wylosowana nagroda tygodniowa: " + weeklyLoot.quantity
-					+ " × " + weeklyLoot.itemName + ".");
+			player.sendPrivateText("Wylosowana nagroda tygodniowa: " + weeklyLoot.getQuantity()
+					+ " × " + weeklyLoot.getItemName() + ".");
 		}
 		if (waitingAtMaster) {
 			player.sendPrivateText("Nagrody, które nie zmieściły się w plecaku, czekają u Mistrza Wyzwań. Powiedz mu #'odbierz nagrody'.");

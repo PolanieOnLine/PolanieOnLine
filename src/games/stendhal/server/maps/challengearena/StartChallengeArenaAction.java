@@ -3,27 +3,26 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
-import java.time.LocalDate;
-
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.npc.ChatAction;
 import games.stendhal.server.entity.npc.ConversationStates;
 import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 
 /** Charges one fixed stake, moves the player to the arena and starts a run. */
 public final class StartChallengeArenaAction implements ChatAction {
 	private final ChallengeArenaTier tier;
-	private final LocalDate weeklyDate;
+	private final WeeklyChallenge weeklyChallenge;
 
 	public StartChallengeArenaAction(final ChallengeArenaTier tier) {
 		this(tier, null);
 	}
 
-	StartChallengeArenaAction(final ChallengeArenaTier tier, final LocalDate weeklyDate) {
+	StartChallengeArenaAction(final ChallengeArenaTier tier, final WeeklyChallenge weeklyChallenge) {
 		this.tier = tier;
-		this.weeklyDate = weeklyDate;
+		this.weeklyChallenge = weeklyChallenge;
 	}
 
 	@Override
@@ -75,7 +74,7 @@ public final class StartChallengeArenaAction implements ChatAction {
 			return;
 		}
 
-		if (!arenaInfo.startSession(player, tier, weeklyDate, entryFee)) {
+		if (!arenaInfo.startSession(player, tier, weeklyChallenge, entryFee)) {
 			refundEntry(player, raiser, entryFee, "Nie udało się rozpocząć walki.");
 			ChallengeArenaManager.returnAndRelease(player, arenaInfo);
 			return;

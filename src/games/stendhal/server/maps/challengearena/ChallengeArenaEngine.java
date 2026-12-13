@@ -3,7 +3,6 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.function.LongSupplier;
 
@@ -13,6 +12,7 @@ import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.events.TurnListener;
 import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 
 /** Runs one paid Challenge Arena session. */
 public final class ChallengeArenaEngine implements TurnListener {
@@ -26,18 +26,18 @@ public final class ChallengeArenaEngine implements TurnListener {
 	private final ChallengeArenaCreatureSpawner spawner;
 	private final List<ChallengeArenaModifier> modifiers;
 	private final LongSupplier clock;
-	private final LocalDate weeklyDate;
-	private final ChallengeArenaWeekly weeklyRule;
+	private final WeeklyChallenge weeklyChallenge;
+	private final ChallengeArenaRules rules;
+	private final long waveInterval;
 	private final int entryFee;
 
 	private boolean running = true;
 	private boolean finishing;
-	private long nextWaveAt;
-	private long pressureWaveAt;
-	private boolean pressureWaveBlocked;
+	private long nextPlacementAt;
+	private long nextTimedWaveAt;
+	private boolean waveBlocked;
 	private long lootUntil;
 	private long blockedWaveSince = -1L;
-	private int potionsUsed;
 
 	ChallengeArenaEngine(final Player player, final ChallengeArenaInfo arenaInfo) {
 		this(player, arenaInfo, System::currentTimeMillis);
@@ -49,17 +49,18 @@ public final class ChallengeArenaEngine implements TurnListener {
 	}
 
 	ChallengeArenaEngine(final Player player, final ChallengeArenaInfo arenaInfo,
-			final LongSupplier clock, final LocalDate weeklyDate) {
-		this(player, arenaInfo, clock, weeklyDate, 0);
+			final LongSupplier clock, final WeeklyChallenge weeklyChallenge) {
+		this(player, arenaInfo, clock, weeklyChallenge, 0);
 	}
 
 	ChallengeArenaEngine(final Player player, final ChallengeArenaInfo arenaInfo,
-			final LongSupplier clock, final LocalDate weeklyDate, final int entryFee) {
+			final LongSupplier clock, final WeeklyChallenge weeklyChallenge, final int entryFee) {
 		this.clock = clock;
 		this.player = player;
 		this.arenaInfo = arenaInfo;
-		this.weeklyDate = weeklyDate;
-		this.weeklyRule = weeklyDate == null ? null : ChallengeArenaWeekly.forWeek(weeklyDate);
+		this.weeklyChallenge = weeklyChallenge;
+		this.rules = weeklyChallenge == null ? ChallengeArenaRules.STANDARD : weeklyChallenge.createRules();
+		this.waveInterval = rules.waveIntervalMillis();
 		this.entryFee = entryFee;
 		this.spawner = new ChallengeArenaCreatureSpawner();
 
@@ -108,7 +109,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 		final int remainingInWave = tier.getRemainingWaveSize(state.getSpawnedCreatures());
 		final boolean partialWave = remainingInWave > 0
 				&& remainingInWave < tier.getWaveSizeForWave(waveNumber);
-		if ((partialWave || pressureWaveBlocked) && allCreaturesDead) {
+		if ((partialWave || waveBlocked) && allCreaturesDead) {
 			if (blockedWaveSince < 0) {
 				blockedWaveSince = clock.getAsLong();
 			} else if (clock.getAsLong() - blockedWaveSince >= BLOCKED_WAVE_TIMEOUT_MILLIS) {
@@ -122,9 +123,8 @@ public final class ChallengeArenaEngine implements TurnListener {
 		}
 
 		final long now = clock.getAsLong();
-		final boolean waveDue = weeklyRule == ChallengeArenaWeekly.PRESSURE
-				? now >= pressureWaveAt : allCreaturesDead;
-		if ((waveDue || partialWave) && now >= nextWaveAt) {
+		final boolean waveDue = waveInterval > 0 ? now >= nextTimedWaveAt : allCreaturesDead;
+		if ((waveDue || partialWave) && now >= nextPlacementAt) {
 			spawnNextWave(state);
 		}
 
@@ -161,23 +161,9 @@ public final class ChallengeArenaEngine implements TurnListener {
 				&& ChallengeArenaManager.isReservedBy(player.getName());
 	}
 
-	boolean limitsHealingPotions(final Player user) {
-		return user == player && weeklyRule == ChallengeArenaWeekly.THREE_POTIONS
-				&& running && !finishing && lootUntil == 0 && arenaInfo.isInArena(player);
-	}
-
-	public boolean canUseHealingPotion() {
-		if (potionsUsed >= ChallengeArenaWeekly.POTION_LIMIT) {
-			player.sendPrivateText("Wykorzystałeś już wszystkie eliksiry w tej próbie.");
-			return false;
-		}
-		return true;
-	}
-
-	public void recordHealingPotionUse() {
-		potionsUsed++;
-		player.sendPrivateText("Pozostałe użycia eliksirów: "
-				+ (ChallengeArenaWeekly.POTION_LIMIT - potionsUsed) + ".");
+	ChallengeArenaRules combatRulesFor(final Player user) {
+		return user == player && running && !finishing && lootUntil == 0 && arenaInfo.isInArena(player)
+				? rules : ChallengeArenaRules.STANDARD;
 	}
 
 	private void spawnNextWave(final ChallengeArenaState state) {
@@ -213,10 +199,10 @@ public final class ChallengeArenaEngine implements TurnListener {
 		}
 
 		if (spawnedNow == 0) {
-			if (!firstBatch || (weeklyRule == ChallengeArenaWeekly.PRESSURE && alreadySpawned > 0)) {
-				// Keep the successful part of this wave and retry the missing slots.
-				pressureWaveBlocked = firstBatch;
-				nextWaveAt = clock.getAsLong() + WAVE_DELAY_MILLIS;
+			if (!firstBatch || (waveInterval > 0 && alreadySpawned > 0)) {
+				// Retry missing placements without changing the next wave's schedule.
+				waveBlocked = firstBatch;
+				nextPlacementAt = clock.getAsLong() + WAVE_DELAY_MILLIS;
 				return;
 			}
 			logger.warn("Challenge Arena could not spawn a wave for "
@@ -231,11 +217,12 @@ public final class ChallengeArenaEngine implements TurnListener {
 		// Progress starts a fresh idle allowance even if the new enemy dies
 		// before the next engine turn can observe it alive.
 		blockedWaveSince = -1L;
-		pressureWaveBlocked = false;
-		nextWaveAt = clock.getAsLong() + WAVE_DELAY_MILLIS;
+		waveBlocked = false;
+		final long now = clock.getAsLong();
+		nextPlacementAt = now + WAVE_DELAY_MILLIS;
 
 		if (firstBatch) {
-			pressureWaveAt = clock.getAsLong() + ChallengeArenaWeekly.WAVE_INTERVAL_MILLIS;
+			nextTimedWaveAt = now + waveInterval;
 			// Announce the logical wave once, including any pending placements.
 			player.sendPrivateText("Arena Wyzwań. Fala " + waveNumber + " z "
 					+ tier.getWaveCount() + ". Przeciwników w tej fali "
@@ -248,7 +235,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 				clock.getAsLong() - state.getStartedAt());
 		player.setQuest(ChallengeArenaState.QUEST_SLOT,
 				state.withLifecycle(ChallengeArenaState.Lifecycle.VICTORY).serialize());
-		ChallengeArenaRewardService.rewardVictory(player, state.getTier(), duration, weeklyDate);
+		ChallengeArenaRewardService.rewardVictory(player, state.getTier(), duration, weeklyChallenge);
 		player.setQuest(ChallengeArenaState.QUEST_SLOT,
 				state.withLifecycle(ChallengeArenaState.Lifecycle.DONE).serialize());
 		lootUntil = clock.getAsLong() + LOOT_PERIOD_MILLIS;
@@ -315,8 +302,9 @@ public final class ChallengeArenaEngine implements TurnListener {
 				+ state.getTier().getCreatureCount() + " przeciwników w "
 				+ state.getTier().getWaveCount() + " falach.");
 		player.sendPrivateText("To twoja prywatna arena. Aby się poddać, użyj południowej bramy. Podczas walki wpisowe przepada.");
-		if (weeklyRule != null) {
-			player.sendPrivateText(weeklyRule.description());
+		final String description = rules.description();
+		if (!description.isEmpty()) {
+			player.sendPrivateText(description);
 		}
 		if (!modifiers.isEmpty()) {
 			final StringBuilder text = new StringBuilder("Modyfikatory areny ");

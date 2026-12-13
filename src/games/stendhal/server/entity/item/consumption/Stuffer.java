@@ -18,8 +18,8 @@ import games.stendhal.server.core.rule.damage.EquipmentUtilityAffixService;
 import games.stendhal.server.entity.item.ConsumableItem;
 import games.stendhal.server.entity.item.Potion;
 import games.stendhal.server.entity.player.Player;
-import games.stendhal.server.maps.challengearena.ChallengeArenaEngine;
 import games.stendhal.server.maps.challengearena.ChallengeArenaManager;
+import games.stendhal.server.maps.challengearena.ChallengeArenaRules;
 
 class Stuffer implements Feeder {
 
@@ -29,9 +29,9 @@ class Stuffer implements Feeder {
 				|| player.getHP() <= 0 || player.has("dead"))) {
 			return false;
 		}
-		final ChallengeArenaEngine arena = item.getAmount() > 0
-				? ChallengeArenaManager.getPotionLimitedRun(player) : null;
-		if (arena != null && !arena.canUseHealingPotion()) {
+		final ChallengeArenaRules rules = item.getAmount() > 0
+				? ChallengeArenaManager.combatRulesFor(player) : ChallengeArenaRules.STANDARD;
+		if (!rules.canUseHealingPotion(player)) {
 			return false;
 		}
 		final ConsumableItem used = EquipmentUtilityAffixService.conserveHealingPotion(player, item)
@@ -41,9 +41,7 @@ class Stuffer implements Feeder {
 		}
 		LifeTideService.healFromPotion(player, GlyphRecoveryService.boostConsumableHealing(player,
 				used.getAmount()));
-		if (arena != null) {
-			arena.recordHealingPotionUse();
-		}
+		rules.onHealingPotionUsed(player);
 		return true;
 	}
 
