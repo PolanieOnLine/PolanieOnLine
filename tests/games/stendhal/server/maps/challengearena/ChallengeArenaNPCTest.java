@@ -59,9 +59,14 @@ public class ChallengeArenaNPCTest {
 		final String reply = getReply(npc);
 		assertTrue(reply.contains("Wpisowe: 250000."));
 		assertTrue(reply.contains("Premia za pierwsze zwycięstwo w tej edycji: 250000 PD"));
+		assertTrue(Translation.getText("en", reply).contains("a random bundle of materials"));
 		assertTrue(Translation.getText("en", reply).contains("First victory bonus for this edition: 250000 XP"));
 		assertTrue(Translation.getText("es", reply).contains("250000 PX"));
 		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("HUNTER;"));
+		engine.step(player, "legenda");
+		final String legend = getReply(npc);
+		assertTrue(Translation.getText("en", legend).contains("8% chance of a transformation stone"));
+		assertTrue(Translation.getText("es", legend).contains("8% de probabilidad"));
 		engine.step(player, "potyczka");
 		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
 		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("SKIRMISH;"));

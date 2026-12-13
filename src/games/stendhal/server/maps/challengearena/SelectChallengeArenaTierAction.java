@@ -34,12 +34,15 @@ public final class SelectChallengeArenaTierAction implements ChatAction {
 		}
 		if (weekly) {
 			final LocalDate week = ChallengeArenaWeekly.weekAt(System.currentTimeMillis());
+			final int stoneChance = ChallengeArenaWeeklyLoot.stoneChance(tier);
+			final String itemBonus = stoneChance == 0 ? "Losujesz też pakiet materiałów."
+					: "Losujesz też pakiet materiałów. Szansa na kamień przemiany zamiast materiałów: " + stoneChance + "%.";
 			player.setQuest(SELECTION_SLOT, tier.name() + ";" + week);
 			raiser.say(ChallengeArenaWeekly.forWeek(week).description()
 					+ " Wpisowe: " + tier.getEntryFee() + ". "
 					+ (ChallengeArenaWeekly.isBonusAvailable(player, week)
 							? "Premia za pierwsze zwycięstwo w tej edycji: " + ChallengeArenaWeekly.bonusXp(tier)
-									+ " PD. Fragmenty glifu: " + ChallengeArenaWeekly.bonusFragments(tier) + "."
+									+ " PD. Fragmenty glifu: " + ChallengeArenaWeekly.bonusFragments(tier) + ". " + itemBonus
 							: "Premia za tę edycję została już odebrana.")
 					+ " Aby zacząć, powiedz #wejście.");
 			return;

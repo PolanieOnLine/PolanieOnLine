@@ -61,6 +61,10 @@ public final class ChallengeArenaRewardService {
 		if (tier.awardsEquipmentChest()) {
 			rewards.grant(ChallengeArenaRewardChest.createRewardData(tier, Math.max(1, player.getLevel())), 1);
 		}
+		final ChallengeArenaWeeklyLoot weeklyLoot = weeklyBonus ? ChallengeArenaWeeklyLoot.roll(tier) : null;
+		if (weeklyLoot != null) {
+			rewards.grant(weeklyLoot.itemName, weeklyLoot.quantity);
+		}
 		final boolean waitingAtMaster = rewards.save();
 
 		if (weeklyBonus) {
@@ -80,6 +84,8 @@ public final class ChallengeArenaRewardService {
 		if (weeklyBonus) {
 			player.sendPrivateText("Premia tygodniowa: " + bonusXp + " PD. Fragmenty glifu: "
 					+ bonusFragments + ".");
+			player.sendPrivateText("Wylosowana nagroda tygodniowa: " + weeklyLoot.quantity
+					+ " × " + weeklyLoot.itemName + ".");
 		}
 		if (waitingAtMaster) {
 			player.sendPrivateText("Nagrody, które nie zmieściły się w plecaku, czekają u Mistrza Wyzwań. Powiedz mu #'odbierz nagrody'.");

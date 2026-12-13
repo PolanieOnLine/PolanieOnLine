@@ -982,12 +982,15 @@ Witaj wojowniku. Zapytaj o #arenę lub powiedz #tydzień, aby poznać specjalne 
 Trzy eliksiry. Na całą walkę masz trzy użycia eliksirów leczniczych.=Tres pociones. Puedes usar tres pociones curativas durante todo el combate.
 Napór. Kolejna fala rusza po 25 sekundach, nawet jeśli poprzednia nadal walczy.=Embestida. La siguiente oleada llega tras 25 segundos, aunque la anterior siga luchando.
 {0} Wybierz poziom: #próba, #potyczka, #łowca, #weteran, #czempion albo #legenda.={item:0} Elige un nivel: #prueba, #escaramuza, #cazador, #veterano, #campeón o #leyenda.
-{0} Wpisowe: {number:1}. Premia za pierwsze zwycięstwo w tej edycji: {number:2} PD. Fragmenty glifu: {number:3}. Aby zacząć, powiedz #wejście.={item:0} Entrada: {1}. Bonificación por la primera victoria de esta edición: {2} PX. Fragmentos de glifo: {3}. Di #entrar para empezar.
+{0} Wpisowe: {number:1}. Premia za pierwsze zwycięstwo w tej edycji: {number:2} PD. Fragmenty glifu: {number:3}. {4} Aby zacząć, powiedz #wejście.={item:0} Entrada: {1}. Bonificación por la primera victoria de esta edición: {2} PX. Fragmentos de glifo: {3}. {item:4} Di #entrar para empezar.
 {0} Wpisowe: {number:1}. Premia za tę edycję została już odebrana. Aby zacząć, powiedz #wejście.={item:0} Entrada: {1}. Ya has recibido la bonificación de esta edición. Di #entrar para empezar.
 Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.=El desafío semanal ha cambiado. Di #semana para ver el nuevo desafío.
 Wykorzystałeś już wszystkie eliksiry w tej próbie.=Ya has usado todas tus pociones curativas en este desafío.
 Pozostałe użycia eliksirów: {number:0}.=Usos de pociones curativas restantes: {0}.
 Premia tygodniowa: {number:0} PD. Fragmenty glifu: {number:1}.=Bonificación semanal: {0} PX. Fragmentos de glifo: {1}.
+Losujesz też pakiet materiałów.=También recibes un lote aleatorio de materiales.
+Losujesz też pakiet materiałów. Szansa na kamień przemiany zamiast materiałów: {number:0}%.=También recibes un lote aleatorio de materiales, con un {0}% de probabilidad de recibir una piedra de transformación en su lugar.
+Wylosowana nagroda tygodniowa: {number:0} × {1}.=Recompensa semanal sorteada: {0} × {item:1}.
 Witaj, wojowniku. Czekają tu na ciebie nagrody z areny. Powiedz #'odbierz nagrody'.=Bienvenido, guerrero. Aquí te esperan tus recompensas de la arena. Di #'recoger recompensas'.
 Nagrody, które nie zmieściły się w plecaku, czekają u Mistrza Wyzwań. Powiedz mu #'odbierz nagrody'.=Las recompensas que no cabían en tu mochila te esperan con el Maestro de los Desafíos. Di #'recoger recompensas'.
 Nie masz nagród do odebrania.=No tienes recompensas pendientes.

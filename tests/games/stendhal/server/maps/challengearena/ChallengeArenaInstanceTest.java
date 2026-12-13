@@ -10,7 +10,9 @@ import java.awt.geom.Rectangle2D;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Before;
@@ -25,11 +27,13 @@ import games.stendhal.server.actions.move.MoveToAction;
 import games.stendhal.server.core.config.zone.TMXLoader;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
+import games.stendhal.server.core.rule.rarity.ItemAffixRerollService;
 import games.stendhal.server.entity.Entity;
 import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.item.ChallengeArenaRewardChest;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.Potion;
+import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.npc.NPC;
@@ -156,6 +160,7 @@ public class ChallengeArenaInstanceTest {
 		final Player owner = player("WeeklyRewardOwner");
 		final LocalDate week = LocalDate.of(2026, 12, 14);
 		final int startingXp = owner.getXP();
+		Map<String, Integer> firstLoot = null;
 		for (int i = 0; i < 2; i++) {
 			final ChallengeArenaEngine engine = start(owner, week).getEngine();
 			assertEquals((1 - i) * 50_000, MoneyUtils.getTotalMoneyInCopper(owner));
@@ -164,6 +169,13 @@ public class ChallengeArenaInstanceTest {
 					.withSpawnedCreatures(ChallengeArenaTier.TRIAL.getCreatureCount()).serialize());
 			engine.onTurnReached(1);
 			assertTrue(engine.forfeit(owner));
+			final Map<String, Integer> loot = getWeeklyLoot(owner, ChallengeArenaTier.TRIAL);
+			assertEquals(1, loot.size());
+			if (i == 0) {
+				firstLoot = loot;
+			} else {
+				assertEquals(firstLoot, loot);
+			}
 		}
 		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
 		assertEquals(startingXp + 60_000, owner.getXP());
@@ -251,15 +263,75 @@ public class ChallengeArenaInstanceTest {
 
 		freeOneBagSlot(restored);
 		dialog.step(restored, "odbierz nagrody");
-		assertTrue(getReply(master).contains("Odbierasz zaległe nagrody"));
+		assertTrue(getReply(master).contains("część zaległych nagród"));
 		final Item chest = restored.getAllEquipped(ChallengeArenaRewardService.REWARD_CHEST_NAME).get(0);
 		assertEquals(ChallengeArenaRewardChest.createRewardData(tier, earnedLevel), chest.getItemData());
 		assertEquals(restored.getName(), chest.getBoundTo());
+		assertTrue(getWeeklyLoot(restored, tier).isEmpty());
+		freeOneBagSlot(restored);
+		dialog.step(restored, "odbierz nagrody");
+		assertTrue(getReply(master).contains("Odbierasz zaległe nagrody"));
+		final Map<String, Integer> loot = getWeeklyLoot(restored, tier);
+		assertEquals(1, loot.size());
 		assertFalse(ChallengeArenaPendingRewards.hasPending(restored));
 		dialog.step(restored, "odbierz nagrody");
 		assertTrue(getReply(master).contains("Nie masz nagród do odebrania"));
 		assertEquals(4, restored.getNumberOfEquipped("fragment glifu"));
 		assertEquals(1, restored.getNumberOfEquipped(ChallengeArenaRewardService.REWARD_CHEST_NAME));
+		assertEquals(loot, getWeeklyLoot(restored, tier));
+	}
+
+	@Test public void weeklyLootUsesExistingItemsAndTheAdvertisedStoneChances() {
+		final int[] chances = {0, 0, 0, 3, 5, 8};
+		for (final ChallengeArenaTier tier : ChallengeArenaTier.values()) {
+			final int chance = chances[tier.ordinal()];
+			int stoneRolls = 0;
+			for (int roll = 0; roll < 100; roll++) {
+				final ChallengeArenaWeeklyLoot loot = ChallengeArenaWeeklyLoot.roll(tier, roll, 0);
+				if (ItemAffixRerollService.STONE.equals(loot.itemName)) {
+					stoneRolls++;
+					assertEquals(1, loot.quantity);
+				}
+			}
+			assertEquals(chance, stoneRolls);
+			for (int material = 0; material < 3; material++) {
+				final ChallengeArenaWeeklyLoot loot = ChallengeArenaWeeklyLoot.roll(tier, chance, material);
+				assertFalse(ItemAffixRerollService.STONE.equals(loot.itemName));
+				assertTrue(SingletonRepository.getEntityManager().getItem(loot.itemName) instanceof StackableItem);
+				assertTrue(loot.quantity > 0);
+			}
+		}
+	}
+
+	@Test public void deferredTransformationStoneIsBoundToItsWinner() {
+		final Player owner = player("WeeklyStoneOwner");
+		final ChallengeArenaWeeklyLoot stone = ChallengeArenaWeeklyLoot.roll(ChallengeArenaTier.LEGEND, 0, 0);
+		fillCarryingSlotsFor(owner, stone.itemName);
+		final ChallengeArenaPendingRewards pending = new ChallengeArenaPendingRewards(owner);
+		pending.grant(stone.itemName, stone.quantity);
+		assertTrue(pending.save());
+		assertFalse(owner.isEquipped(ItemAffixRerollService.STONE));
+		freeOneBagSlot(owner);
+		assertEquals("Odbierasz zaległe nagrody z areny.", ChallengeArenaPendingRewards.claim(owner));
+		final Item claimed = owner.getAllEquipped(ItemAffixRerollService.STONE).get(0);
+		assertEquals(owner.getName(), claimed.getBoundTo());
+		assertEquals(1, claimed.getQuantity());
+	}
+
+	private Map<String, Integer> getWeeklyLoot(final Player player, final ChallengeArenaTier tier) {
+		final Map<String, Integer> loot = new LinkedHashMap<>();
+		for (int material = 0; material < 3; material++) {
+			final String itemName = ChallengeArenaWeeklyLoot.roll(tier, 99, material).itemName;
+			final int quantity = player.getNumberOfEquipped(itemName);
+			if (quantity > 0) {
+				loot.put(itemName, quantity);
+			}
+		}
+		final int stones = player.getNumberOfEquipped(ItemAffixRerollService.STONE);
+		if (stones > 0) {
+			loot.put(ItemAffixRerollService.STONE, stones);
+		}
+		return loot;
 	}
 
 	private void fillCarryingSlotsFor(final Player player, final String itemName) {

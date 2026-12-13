@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.StringJoiner;
 
 import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.core.rule.rarity.ItemAffixRerollService;
 import games.stendhal.server.core.rule.rarity.ItemCreationContext;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.StackableItem;
@@ -21,7 +22,7 @@ final class ChallengeArenaPendingRewards {
 	static final String FRAGMENT = "fragment glifu";
 
 	private final Player player;
-	// Coins and fragments use their item name. Chests use their tier and level payload.
+	// Stackable rewards use their item name. Chests use their tier and level payload.
 	private final Map<String, Long> pending = new LinkedHashMap<>();
 	private boolean changed;
 
@@ -55,6 +56,8 @@ final class ChallengeArenaPendingRewards {
 		}
 		if (chest) {
 			item.setItemData(reward);
+		}
+		if (chest || ItemAffixRerollService.STONE.equals(reward)) {
 			item.setBoundTo(player.getName());
 			item.setPersistent(true);
 		}
@@ -62,7 +65,7 @@ final class ChallengeArenaPendingRewards {
 		if (!player.equipToInventoryOnly(item)) {
 			return false;
 		}
-		if (chest || FRAGMENT.equals(reward)) {
+		if (!"money".equals(item.getItemClass())) {
 			player.incObtainedForItem(item.getName(), quantity);
 		}
 		return true;

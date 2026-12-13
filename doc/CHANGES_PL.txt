@@ -3,7 +3,7 @@
 1.44.2
 *Arena Wyzwań*
 ---
-* Dodano tygodniowe wyzwania u Mistrza Wyzwań w Tarnowie. Co poniedziałek na zmianę dostępne są „Trzy eliksiry” z limitem trzech użyć eliksirów leczniczych na walkę i „Napór”, w którym kolejne fale nadchodzą co 25 sekund. Pierwsze zwycięstwo postaci w danej edycji daje od 50 000 do 2 000 000 dodatkowych PD oraz od 1 do 4 fragmentów glifu, zależnie od poziomu trudności
+* Dodano tygodniowe wyzwania u Mistrza Wyzwań w Tarnowie. Co poniedziałek na zmianę dostępne są „Trzy eliksiry” z limitem trzech użyć eliksirów leczniczych na walkę i „Napór”, w którym kolejne fale nadchodzą co 25 sekund. Pierwsze zwycięstwo postaci w danej edycji daje od 50 000 do 2 000 000 dodatkowych PD, od 1 do 4 fragmentów glifu i losowy pakiet materiałów. Od poziomu Weterana zamiast pakietu można trafić na kamień przemiany przypisany do postaci
 * Obniżono o połowę wpisowe na wszystkich poziomach Areny Wyzwań w Tarnowie. Zwykłe i tygodniowe próby kosztują teraz od 50 000 do 2 500 000 sztuk złota za wejście. Nagrody, które nie mieszczą się w plecaku, czekają do odbioru u Mistrza Wyzwań
 
 *przedmioty i klient*
