@@ -59,6 +59,10 @@ public final class ChallengeArenaRewardChest extends StackableBox {
 		return tier.name() + DATA_SEPARATOR + playerLevel;
 	}
 
+	public static boolean isValidRewardData(final String value) {
+		return parseRewardData(value) != null;
+	}
+
 	static RewardData parseRewardData(final String value) {
 		if (value == null || value.trim().isEmpty()) {
 			return null;

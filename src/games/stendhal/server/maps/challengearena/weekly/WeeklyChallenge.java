@@ -7,10 +7,7 @@ import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
-import java.util.Arrays;
-import java.util.List;
 import java.util.function.Supplier;
 
 import games.stendhal.server.entity.player.Player;
@@ -21,18 +18,16 @@ import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
 public final class WeeklyChallenge {
 	private static final String REWARD_SLOT = "challenge_arena_weekly_reward";
 	private static final ZoneId TIME_ZONE = ZoneId.of("Europe/Warsaw");
-	private static final LocalDate FIRST_WEEK = LocalDate.of(2026, 12, 14);
-	// Add new rules here. Each factory supplies fresh state for every entrant.
-	private static final List<Supplier<ChallengeArenaRules>> ROTATION = Arrays.asList(
-			ThreePotionsRules::new, PressureRules::new);
+	// Append future rotations with addRotation(monday, ...); leave published dates intact.
+	private static final WeeklyChallengeSchedule SCHEDULE = new WeeklyChallengeSchedule(
+			LocalDate.of(2026, 12, 14), ThreePotionsRules::new, PressureRules::new);
 
 	private final String editionId;
 	private final Supplier<ChallengeArenaRules> ruleFactory;
 
 	private WeeklyChallenge(final LocalDate week) {
 		editionId = week.toString();
-		final long weeks = ChronoUnit.WEEKS.between(FIRST_WEEK, week);
-		ruleFactory = ROTATION.get((int) Math.floorMod(weeks, (long) ROTATION.size()));
+		ruleFactory = SCHEDULE.ruleFor(week);
 	}
 
 	public static WeeklyChallenge current() {

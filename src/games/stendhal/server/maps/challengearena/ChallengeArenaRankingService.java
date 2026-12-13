@@ -10,7 +10,7 @@ import games.stendhal.server.entity.player.Player;
 import marauroa.server.db.command.DBCommandPriority;
 import marauroa.server.db.command.DBCommandQueue;
 
-/** Stores a ranking ordered by highest completed stake and then fastest time. */
+/** Stores a ranking ordered by highest completed tier and then fastest time. */
 public final class ChallengeArenaRankingService {
 	public static final String FAME_TYPE = "CA";
 	private static final int TIER_BLOCK = 10000000;
@@ -24,8 +24,7 @@ public final class ChallengeArenaRankingService {
 		if (player == null) {
 			return;
 		}
-		final ChallengeArenaTier tier = ChallengeArenaTier.forStake(
-				ChallengeArenaRewardService.getBestStake(player));
+		final ChallengeArenaTier tier = ChallengeArenaRewardService.getBestTier(player);
 		final long bestTime = ChallengeArenaRewardService.getBestTimeMillis(player);
 		if (tier == null || bestTime <= 0L) {
 			return;

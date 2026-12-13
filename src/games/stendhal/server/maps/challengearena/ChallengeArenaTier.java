@@ -12,14 +12,15 @@ package games.stendhal.server.maps.challengearena;
  * at least Rare equipment; lower tiers retain their normal rarity rolls.</p>
  */
 public enum ChallengeArenaTier {
-	TRIAL(100000, 10, 3, 2, 10, 0, 0, 0),
-	SKIRMISH(250000, 15, 4, 4, 14, 0, 0, 0),
-	HUNTER(500000, 20, 6, 6, 18, 1, 0, 1),
-	VETERAN(1000000, 26, 6, 8, 22, 2, 1, 2),
-	CHAMPION(2500000, 34, 7, 12, 28, 3, 1, 3),
-	LEGEND(5000000, 45, 9, 16, 36, 5, 2, 4);
+	TRIAL(50_000, 5_000, 10, 3, 2, 10, 0, 0, 0),
+	SKIRMISH(125_000, 12_500, 15, 4, 4, 14, 0, 0, 0),
+	HUNTER(250_000, 25_000, 20, 6, 6, 18, 1, 0, 1),
+	VETERAN(500_000, 50_000, 26, 6, 8, 22, 2, 1, 2),
+	CHAMPION(1_250_000, 125_000, 34, 7, 12, 28, 3, 1, 3),
+	LEGEND(2_500_000, 250_000, 45, 9, 16, 36, 5, 2, 4);
 
-	private final int stake;
+	private final int entryFee;
+	private final int completionXp;
 	private final int creatureCount;
 	private final int waveCount;
 	private final int minimumLevelOffset;
@@ -28,11 +29,12 @@ public enum ChallengeArenaTier {
 	private final int modifierCount;
 	private final int rewardRarityRolls;
 
-	ChallengeArenaTier(final int stake, final int creatureCount,
+	ChallengeArenaTier(final int entryFee, final int completionXp, final int creatureCount,
 			final int waveCount, final int minimumLevelOffset,
 			final int maximumLevelOffset, final int forcedEliteCount,
 			final int modifierCount, final int rewardRarityRolls) {
-		this.stake = stake;
+		this.entryFee = entryFee;
+		this.completionXp = completionXp;
 		this.creatureCount = creatureCount;
 		this.waveCount = waveCount;
 		this.minimumLevelOffset = minimumLevelOffset;
@@ -42,13 +44,12 @@ public enum ChallengeArenaTier {
 		this.rewardRarityRolls = rewardRarityRolls;
 	}
 
-	/** Original stake used to identify this tier in saved records and scale standard rewards. */
-	public int getStake() {
-		return stake;
+	public int getEntryFee() {
+		return entryFee;
 	}
 
-	public int getEntryFee() {
-		return stake / 2;
+	public int getCompletionXp() {
+		return completionXp;
 	}
 
 	public int getCreatureCount() {
@@ -180,12 +181,25 @@ public enum ChallengeArenaTier {
 		return false;
 	}
 
-	public static ChallengeArenaTier forStake(final int stake) {
-		for (final ChallengeArenaTier tier : values()) {
-			if (tier.stake == stake) {
-				return tier;
-			}
+	/** Old records stored the original price in place of the tier name. */
+	static ChallengeArenaTier fromRecord(final String value) {
+		if (value == null) {
+			return null;
 		}
-		return null;
+		final String id = value.trim();
+		switch (id) {
+			case "100000": return TRIAL;
+			case "250000": return SKIRMISH;
+			case "500000": return HUNTER;
+			case "1000000": return VETERAN;
+			case "2500000": return CHAMPION;
+			case "5000000": return LEGEND;
+			default:
+				try {
+					return valueOf(id);
+				} catch (final IllegalArgumentException invalid) {
+					return null;
+				}
+		}
 	}
 }

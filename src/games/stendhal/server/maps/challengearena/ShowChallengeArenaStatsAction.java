@@ -19,7 +19,7 @@ public final class ShowChallengeArenaStatsAction implements ChatAction {
 			return;
 		}
 
-		final ChallengeArenaTier bestTier = ChallengeArenaTier.forStake(ChallengeArenaRewardService.getBestStake(player));
+		final ChallengeArenaTier bestTier = ChallengeArenaRewardService.getBestTier(player);
 		final int entryFee = bestTier == null ? 0 : bestTier.getEntryFee();
 		final long bestTime = ChallengeArenaRewardService.getBestTimeMillis(player);
 		final long totalSpent = ChallengeArenaRewardService.getTotalSpent(player);

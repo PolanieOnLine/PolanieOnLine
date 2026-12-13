@@ -110,8 +110,7 @@ public class ChallengeArenaLootServiceTest {
 		final Item item = entityManager.getItem("ognisty miecz demonów",
 				ItemCreationContext.restore());
 		assertNotNull(item);
-		assertTrue(item.getDefinitionValue()
-				> ChallengeArenaTier.CHAMPION.getStake() / 5);
+		assertTrue(item.getDefinitionValue() > 500_000);
 		assertTrue(ChallengeArenaLootService.isSafeEquipmentReward(
 				entityManager, item.getName(), 500));
 	}

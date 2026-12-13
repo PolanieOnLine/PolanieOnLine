@@ -288,7 +288,7 @@ public class ChallengeArenaInstanceTest {
 		final Player owner = player("WeeklyStoneOwner");
 		fillCarryingSlotsFor(owner, ItemAffixRerollService.STONE);
 		final ChallengeArenaPendingRewards pending = new ChallengeArenaPendingRewards(owner);
-		pending.grant(ItemAffixRerollService.STONE, 1);
+		pending.grantItem(ItemAffixRerollService.STONE, 1);
 		assertTrue(pending.save());
 		assertFalse(owner.isEquipped(ItemAffixRerollService.STONE));
 		freeOneBagSlot(owner);
@@ -296,6 +296,65 @@ public class ChallengeArenaInstanceTest {
 		final Item claimed = owner.getAllEquipped(ItemAffixRerollService.STONE).get(0);
 		assertEquals(owner.getName(), claimed.getBoundTo());
 		assertEquals(1, claimed.getQuantity());
+	}
+
+	@Test public void legacyArenaRecordMigratesWithoutLosingTheBestTierOrTime() {
+		final Player owner = player("ArenaLegacyRecord");
+		owner.setQuest(ChallengeArenaRewardService.STATS_SLOT, "3;500000;10000;900000");
+		assertEquals(ChallengeArenaTier.HUNTER, ChallengeArenaRewardService.getBestTier(owner));
+
+		ChallengeArenaRewardService.rewardVictory(owner, ChallengeArenaTier.TRIAL, 1_000);
+		assertEquals("HUNTER", owner.getQuest(ChallengeArenaRewardService.STATS_SLOT, 1));
+		assertEquals(10_000, ChallengeArenaRewardService.getBestTimeMillis(owner));
+		assertEquals(5_000, owner.getXP());
+
+		ChallengeArenaRewardService.rewardVictory(owner, ChallengeArenaTier.HUNTER, 9_000);
+		assertEquals(9_000, ChallengeArenaRewardService.getBestTimeMillis(owner));
+		assertEquals(30_000, owner.getXP());
+		ChallengeArenaRewardService.rewardVictory(owner, ChallengeArenaTier.VETERAN, 15_000);
+		assertEquals("VETERAN", owner.getQuest(ChallengeArenaRewardService.STATS_SLOT, 1));
+		assertEquals(15_000, ChallengeArenaRewardService.getBestTimeMillis(owner));
+		assertEquals(6, ChallengeArenaRewardService.getWins(owner));
+		assertEquals(900_000, ChallengeArenaRewardService.getTotalSpent(owner));
+	}
+
+	@Test public void pendingLegacyRewardsAreMigratedOnPartialClaim() {
+		final Player owner = player("ArenaLegacyQueue");
+		final String slot = "challenge_arena_pending_rewards";
+		final String refund = CurrencyReform.useReformedCurrency() ? "dukat:5" : "money:50000";
+		owner.setQuest(slot, "fragment glifu:2|HUNTER;300:1|kamień przemiany:1|" + refund);
+		fillCarryingSlotsFor(owner, "fragment glifu");
+		freeOneBagSlot(owner);
+
+		assertEquals("Odbierasz część zaległych nagród. Zwolnij miejsce na resztę.",
+				ChallengeArenaPendingRewards.claim(owner));
+		assertEquals(2, owner.getNumberOfEquipped("fragment glifu"));
+		assertEquals(150_000, MoneyUtils.getTotalMoneyInCopper(owner));
+		assertEquals("v2|CHEST:HUNTER;300:1|BOUND_ITEM:kamień przemiany:1", owner.getQuest(slot));
+
+		freeOneBagSlot(owner);
+		freeOneBagSlot(owner);
+		ChallengeArenaPendingRewards.claim(owner);
+		final Item chest = owner.getAllEquipped(ChallengeArenaRewardService.REWARD_CHEST_NAME).get(0);
+		assertEquals("HUNTER;300", chest.getItemData());
+		assertEquals(owner.getName(), chest.getBoundTo());
+		assertEquals(owner.getName(), owner.getAllEquipped(ItemAffixRerollService.STONE).get(0).getBoundTo());
+		assertNull(owner.getQuest(slot));
+		assertEquals("Nie masz nagród do odebrania.", ChallengeArenaPendingRewards.claim(owner));
+	}
+
+	@Test public void incorrectPendingRowDoesNotBlockOrEraseOtherRewards() {
+		final Player owner = player("ArenaBrokenQueueRow");
+		final String slot = "challenge_arena_pending_rewards";
+		final String unreadable = "ITEM:sztabka złota:unknown";
+		owner.setQuest(slot, "v2|ITEM:fragment glifu:3|" + unreadable + "|ITEM:sztabka żelaza:6");
+
+		assertEquals("Odbierasz zaległe nagrody z areny.", ChallengeArenaPendingRewards.claim(owner));
+		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
+		assertEquals(6, owner.getNumberOfEquipped("sztabka żelaza"));
+		assertEquals("v2|" + unreadable, owner.getQuest(slot));
+		assertFalse(ChallengeArenaPendingRewards.hasPending(owner));
+		assertEquals("Nie masz nagród do odebrania.", ChallengeArenaPendingRewards.claim(owner));
 	}
 
 	private Map<String, Integer> getWeeklyLoot(final Player player, final ChallengeArenaTier tier) {

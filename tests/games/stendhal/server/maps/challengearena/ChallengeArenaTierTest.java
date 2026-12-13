@@ -9,12 +9,12 @@ import org.junit.Test;
 
 public class ChallengeArenaTierTest {
 	@Test
-	public void supportedStakesMapToFixedTiers() {
-		assertEquals(ChallengeArenaTier.TRIAL,
-				ChallengeArenaTier.forStake(100000));
-		assertEquals(ChallengeArenaTier.LEGEND,
-				ChallengeArenaTier.forStake(5000000));
-		assertNull(ChallengeArenaTier.forStake(750000));
+	public void savedTierNamesAndOriginalPricesMapToTheSameTiers() {
+		assertEquals(ChallengeArenaTier.TRIAL, ChallengeArenaTier.fromRecord("100000"));
+		assertEquals(ChallengeArenaTier.HUNTER, ChallengeArenaTier.fromRecord("500000"));
+		assertEquals(ChallengeArenaTier.HUNTER, ChallengeArenaTier.fromRecord("HUNTER"));
+		assertEquals(ChallengeArenaTier.LEGEND, ChallengeArenaTier.fromRecord("5000000"));
+		assertNull(ChallengeArenaTier.fromRecord("750000"));
 	}
 
 	@Test
