@@ -11,6 +11,10 @@
  ***************************************************************************/
 package games.stendhal.server.actions;
 
+import java.util.Collection;
+import java.util.List;
+
+import games.stendhal.common.constants.Actions;
 import games.stendhal.server.entity.Entity;
 import games.stendhal.server.entity.item.Corpse;
 import games.stendhal.server.entity.item.Item;
@@ -18,6 +22,7 @@ import games.stendhal.server.entity.mapstuff.chest.Chest;
 import games.stendhal.server.entity.mapstuff.useable.GoldenCauldronEntity;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.entity.slot.EntitySlot;
+import marauroa.common.game.RPAction;
 import marauroa.common.game.RPObject;
 import marauroa.common.game.RPSlot;
 
@@ -25,6 +30,40 @@ import marauroa.common.game.RPSlot;
  * Utilities for checking permissions to access items.
  */
 public class ItemAccessPermissions {
+	/** Resolves an exact item path rooted in one of the player's allowed carrying slots. */
+	static Item findCarriedItem(final Player player, final RPAction action,
+			final Collection<String> rootSlots, final int maxDepth) {
+		if (!action.has(Actions.TARGET_PATH) || (action.has("zone")
+				&& !action.get("zone").equals(player.getZone().getName()))) {
+			return null;
+		}
+		try {
+			final List<String> path = action.getList(Actions.TARGET_PATH);
+			if (path == null || path.size() < 3 || path.size() % 2 == 0 || path.size() > 1 + 2 * maxDepth
+					|| !Integer.toString(player.getID().getObjectID()).equals(path.get(0))
+					|| !rootSlots.contains(path.get(1))) {
+				return null;
+			}
+			Entity parent = player;
+			for (int index = 1; index < path.size(); index += 2) {
+				final String slotName = path.get(index);
+				if ((index > 1 && !"content".equals(slotName)) || !parent.hasSlot(slotName)) {
+					return null;
+				}
+				final RPSlot slot = parent.getSlot(slotName);
+				final RPObject.ID id = new RPObject.ID(Integer.parseInt(path.get(index + 1)), "");
+				final RPObject child = slot.has(id) ? slot.get(id) : null;
+				if (!(child instanceof Entity)) {
+					return null;
+				}
+				parent = (Entity) child;
+			}
+			return parent instanceof Item ? (Item) parent : null;
+		} catch (IllegalArgumentException | ClassCastException exception) {
+			return null;
+		}
+	}
+
 	/**
 	 * Check if a player may access the location of a contained  item. Note that
 	 * access rights to the item itself is <em>not</em> checked.

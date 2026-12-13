@@ -125,7 +125,7 @@ public class UseAction implements ActionListener {
 			&& !isItemMinUse(player, object);
 	}
 
-	private boolean isInJailZone(final Player player, final RPObject object) {
+	protected boolean isInJailZone(final Player player, final RPObject object) {
 		// HACK: No item transfer in jail (we don't want a jailed player to
 		// use items like home scroll.
 		final String zonename = player.getZone().getName();
