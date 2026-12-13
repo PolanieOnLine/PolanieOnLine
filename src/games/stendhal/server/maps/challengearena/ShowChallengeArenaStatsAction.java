@@ -19,13 +19,14 @@ public final class ShowChallengeArenaStatsAction implements ChatAction {
 			return;
 		}
 
-		final int bestStake = ChallengeArenaRewardService.getBestStake(player);
+		final ChallengeArenaTier bestTier = ChallengeArenaTier.forStake(ChallengeArenaRewardService.getBestStake(player));
+		final int entryFee = bestTier == null ? 0 : bestTier.getEntryFee();
 		final long bestTime = ChallengeArenaRewardService.getBestTimeMillis(player);
 		final long totalSpent = ChallengeArenaRewardService.getTotalSpent(player);
 		final long seconds = Math.max(0L, Math.round(bestTime / 1000.0));
 
-		raiser.say("Masz " + wins + " zwycięstw. Najwyższa ukończona stawka to "
-				+ bestStake + " sztuk złota. Najlepszy czas na tej stawce to "
+		raiser.say("Masz " + wins + " zwycięstw. Najwyższy ukończony poziom ma wpisowe "
+				+ entryFee + " sztuk złota. Najlepszy czas na tym poziomie to "
 				+ seconds + " sekund. Łącznie wydałeś na arenę "
 				+ totalSpent + " sztuk złota.");
 	}

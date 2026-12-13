@@ -61,9 +61,17 @@ public class ChallengeArenaNPCTest {
 		assertTrue(Translation.getText("es", reply).contains("250000 PX"));
 		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("HUNTER;"));
 		engine.step(player, "arena");
-		engine.step(player, "łowca");
-		assertTrue(getReply(npc).contains("za 500000 sztuk złota"));
+		final String offer = getReply(npc);
+		assertTrue(offer.contains("#łowca kosztuje 250000 sztuk złota"));
+		assertTrue(Translation.getText("en", offer).contains("#hunter costs 250000 gold"));
+		engine.step(player, "250000");
+		assertTrue(getReply(npc).contains("za 250000 sztuk złota"));
 		assertEquals("HUNTER", player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
+		player.setQuest(ChallengeArenaRewardService.STATS_SLOT, "1;500000;10000;1000000");
+		engine.step(player, "wyniki");
+		final String results = getReply(npc);
+		assertTrue(results.contains("poziom ma wpisowe 250000 sztuk złota"));
+		assertTrue(results.contains("na arenę 1000000 sztuk złota"));
 	}
 
 	@Test

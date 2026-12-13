@@ -50,10 +50,6 @@ enum ChallengeArenaWeekly {
 		return lastReward == null || lastReward.compareTo(week.toString()) < 0;
 	}
 
-	static int entryFee(final ChallengeArenaTier tier) {
-		return tier.getStake() / 2;
-	}
-
 	static int bonusXp(final ChallengeArenaTier tier) {
 		switch (tier) {
 			case SKIRMISH: return 100_000;

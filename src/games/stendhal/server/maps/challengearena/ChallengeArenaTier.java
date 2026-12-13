@@ -42,8 +42,13 @@ public enum ChallengeArenaTier {
 		this.rewardRarityRolls = rewardRarityRolls;
 	}
 
+	/** Original stake used to identify this tier in saved records and scale standard rewards. */
 	public int getStake() {
 		return stake;
+	}
+
+	public int getEntryFee() {
+		return stake / 2;
 	}
 
 	public int getCreatureCount() {

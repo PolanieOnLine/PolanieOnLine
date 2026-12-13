@@ -4,6 +4,7 @@
 package games.stendhal.server.maps.challengearena;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -35,7 +36,7 @@ public final class ChallengeArenaNPC {
 				add(ConversationStates.ANY,
 						Arrays.asList("arena", "arenę", "wyzwania"),
 						null, ConversationStates.QUESTION_1,
-						"Mam sześć prób. #próba kosztuje 100000 sztuk złota. #potyczka kosztuje 250000 sztuk złota. #łowca kosztuje 500000 sztuk złota. #weteran kosztuje 1000000 sztuk złota. #czempion kosztuje 2500000 sztuk złota. #legenda kosztuje 5000000 sztuk złota. Większa stawka oznacza więcej silniejszych przeciwników oraz trudniejsze fale.",
+						arenaOffer(),
 						null);
 
 				add(ConversationStates.ANY,
@@ -53,17 +54,17 @@ public final class ChallengeArenaNPC {
 						null, ConversationStates.ATTENDING, null,
 						new ShowChallengeArenaStatsAction());
 
-				addTier(Arrays.asList("próba", "proba", "100000", "100k"),
+				addTier(Arrays.asList("próba", "proba", "50k"),
 						ChallengeArenaTier.TRIAL);
-				addTier(Arrays.asList("potyczka", "250000", "250k"),
+				addTier(Arrays.asList("potyczka", "125k"),
 						ChallengeArenaTier.SKIRMISH);
-				addTier(Arrays.asList("łowca", "lowca", "500000", "500k"),
+				addTier(Arrays.asList("łowca", "lowca", "250k"),
 						ChallengeArenaTier.HUNTER);
-				addTier(Arrays.asList("weteran", "1000000", "1m"),
+				addTier(Arrays.asList("weteran", "500k"),
 						ChallengeArenaTier.VETERAN);
-				addTier(Arrays.asList("czempion", "2500000", "2m5"),
+				addTier(Arrays.asList("czempion", "1m25"),
 						ChallengeArenaTier.CHAMPION);
-				addTier(Arrays.asList("legenda", "5000000", "5m"),
+				addTier(Arrays.asList("legenda", "2m5"),
 						ChallengeArenaTier.LEGEND);
 
 				add(ConversationStates.QUESTION_2,
@@ -91,10 +92,12 @@ public final class ChallengeArenaNPC {
 
 			private void addTier(final List<String> triggers,
 					final ChallengeArenaTier tier) {
-				add(ConversationStates.QUESTION_3, triggers, null,
+				final List<String> options = new ArrayList<>(triggers);
+				options.add(Integer.toString(tier.getEntryFee()));
+				add(ConversationStates.QUESTION_3, options, null,
 						ConversationStates.QUESTION_2, null,
 						new SelectChallengeArenaTierAction(tier, true));
-				add(ConversationStates.ANY, triggers, null,
+				add(ConversationStates.ANY, options, null,
 						ConversationStates.QUESTION_2, null,
 						new SelectChallengeArenaTierAction(tier));
 			}
@@ -108,5 +111,15 @@ public final class ChallengeArenaNPC {
 		npc.initHP(100);
 		npc.setPerceptionRange(100);
 		zone.add(npc);
+	}
+
+	private static String arenaOffer() {
+		return "Mam sześć prób. #próba kosztuje " + ChallengeArenaTier.TRIAL.getEntryFee()
+				+ " sztuk złota. #potyczka kosztuje " + ChallengeArenaTier.SKIRMISH.getEntryFee()
+				+ " sztuk złota. #łowca kosztuje " + ChallengeArenaTier.HUNTER.getEntryFee()
+				+ " sztuk złota. #weteran kosztuje " + ChallengeArenaTier.VETERAN.getEntryFee()
+				+ " sztuk złota. #czempion kosztuje " + ChallengeArenaTier.CHAMPION.getEntryFee()
+				+ " sztuk złota. #legenda kosztuje " + ChallengeArenaTier.LEGEND.getEntryFee()
+				+ " sztuk złota. Większa stawka oznacza więcej silniejszych przeciwników oraz trudniejsze fale.";
 	}
 }

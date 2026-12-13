@@ -36,7 +36,7 @@ public final class SelectChallengeArenaTierAction implements ChatAction {
 			final LocalDate week = ChallengeArenaWeekly.weekAt(System.currentTimeMillis());
 			player.setQuest(SELECTION_SLOT, tier.name() + ";" + week);
 			raiser.say(ChallengeArenaWeekly.forWeek(week).description()
-					+ " Wpisowe: " + ChallengeArenaWeekly.entryFee(tier) + ". "
+					+ " Wpisowe: " + tier.getEntryFee() + ". "
 					+ (ChallengeArenaWeekly.hasReward(player, week)
 							? "Premia za pierwsze zwycięstwo: " + ChallengeArenaWeekly.bonusXp(tier)
 									+ " PD. Fragmenty glifu: " + ChallengeArenaWeekly.bonusFragments(tier) + "."
@@ -45,7 +45,7 @@ public final class SelectChallengeArenaTierAction implements ChatAction {
 			return;
 		}
 		player.setQuest(SELECTION_SLOT, tier.name());
-		raiser.say("Wybrałeś próbę za " + tier.getStake()
+		raiser.say("Wybrałeś próbę za " + tier.getEntryFee()
 				+ " sztuk złota. Gdy jesteś gotowy powiedz #wejście.");
 	}
 }

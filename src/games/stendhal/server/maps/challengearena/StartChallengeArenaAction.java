@@ -51,7 +51,7 @@ public final class StartChallengeArenaAction implements ChatAction {
 			player.setQuest(ChallengeArenaState.QUEST_SLOT, previous.serialize());
 		}
 
-		final int entryFee = weeklyDate == null ? tier.getStake() : ChallengeArenaWeekly.entryFee(tier);
+		final int entryFee = tier.getEntryFee();
 		if (!MoneyUtils.hasEnoughMoney(player, entryFee)) {
 			raiser.say("Nie masz wystarczająco dużo pieniędzy na tę stawkę.");
 			return;

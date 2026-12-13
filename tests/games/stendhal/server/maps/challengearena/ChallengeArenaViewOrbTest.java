@@ -73,7 +73,7 @@ public class ChallengeArenaViewOrbTest {
 		lobby.add(player);
 		player.setPosition(32, 47);
 		players.add(player);
-		MoneyUtils.giveMoney(player, ChallengeArenaTier.TRIAL.getStake() * 2);
+		MoneyUtils.giveMoney(player, ChallengeArenaTier.TRIAL.getEntryFee() * 2);
 		return player;
 	}
 

@@ -76,7 +76,7 @@ public class ChallengeArenaInstanceTest {
 		lobby.add(player);
 		player.setPosition(32, 47);
 		players.add(player);
-		MoneyUtils.giveMoney(player, ChallengeArenaTier.TRIAL.getStake() * 2);
+		MoneyUtils.giveMoney(player, ChallengeArenaTier.TRIAL.getEntryFee() * 2);
 		return player;
 	}
 
@@ -144,7 +144,6 @@ public class ChallengeArenaInstanceTest {
 		final Player owner = player("WeeklyRewardOwner");
 		final LocalDate week = LocalDate.of(2026, 12, 14);
 		final int startingXp = owner.getXP();
-		MoneyUtils.removeMoney(owner, 100_000);
 		for (int i = 0; i < 2; i++) {
 			final ChallengeArenaEngine engine = start(owner, week).getEngine();
 			assertEquals((1 - i) * 50_000, MoneyUtils.getTotalMoneyInCopper(owner));
@@ -183,10 +182,10 @@ public class ChallengeArenaInstanceTest {
 		assertEquals(initialInstances + 2,
 				SingletonRepository.getRPWorld().getInstanceZoneManager().getInstanceCount());
 		assertFalse(first.getZone().has(bob.getID()));
-		assertEquals(ChallengeArenaTier.TRIAL.getStake(), MoneyUtils.getTotalMoneyInCopper(alice));
+		assertEquals(50_000, MoneyUtils.getTotalMoneyInCopper(alice));
 		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL).fire(alice, null, new EventRaiser(alice));
 		assertSame(first, ChallengeArenaManager.getArenaInfo(alice.getName()));
-		assertEquals(ChallengeArenaTier.TRIAL.getStake(), MoneyUtils.getTotalMoneyInCopper(alice));
+		assertEquals(50_000, MoneyUtils.getTotalMoneyInCopper(alice));
 		final Item loot = SingletonRepository.getEntityManager().getItem("miecz");
 		first.getZone().add(loot);
 		assertFalse(second.getZone().has(loot.getID()));
@@ -354,10 +353,10 @@ public class ChallengeArenaInstanceTest {
 				new Rectangle2D.Double(1000, 1000, 1, 1)), lobby, lobby.getName(), 32, 47, 32, 19);
 		ChallengeArenaManager.configureArena(unreachable);
 		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL).fire(owner, null, new EventRaiser(owner));
-		assertEquals(ChallengeArenaTier.TRIAL.getStake() * 2, MoneyUtils.getTotalMoneyInCopper(owner));
+		assertEquals(100_000, MoneyUtils.getTotalMoneyInCopper(owner));
 		new StartChallengeArenaAction(ChallengeArenaTier.TRIAL, LocalDate.of(2026, 12, 14))
 				.fire(owner, null, new EventRaiser(owner));
-		assertEquals(ChallengeArenaTier.TRIAL.getStake() * 2, MoneyUtils.getTotalMoneyInCopper(owner));
+		assertEquals(100_000, MoneyUtils.getTotalMoneyInCopper(owner));
 		assertEquals(0, ChallengeArenaRewardService.getTotalSpent(owner));
 		assertSame(lobby, owner.getZone());
 		assertFalse(ChallengeArenaManager.isReserved());
