@@ -1,5 +1,11 @@
 ## Changelog
 ---------
+1.44.2
+*Arena Wyzwań*
+---
+* Dodano tygodniowe wyzwania u Mistrza Wyzwań w Tarnowie. Co poniedziałek na zmianę dostępne są „Trzy eliksiry” z limitem trzech użyć eliksirów leczniczych na walkę i „Napór”, w którym kolejne fale nadchodzą co 25 sekund. Wpisowe za każdą próbę wynosi połowę stawki zwykłej areny. Pierwsze zwycięstwo postaci w tygodniu daje od 50 000 do 2 000 000 dodatkowych PD oraz od 1 do 4 fragmentów glifu, zależnie od poziomu trudności
+
+
 1.44.1
 *zadania i świat*
 ---
