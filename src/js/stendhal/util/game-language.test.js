@@ -42,6 +42,18 @@ const compile = name => ts.transpileModule(readFileSync(path.join(__dirname, nam
 	compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}
 }).outputText;
 
+test("localizes arena refunds and the observation player selector", async () => {
+	const {language} = harness();
+	await language.load("/data");
+	language.synchronize("en");
+	const pendingRefund = language.getText("Nie udało się rozstawić przeciwników na arenie. Zwolnij miejsce w plecaku i powiedz Mistrzowi Wyzwań #'odbierz nagrody', aby odebrać zwrot wpisowego.");
+	assert.equal(pendingRefund, "The arena could not spawn its opponents. Make room in your bag and say #'claim rewards' to the Master of Challenges to get your entry fee back.");
+	assert.equal(language.getOriginalKeyword("claim rewards", pendingRefund), "odbierz nagrody");
+	assert.equal(language.getText("Gracz do obserwacji"), "Player to watch");
+	assert.equal(language.getText("Losujesz też pakiet materiałów. Szansa na kamień przemiany zamiast materiałów: 8%."),
+		"You also get a random bundle of materials. The chance of getting a transformation stone instead is 8%.");
+});
+
 function harness(document, extra = {}) {
 	const exports = {};
 	const fetched = [];
