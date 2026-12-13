@@ -12,34 +12,34 @@ import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
 
 /** Bonus for a first win, including the odds shown before entering the arena. */
 public final class WeeklyChallengeRewards {
-	private static final String[] BASIC = {"sztabka żelaza", "sztabka srebra", "kryształ ametystu"};
-	private static final String[] ADVANCED = {"sztabka złota", "kryształ rubinu", "kryształ obsydianu"};
-	private static final String[] MASTER = {"sztabka mithrilu", "kryształ diamentu", "pióro serafina"};
-
 	private static final Map<ChallengeArenaTier, WeeklyChallengeRewards> BY_TIER = new EnumMap<>(ChallengeArenaTier.class);
 	static {
-		// Difficulty, XP, glyph fragments, stone chance, materials and their quantities.
-		BY_TIER.put(ChallengeArenaTier.TRIAL, new WeeklyChallengeRewards(50_000, 1, 0, BASIC, 6, 3, 2));
-		BY_TIER.put(ChallengeArenaTier.SKIRMISH, new WeeklyChallengeRewards(100_000, 1, 0, BASIC, 10, 5, 3));
-		BY_TIER.put(ChallengeArenaTier.HUNTER, new WeeklyChallengeRewards(250_000, 2, 0, ADVANCED, 4, 2, 2));
-		BY_TIER.put(ChallengeArenaTier.VETERAN, new WeeklyChallengeRewards(500_000, 2, 3, ADVANCED, 6, 3, 3));
-		BY_TIER.put(ChallengeArenaTier.CHAMPION, new WeeklyChallengeRewards(1_000_000, 3, 5, MASTER, 2, 2, 1));
-		BY_TIER.put(ChallengeArenaTier.LEGEND, new WeeklyChallengeRewards(2_000_000, 4, 8, MASTER, 3, 3, 2));
+		// Difficulty, XP, glyph fragments, stone chance, then the possible material rewards.
+		BY_TIER.put(ChallengeArenaTier.TRIAL, new WeeklyChallengeRewards(50_000, 1, 0,
+				new Loot("sztabka żelaza", 6), new Loot("sztabka srebra", 3), new Loot("kryształ ametystu", 2)));
+		BY_TIER.put(ChallengeArenaTier.SKIRMISH, new WeeklyChallengeRewards(100_000, 1, 0,
+				new Loot("sztabka żelaza", 10), new Loot("sztabka srebra", 5), new Loot("kryształ ametystu", 3)));
+		BY_TIER.put(ChallengeArenaTier.HUNTER, new WeeklyChallengeRewards(250_000, 2, 0,
+				new Loot("sztabka złota", 4), new Loot("kryształ rubinu", 2), new Loot("kryształ obsydianu", 2)));
+		BY_TIER.put(ChallengeArenaTier.VETERAN, new WeeklyChallengeRewards(500_000, 2, 3,
+				new Loot("sztabka złota", 6), new Loot("kryształ rubinu", 3), new Loot("kryształ obsydianu", 3)));
+		BY_TIER.put(ChallengeArenaTier.CHAMPION, new WeeklyChallengeRewards(1_000_000, 3, 5,
+				new Loot("sztabka mithrilu", 2), new Loot("kryształ diamentu", 2), new Loot("pióro serafina", 1)));
+		BY_TIER.put(ChallengeArenaTier.LEGEND, new WeeklyChallengeRewards(2_000_000, 4, 8,
+				new Loot("sztabka mithrilu", 3), new Loot("kryształ diamentu", 3), new Loot("pióro serafina", 2)));
 	}
 
 	private final int xp;
 	private final int fragments;
 	private final int stoneChance;
-	private final String[] materials;
-	private final int[] quantities;
+	private final Loot[] materials;
 
 	private WeeklyChallengeRewards(final int xp, final int fragments, final int stoneChance,
-			final String[] materials, final int... quantities) {
+			final Loot... materials) {
 		this.xp = xp;
 		this.fragments = fragments;
 		this.stoneChance = stoneChance;
 		this.materials = materials;
-		this.quantities = quantities;
 	}
 
 	static WeeklyChallengeRewards forTier(final ChallengeArenaTier tier) {
@@ -70,7 +70,7 @@ public final class WeeklyChallengeRewards {
 		if (specialRoll < stoneChance) {
 			return new Loot(ItemAffixRerollService.STONE, 1);
 		}
-		return new Loot(materials[materialRoll], quantities[materialRoll]);
+		return materials[materialRoll];
 	}
 
 	public static final class Loot {

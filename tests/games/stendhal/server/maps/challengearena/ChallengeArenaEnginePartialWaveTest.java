@@ -15,6 +15,7 @@ import org.junit.Test;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.creature.Creature;
+import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendlRPWorld;
 import games.stendhal.server.util.Area;
@@ -24,6 +25,7 @@ import utilities.QuestHelper;
 
 /** Real placement on four available cells, then opening the fifth cell. */
 public class ChallengeArenaEnginePartialWaveTest {
+	private static final int ENTRY_FEE = ChallengeArenaTier.LEGEND.getEntryFee();
 
 	private final long[] now = {1000L};
 	private StendhalRPZone zone;
@@ -65,7 +67,8 @@ public class ChallengeArenaEnginePartialWaveTest {
 		ChallengeArenaInfo info = new ChallengeArenaInfo(new Area(zone,
 				new Rectangle2D.Double(20, 20, 9, 1)), zone,
 				zone.getName(), 20, 20, 20, 20);
-		engine = new ChallengeArenaEngine(player, info, () -> now[0]);
+		ChallengeArenaRewardService.recordEntry(player, ENTRY_FEE);
+		engine = new ChallengeArenaEngine(player, info, () -> now[0], null, ENTRY_FEE);
 		// Keep real placement, collision, tracking and engine behavior. Only
 		// constrain the random template catalogue to a single one-tile creature.
 		Field field = ChallengeArenaEngine.class.getDeclaredField("spawner");
@@ -149,7 +152,7 @@ public class ChallengeArenaEnginePartialWaveTest {
 	}
 
 	@Test
-	public void permanentlyBlockedPartialWaveEndsInsteadOfHangingForever() {
+	public void permanentlyBlockedPartialWaveRefundsEntryExactlyOnce() {
 		engine.onTurnReached(1);
 		assertEquals(9, state().getSpawnedCreatures());
 		for (Creature creature : activeCreatures()) {
@@ -165,9 +168,12 @@ public class ChallengeArenaEnginePartialWaveTest {
 				ChallengeArenaState.Lifecycle.ACTIVE, state().getLifecycle());
 		now[0] += 60000;
 		engine.onTurnReached(3);
+		engine.onTurnReached(4);
 		assertEquals(ChallengeArenaState.Lifecycle.FAILED, state().getLifecycle());
 		assertEquals(0, activeCreatures().size());
 		assertFalse(ChallengeArenaManager.isReservedBy(player.getName()));
+		assertEquals(ENTRY_FEE, MoneyUtils.getTotalMoneyInCopper(player));
+		assertEquals(0, ChallengeArenaRewardService.getTotalSpent(player));
 	}
 
 	@Test
@@ -196,6 +202,7 @@ public class ChallengeArenaEnginePartialWaveTest {
 		assertEquals(ChallengeArenaState.Lifecycle.FAILED, state().getLifecycle());
 		assertEquals(5, state().getSpawnedCreatures());
 		assertEquals(0, waveMessages().size());
+		assertEquals(ENTRY_FEE, MoneyUtils.getTotalMoneyInCopper(player));
 	}
 
 	@Test
@@ -206,6 +213,8 @@ public class ChallengeArenaEnginePartialWaveTest {
 		assertEquals(ChallengeArenaState.Lifecycle.FAILED, state().getLifecycle());
 		assertEquals(0, activeCreatures().size());
 		assertFalse(ChallengeArenaManager.isReservedBy(player.getName()));
+		assertEquals(0, MoneyUtils.getTotalMoneyInCopper(player));
+		assertEquals(ENTRY_FEE, ChallengeArenaRewardService.getTotalSpent(player));
 	}
 
 	@Test

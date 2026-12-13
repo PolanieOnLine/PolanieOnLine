@@ -114,7 +114,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 				blockedWaveSince = clock.getAsLong();
 			} else if (clock.getAsLong() - blockedWaveSince >= BLOCKED_WAVE_TIMEOUT_MILLIS) {
 				logger.warn("Challenge Arena partial wave remained blocked for " + player.getName());
-				failRun(state);
+				failRun(state, true);
 				return;
 			}
 		} else {
@@ -128,7 +128,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 			spawnNextWave(state);
 		}
 
-		if (running) {
+		if (running && !finishing) {
 			SingletonRepository.getTurnNotifier().notifyInTurns(0, this);
 		}
 	}
@@ -207,7 +207,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 			}
 			logger.warn("Challenge Arena could not spawn a wave for "
 					+ player.getName());
-			failRun(state, alreadySpawned == 0 && entryFee > 0);
+			failRun(state, true);
 			return;
 		}
 
@@ -248,7 +248,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 		failRun(state, false);
 	}
 
-	private void failRun(final ChallengeArenaState state, final boolean refund) {
+	private void failRun(final ChallengeArenaState state, final boolean placementFailed) {
 		if (!running || finishing) {
 			return;
 		}
@@ -256,11 +256,14 @@ public final class ChallengeArenaEngine implements TurnListener {
 			player.setQuest(ChallengeArenaState.QUEST_SLOT,
 					state.withLifecycle(ChallengeArenaState.Lifecycle.FAILED).serialize());
 		}
-		if (refund) {
-			ChallengeArenaRewardService.recordEntry(player, -entryFee);
-			final String message = ChallengeArenaPendingRewards.refund(player, entryFee);
+		if (placementFailed) {
+			String message = "Nie udało się rozstawić przeciwników na arenie.";
+			if (entryFee > 0) {
+				ChallengeArenaRewardService.recordEntry(player, -entryFee);
+				message += " " + ChallengeArenaPendingRewards.refund(player, entryFee);
+			}
 			finishAndReturnPlayer();
-			player.sendPrivateText("Nie udało się rozpocząć walki. " + message);
+			player.sendPrivateText(message);
 			return;
 		}
 		if (!player.isDisconnected() && player.getHP() > 0) {

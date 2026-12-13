@@ -74,19 +74,21 @@ final class ChallengeArenaPendingRewards {
 	}
 
 	private void grant(final Reward reward, final int quantity) {
-		if (!deliver(reward, quantity)) {
+		if (deliver(reward, quantity) != Delivery.DELIVERED) {
 			pending.merge(reward, (long) quantity, Long::sum);
 			changed = true;
 		}
 	}
 
-	private boolean deliver(final Reward reward, final int quantity) {
+	private Delivery deliver(final Reward reward, final int quantity) {
 		final boolean chest = reward.kind == Kind.CHEST;
 		final Item item = SingletonRepository.getEntityManager().getItem(
 				chest ? ChallengeArenaRewardService.REWARD_CHEST_NAME : reward.data,
 				ItemCreationContext.defaultCreation());
 		if (!(item instanceof StackableItem)) {
-			return false;
+			logger.warn("Unavailable pending arena reward for " + player.getName()
+					+ ": " + reward.kind + ':' + reward.data);
+			return Delivery.UNAVAILABLE;
 		}
 		if (chest) {
 			item.setItemData(reward.data);
@@ -97,12 +99,12 @@ final class ChallengeArenaPendingRewards {
 		}
 		((StackableItem) item).setQuantity(quantity);
 		if (!player.equipToInventoryOnly(item)) {
-			return false;
+			return Delivery.NO_SPACE;
 		}
 		if (reward.kind != Kind.REFUND) {
 			player.incObtainedForItem(item.getName(), quantity);
 		}
-		return true;
+		return Delivery.DELIVERED;
 	}
 
 	boolean save() {
@@ -134,30 +136,52 @@ final class ChallengeArenaPendingRewards {
 
 	static String claim(final Player player) {
 		final ChallengeArenaPendingRewards rewards = new ChallengeArenaPendingRewards(player);
-		if (!rewards.unreadable.isEmpty()) {
+		boolean unavailable = !rewards.unreadable.isEmpty();
+		if (unavailable) {
 			logger.warn("Unreadable pending arena rewards for " + player.getName() + ": " + rewards.unreadable.size());
 		}
-		if (rewards.pending.isEmpty()) {
+		if (rewards.pending.isEmpty() && !unavailable) {
 			return "Nie masz nagród do odebrania.";
 		}
+		boolean awaitingSpace = false;
 		for (final Iterator<Map.Entry<Reward, Long>> it = rewards.pending.entrySet().iterator(); it.hasNext();) {
 			final Map.Entry<Reward, Long> entry = it.next();
 			final int quantity = (int) Math.min(entry.getValue(), Integer.MAX_VALUE);
-			if (rewards.deliver(entry.getKey(), quantity)) {
+			final Delivery delivery = rewards.deliver(entry.getKey(), quantity);
+			if (delivery == Delivery.DELIVERED) {
 				if (quantity == entry.getValue()) {
 					it.remove();
 				} else {
 					entry.setValue(entry.getValue() - quantity);
+					awaitingSpace = true;
 				}
 				rewards.changed = true;
+			} else if (delivery == Delivery.NO_SPACE) {
+				awaitingSpace = true;
+			} else {
+				unavailable = true;
 			}
 		}
-		if (!rewards.save()) {
+		final boolean claimed = rewards.save();
+		if (claimed) {
+			player.notifyWorldAboutChanges();
+		}
+		if (unavailable) {
+			String message = claimed ? "Odbierasz część zaległych nagród. " : "";
+			if (awaitingSpace) {
+				message += "Zwolnij miejsce w plecaku na pozostałe dostępne nagrody. ";
+			}
+			return message + "Co najmniej jednej nagrody nie można teraz wydać. Zgłoś to do wsparcia.";
+		}
+		if (!claimed) {
 			return "Zwolnij miejsce w plecaku, a potem wróć po nagrody.";
 		}
-		player.notifyWorldAboutChanges();
-		return rewards.pending.isEmpty() ? "Odbierasz zaległe nagrody z areny."
-				: "Odbierasz część zaległych nagród. Zwolnij miejsce na resztę.";
+		return awaitingSpace ? "Odbierasz część zaległych nagród. Zwolnij miejsce na resztę."
+				: "Odbierasz zaległe nagrody z areny.";
+	}
+
+	private enum Delivery {
+		DELIVERED, NO_SPACE, UNAVAILABLE
 	}
 
 	private enum Kind {

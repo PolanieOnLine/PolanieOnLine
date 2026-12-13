@@ -349,12 +349,34 @@ public class ChallengeArenaInstanceTest {
 		final String unreadable = "ITEM:sztabka złota:unknown";
 		owner.setQuest(slot, "v2|ITEM:fragment glifu:3|" + unreadable + "|ITEM:sztabka żelaza:6");
 
-		assertEquals("Odbierasz zaległe nagrody z areny.", ChallengeArenaPendingRewards.claim(owner));
+		final String claim = ChallengeArenaPendingRewards.claim(owner);
+		assertTrue(claim, claim.startsWith("Odbierasz część zaległych nagród."));
+		assertTrue(claim, claim.contains("Zgłoś to do wsparcia"));
 		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
 		assertEquals(6, owner.getNumberOfEquipped("sztabka żelaza"));
 		assertEquals("v2|" + unreadable, owner.getQuest(slot));
 		assertFalse(ChallengeArenaPendingRewards.hasPending(owner));
-		assertEquals("Nie masz nagród do odebrania.", ChallengeArenaPendingRewards.claim(owner));
+		final String unavailableClaim = ChallengeArenaPendingRewards.claim(owner);
+		assertTrue(unavailableClaim, unavailableClaim.contains("Zgłoś to do wsparcia"));
+	}
+
+	@Test public void unavailablePendingItemDoesNotLookLikeAFullBackpack() {
+		final Player owner = player("ArenaUnavailableReward");
+		final String slot = "challenge_arena_pending_rewards";
+		final String unavailable = "v2|ITEM:nieistniejący przedmiot z areny:2";
+		owner.setQuest(slot, unavailable + "|ITEM:fragment glifu:3");
+
+		final String partialClaim = ChallengeArenaPendingRewards.claim(owner);
+		assertTrue(partialClaim, partialClaim.contains("Zgłoś to do wsparcia"));
+		assertFalse(partialClaim, partialClaim.contains("miejsce"));
+		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
+		assertEquals(unavailable, owner.getQuest(slot));
+
+		final String unavailableClaim = ChallengeArenaPendingRewards.claim(owner);
+		assertTrue(unavailableClaim, unavailableClaim.contains("Zgłoś to do wsparcia"));
+		assertFalse(unavailableClaim, unavailableClaim.contains("miejsce"));
+		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
+		assertEquals(unavailable, owner.getQuest(slot));
 	}
 
 	private Map<String, Integer> getWeeklyLoot(final Player player, final ChallengeArenaTier tier) {
