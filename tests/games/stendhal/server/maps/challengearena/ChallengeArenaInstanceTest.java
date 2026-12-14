@@ -20,6 +20,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import games.stendhal.common.Level;
+import games.stendhal.common.Translation;
 import games.stendhal.common.constants.CurrencyReform;
 import games.stendhal.common.tiled.StendhalMapStructure;
 import games.stendhal.server.actions.CommandCenter;
@@ -189,6 +190,8 @@ public class ChallengeArenaInstanceTest {
 
 	@Test public void firstWavePlacementFailureRefundsTheFeeExactlyOnce() {
 		final Player owner = player("WeeklyFirstWaveRefund");
+		owner.setLanguage("en");
+		owner.setClientVersion("1.0");
 		ChallengeArenaManager.configureArena(new ChallengeArenaInfo(new Area(lobby,
 				new Rectangle2D.Double(32, 19, 1, 1)), lobby, lobby.getName(), 32, 47, 32, 19));
 		final ChallengeArenaEngine engine = start(owner, LocalDate.of(2026, 12, 14)).getEngine();
@@ -198,6 +201,8 @@ public class ChallengeArenaInstanceTest {
 		assertEquals(ChallengeArenaState.Lifecycle.FAILED, state(owner).getLifecycle());
 		assertEquals(0, state(owner).getSpawnedCreatures());
 		assertEquals(100_000, MoneyUtils.getTotalMoneyInCopper(owner));
+		assertTrue(owner.events().toString(), owner.events().stream().anyMatch(event -> event.has("text") && event.get("text")
+				.equals("The arena could not spawn its opponents. Your entry fee was refunded.")));
 		assertEquals(0, ChallengeArenaRewardService.getTotalSpent(owner));
 		assertTrue(WeeklyChallenge.forWeek(LocalDate.of(2026, 12, 14)).isBonusAvailable(owner));
 		assertSame(lobby, owner.getZone());
@@ -369,6 +374,8 @@ public class ChallengeArenaInstanceTest {
 		final String partialClaim = ChallengeArenaPendingRewards.claim(owner);
 		assertTrue(partialClaim, partialClaim.contains("Zgłoś to do wsparcia"));
 		assertFalse(partialClaim, partialClaim.contains("miejsce"));
+		assertEquals("You claim some of your pending rewards. At least one reward cannot be delivered right now. Please contact support.",
+				Translation.getText("en", partialClaim));
 		assertEquals(3, owner.getNumberOfEquipped("fragment glifu"));
 		assertEquals(unavailable, owner.getQuest(slot));
 

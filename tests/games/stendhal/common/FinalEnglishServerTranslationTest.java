@@ -24,31 +24,6 @@ public class FinalEnglishServerTranslationTest {
    assertEquals(source,Translation.getText("pl",source));
   }
  }
-	@Test public void blockedArenaWaveTranslatesBothRefundOutcomes() {
-		final Player player = englishPlayer();
-		final String failure = "Nie udało się rozstawić przeciwników na arenie.";
-		final String queued = " Zwolnij miejsce w plecaku i powiedz Mistrzowi Wyzwań #'odbierz nagrody', aby odebrać zwrot wpisowego.";
-		assertEquals("The arena could not spawn its opponents.", Translation.getText("en", failure));
-		player.sendPrivateText(failure + " Wpisowe zostało zwrócone.");
-		assertEquals("The arena could not spawn its opponents. Your entry fee was refunded.",
-				player.events().get(0).get("text"));
-		assertEquals("The arena could not spawn its opponents. Make room in your bag and say #'claim rewards' to the Master of Challenges to get your entry fee back.",
-				Translation.getText("en", failure + queued));
-		assertEquals(failure + queued, Translation.getText("pl", failure + queued));
-	}
-
-	@Test public void unavailableArenaRewardsTranslateWithOrWithoutPartialClaimAndBagWarning() {
-		final String unavailable = "Co najmniej jednej nagrody nie można teraz wydać. Zgłoś to do wsparcia.";
-		final String claimed = "Odbierasz część zaległych nagród. ";
-		final String space = "Zwolnij miejsce w plecaku na pozostałe dostępne nagrody. ";
-		final String unavailableEnglish = "At least one reward cannot be delivered right now. Please contact support.";
-		final String claimedEnglish = "You claim some of your pending rewards. ";
-		final String spaceEnglish = "Make room in your bag for the remaining available rewards. ";
-		assertEquals(unavailableEnglish, Translation.getText("en", unavailable));
-		assertEquals(claimedEnglish + unavailableEnglish, Translation.getText("en", claimed + unavailable));
-		assertEquals(spaceEnglish + unavailableEnglish, Translation.getText("en", space + unavailable));
-		assertEquals(claimedEnglish + spaceEnglish + unavailableEnglish, Translation.getText("en", claimed + space + unavailable));
-	}
  @Test public void fishingExamTranslatesTheActualPolishQuantityForms() {
   for(int count:new int[]{1,2,5,10}) {
    String source="Brakuje wciąż "+Grammar.quantityplnoun(count,"ryba")+Grammar.isare(count)

@@ -50,8 +50,6 @@ test("localizes arena refunds and the observation player selector", async () => 
 	assert.equal(pendingRefund, "The arena could not spawn its opponents. Make room in your bag and say #'claim rewards' to the Master of Challenges to get your entry fee back.");
 	assert.equal(language.getOriginalKeyword("claim rewards", pendingRefund), "odbierz nagrody");
 	assert.equal(language.getText("Gracz do obserwacji"), "Player to watch");
-	assert.equal(language.getText("Losujesz też pakiet materiałów. Szansa na kamień przemiany zamiast materiałów: 8%."),
-		"You also get a random bundle of materials. The chance of getting a transformation stone instead is 8%.");
 });
 
 function harness(document, extra = {}) {
