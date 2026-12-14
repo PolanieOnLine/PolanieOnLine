@@ -159,21 +159,24 @@ export class TileMap {
 
 		this.tilesetFilenames = [];
 		for (var i = 0; i < amount; i++) {
-			var name = deserializer.readString() as string;
+			deserializer.readString(); // tileset name
 			var source = deserializer.readString() as string;
 			var firstgid = deserializer.readInt() as number;
 
-			// Security Note: The following line triggers a false positive.
-			// This is not input validation. It just rewrites a path used by the
-			// Java client to a path matching the webserver directory layout.
-			var filename = "/" + source.replace(/\.\.\/\.\.\//g, "");
-			const basename = filename.replace(/\.png$/, "").replace(/^\/tileset\//, "");
-			const targetname = Paths.tileset + "/" + basename;
+			// Accept asset names and the two prefixes used by the Java map format.
+			const basename = /^(?:\.\.\/\.\.\/tileset\/|tileset\/)?((?:[\w-]+\/)*[\w-]+)\.png$/.exec(source)?.[1];
+			if (!basename) {
+				// Keep the tile IDs mapped to an empty entry rather than to the previous tileset.
+				this.tilesetFilenames.push("");
+				this.firstgids.push(firstgid);
+				continue;
+			}
 
 			if (this.ignoredTiles.indexOf(basename) > -1) {
 				// server has specified that certain tiles should not be drawn on this map
 				continue;
 			}
+			const targetname = Paths.tileset + "/" + basename;
 			if (!stendhal.config.getBoolean("effect.blood") && this.hasSafeTileset(targetname)) {
 				this.tilesetFilenames.push(targetname + "-safe.png");
 			} else {

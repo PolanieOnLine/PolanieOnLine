@@ -22,8 +22,8 @@ function harness() {
 				contains: value => classes.has(value), toggle(value, enabled) {enabled ? classes.add(value) : classes.delete(value);}};
 		}
 		get scrollHeight() {return this.children.length * 20;}
-		get textContent() {return (this._text || "") + this.children.map(child => child.textContent || "").join("");}
-		set textContent(value) {this._text = value; this.children = [];}
+		get textContent() {return (this._text ?? this._html) + this.children.map(child => child.textContent || "").join("");}
+		set textContent(value) {this._text = value; this._html = ""; this.children = [];}
 		get innerHTML() {return this._html + this.children.map(child => child.innerHTML || child.textContent || "").join("");}
 		set innerHTML(value) {this._html = value; this.children = [];}
 		appendChild(child) {this.children.push(child); return child;}
@@ -149,10 +149,10 @@ test("clear and export apply to the selected channel without deleting the other 
 	const h = harness();
 	assert.ok(h.tabs, "missing chat tabs");
 	h.log.addLine("normal", "public message");
-	h.log.addLine("privmsg", "private message");
+	h.log.addLine("privmsg", "2 < 3 & 5 > 4", "Gracz");
 	h.tabs.setCurrentTab(1);
 	h.log.exportContents();
-	assert.match(h.clipboard, /private message/);
+	assert.ok(h.clipboard.endsWith("<Gracz> 2 < 3 & 5 > 4"));
 	assert.doesNotMatch(h.clipboard, /public message/);
 	h.log.clear();
 	assert.equal(h.rows(1).length, 0);

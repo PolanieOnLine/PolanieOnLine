@@ -44,7 +44,7 @@ export class IndividualTilesetRenderingStrategy extends LandscapeRenderingStrate
 		this.started = Date.now();
 		this.imageCache.close();
 		this.imageCache = new ImageCache();
-		this.imageCache.load(map.tilesetFilenames);
+		this.imageCache.load(map.tilesetFilenames.filter(Boolean));
 	}
 
 	public onTilesetLoaded(): void {

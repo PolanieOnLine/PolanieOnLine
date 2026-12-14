@@ -2984,7 +2984,7 @@ public abstract class RPEntity extends CombatEntity {
 			if (rollDamage && damageMultiplier != null) {
 				damage *= damageMultiplier.applyAsDouble(weaponItem);
 			}
-			weapon += damage;
+			weapon = (float) (weapon + damage);
 		}
 
 		// calculate ammo when not using RATK stat; armor matchups modify only
@@ -2999,7 +2999,7 @@ public abstract class RPEntity extends CombatEntity {
 					weapon += magic;
 				} else {
 					// Set 10% attack value from equipped wand if player doesn't use magic
-					weapon *= 0.1;
+					weapon = (float) (weapon * 0.1);
 				}
 			}
 		}
@@ -3694,8 +3694,8 @@ public abstract class RPEntity extends CombatEntity {
 		// In case of a lifesteal weapon used together with a non-lifesteal
 		// weapon,
 		// weight it based on the atk-values of the weapons.
-		float sumAll = 0;
-		float sumLifesteal = 0;
+		double sumAll = 0;
+		double sumLifesteal = 0;
 
 		// Creature with lifesteal profile?
 		if (attacker instanceof Creature) {
@@ -3705,12 +3705,12 @@ public abstract class RPEntity extends CombatEntity {
 				// The creature doesn't steal life.
 				return;
 			}
-			sumLifesteal = Float.parseFloat(value);
+			sumLifesteal = Double.parseDouble(value);
 		} else {
 			// weapons with lifesteal attribute for players
 			for (Item weaponItem : attackerWeapons) {
-				sumAll += weaponItem.getAttack();
-				double weaponAttack = weaponItem.getAttack();
+				final double weaponAttack = weaponItem.getAttack();
+				sumAll += weaponAttack;
 				if (weaponItem.has("lifesteal")) {
 					sumLifesteal += weaponAttack * ItemLifestealService.getEffectiveLifesteal(weaponItem);
 				}
@@ -3739,8 +3739,8 @@ public abstract class RPEntity extends CombatEntity {
 
 		// process the lifesteal
 		if (sumLifesteal != 0) {
-			// Round the magnitude so life loss and healing follow the same rule.
-			final float lifeChange = damage * sumLifesteal / sumAll;
+			// Keep the existing float rounding for the final HP change, after summing the bonuses.
+			final float lifeChange = (float) (damage * sumLifesteal / sumAll);
 			final int lifesteal = Math.round(Math.abs(lifeChange)) * (lifeChange < 0 ? -1 : 1);
 
 			if (lifesteal >= 0) {

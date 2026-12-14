@@ -397,13 +397,9 @@ export class ChatLogComponent extends Component {
 			const children = this.currentLog().children;
 			for (let idx = 0; idx < children.length; idx++) {
 				const row = children[idx];
-				let text = row.children[0].innerHTML.trim() + " ";
-				if (text.trim() === "") {
-					text = "    ";
-				}
-				text = this.plainText(text + row.children[1].innerHTML,
-						["span", "div"]);
-				lines.push(text.replace("&lt;", "<").replace("&gt;", ">"));
+				const timestamp = row.children[0].textContent?.trim();
+				const message = row.children[1].textContent ?? "";
+				lines.push((timestamp ? timestamp + " " : "    ") + message);
 			}
 		}
 
@@ -414,29 +410,6 @@ export class ChatLogComponent extends Component {
 			}
 			singletons.getDownloadUtil().buildChatLog(lines.join("\n")).execute();
 		}
-	}
-
-	/**
-	 * Removes HTML tag formatting from a string.
-	 *
-	 * @param msg {string}
-	 *   Message to format.
-	 * @param tags {string[]}
-	 *   List of tags to filter for removal (default: []).
-	 * @return {string}
-	 *   Plain text formatted message.
-	 */
-	private plainText(msg: string, tags?: string[]): string {
-		if (!tags) {
-			msg = msg.replace(/<.*?>/g, "");
-		} else {
-			for (const tag of tags) {
-				msg = msg.replace(new RegExp("<" + tag + ".*?>", "g"), "")
-						.replace(new RegExp("</" + tag + ">", "g"), "");
-			}
-		}
-
-		return msg;
 	}
 
 	/**
