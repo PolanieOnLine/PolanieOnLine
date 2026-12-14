@@ -67,7 +67,7 @@ import utilities.quest_runner.StillBelievingStub;
 public class FriendAchievementFactoryTest extends AchievementTestHelper {
 	private static final Logger logger = Logger.getLogger(FriendAchievementFactoryTest.class);
 
-	private static final StendhalRPWorld world = MockStendlRPWorld.get();
+	private static StendhalRPWorld world;
 	private static final StendhalQuestSystem quests = SingletonRepository.getStendhalQuestSystem();
 	private static final NPCList npcs = SingletonRepository.getNPCList();
 
@@ -79,6 +79,7 @@ public class FriendAchievementFactoryTest extends AchievementTestHelper {
 	@BeforeClass
 	public static void setUpBeforeClass() throws Exception {
 		AchievementTestHelper.setUpBeforeClass();
+		world = MockStendlRPWorld.get();
 		testzone = new StendhalRPZone("testzone");
 		world.addRPZone(null, testzone);
 		zonelist = new ArrayList<>();

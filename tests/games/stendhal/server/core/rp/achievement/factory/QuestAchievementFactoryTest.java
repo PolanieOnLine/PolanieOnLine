@@ -82,10 +82,11 @@ public class QuestAchievementFactoryTest extends AchievementTestHelper {
 	public void setUp() {
 		player = createPlayerWithOutFit("player");
 		assertNotNull(player);
-		init(player);
 		testzone = setupZone("testzone");
-		registerPlayer(player, "testzone");
+		registerPlayer(player, testzone);
 		assertNotNull(player.getZone());
+		// Complete zone entry before enabling achievement checks for the test.
+		init(player);
 	}
 
 	@After
@@ -370,6 +371,10 @@ public class QuestAchievementFactoryTest extends AchievementTestHelper {
 		if (System.getProperty("stendhal.christmas") == null) {
 			questRudolph.addStepsToWorld();
 		}
+
+		assertFalse("Achievement awarded before completing any regional quests", achievementReached(player, id));
+		assertFalse("The regional quests must be incomplete at the start",
+			SingletonRepository.getStendhalQuestSystem().getIncompleteQuests(player, Region.SEMOS_CITY).isEmpty());
 
 		// Meet Hayunn Naratha
 		assertNotNull(getSpeakerNPC("Hayunn Naratha"));

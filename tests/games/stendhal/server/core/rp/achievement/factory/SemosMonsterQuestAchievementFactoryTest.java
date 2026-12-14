@@ -54,8 +54,8 @@ public class SemosMonsterQuestAchievementFactoryTest extends ZonePlayerAndNPCTes
 	private Player player;
 	private SpeakerNPC npc;
 
-	private static final DailyMonsterQuest questInstance = DailyMonsterQuest.getInstance();
-	private final String QUEST_SLOT = questInstance.getSlotName();
+	private DailyMonsterQuest questInstance;
+	private String questSlot;
 	private static final StendhalQuestSystem questSystem = StendhalQuestSystem.get();
 
 	private final Map<String, Integer> idList = new LinkedHashMap<String, Integer>() {{
@@ -96,6 +96,8 @@ public class SemosMonsterQuestAchievementFactoryTest extends ZonePlayerAndNPCTes
 
 		npc = getNPC(npcName);
 		CreatureTestHelper.generateRPClasses();
+		questInstance = new DailyMonsterQuest();
+		questSlot = questInstance.getSlotName();
 		questSystem.loadQuest(questInstance);
 	}
 
@@ -135,7 +137,7 @@ public class SemosMonsterQuestAchievementFactoryTest extends ZonePlayerAndNPCTes
 		player.setLevel(10);
 		assertEquals(10, player.getLevel());
 
-		assertNull(player.getQuest(QUEST_SLOT));
+		assertNull(player.getQuest(questSlot));
 
 		AchievementTestHelper.init(player);
 		for (final String ID: idList.keySet()) {
@@ -162,9 +164,9 @@ public class SemosMonsterQuestAchievementFactoryTest extends ZonePlayerAndNPCTes
 		assertFalse(questIsActive());
 
 		// make sure we can do quest again
-		final String questState = player.getQuest(QUEST_SLOT, 0);
+		final String questState = player.getQuest(questSlot, 0);
 		if (questState != null && questState.equals("done")) {
-			player.setQuest(QUEST_SLOT, 1, "0");
+			player.setQuest(questSlot, 1, "0");
 		}
 
 		en.step(player, "hi");
@@ -173,7 +175,7 @@ public class SemosMonsterQuestAchievementFactoryTest extends ZonePlayerAndNPCTes
 
 		assertTrue(questIsActive());
 
-		final String enemyName = player.getQuest(QUEST_SLOT, 0).split(",")[0];
+		final String enemyName = player.getQuest(questSlot, 0).split(",")[0];
 		assertNotNull(enemyName);
 
 		onKill(enemyName, shared);
@@ -197,7 +199,7 @@ public class SemosMonsterQuestAchievementFactoryTest extends ZonePlayerAndNPCTes
 	}
 
 	private int getCompletedCount() {
-		final String count = player.getQuest(QUEST_SLOT, 2);
+		final String count = player.getQuest(questSlot, 2);
 		if (count == null) {
 			return 0;
 		}
@@ -209,7 +211,7 @@ public class SemosMonsterQuestAchievementFactoryTest extends ZonePlayerAndNPCTes
 	 * Checks if the quest is active.
 	 */
 	private boolean questIsActive() {
-		return new QuestActiveCondition(QUEST_SLOT).fire(player, null, npc);
+		return new QuestActiveCondition(questSlot).fire(player, null, npc);
 	}
 
 	/**
