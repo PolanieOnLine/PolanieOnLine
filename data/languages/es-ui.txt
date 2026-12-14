@@ -166,6 +166,7 @@ Obserwuj=Observar
 Powrót do lobby=Volver al vestíbulo
 Obserwacja areny=Observación de la arena
 Wybierz gracza do obserwacji=Elige un jugador al que observar
+Gracz do obserwacji=Jugador al que observar
 Nikt teraz nie walczy na arenie.=Ahora no hay nadie luchando en la arena.
 Nikt teraz nie walczy na arenie. Spróbuj ponownie za chwilę.=Ahora no hay nadie luchando en la arena. Vuelve a intentarlo en un momento.
 Podejdź bliżej, aby porozmawiać.=Acércate para hablar.

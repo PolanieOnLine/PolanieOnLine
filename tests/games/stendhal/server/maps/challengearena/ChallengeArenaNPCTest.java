@@ -66,7 +66,7 @@ public class ChallengeArenaNPCTest {
 		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("HUNTER;"));
 		engine.step(player, "legenda");
 		final String legend = getReply(npc);
-		assertTrue(Translation.getText("en", legend).contains("8% chance of a transformation stone"));
+		assertTrue(Translation.getText("en", legend).contains("The chance of getting a transformation stone instead is 8%."));
 		assertTrue(Translation.getText("es", legend).contains("8% de probabilidad"));
 		engine.step(player, "potyczka");
 		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
