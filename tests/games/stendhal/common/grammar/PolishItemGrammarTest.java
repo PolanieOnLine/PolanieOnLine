@@ -1,7 +1,15 @@
 package games.stendhal.common.grammar;
 
 import static org.junit.Assert.*;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+
 import org.junit.Test;
+
+import games.stendhal.common.Translation;
+import games.stendhal.common.parser.ConversationParser;
 
 public class PolishItemGrammarTest {
 	@Test public void mountainStoryOpponentsHaveReadableKillQuantities() {
@@ -74,4 +82,69 @@ public class PolishItemGrammarTest {
 		assertEquals("6 arandul", Grammar.quantityplnoun(6, "arandula"));
 	}
 
+	@Test public void englishWaresResolveToCanonicalPolishName() {
+		ItemParser parser=new ItemParser(new HashSet<String>(Arrays.asList("skórzany kirys","polano")));
+		ItemParserResult result=parser.parse(ConversationParser.parse("buy leather cuirass"));
+		assertTrue(result.wasFound());
+		assertEquals("skórzany kirys",result.getChosenItemName());
+		assertEquals(1,result.getAmount());
+	}
+	@Test public void englishAmountIsPreserved() {
+		ItemParserResult result=new ItemParser("polano").parse(ConversationParser.parse("buy 8 wood"));
+		assertTrue(result.wasFound());
+		assertEquals("polano",result.getChosenItemName());
+		assertEquals(8,result.getAmount());
+	}
+	@Test public void displayedPluralAndMassNounWaresResolveWithoutRewritingChat() {
+		ItemParser parser=new ItemParser(new HashSet<String>(Arrays.asList("skórzany kirys","polano")));
+		for(String message:new String[]{"buy 8 pieces of wood","buy 3 leather cuirasses"}) {
+			games.stendhal.common.parser.Sentence sentence=ConversationParser.parse(message);
+			ItemParserResult result=parser.parse(sentence);
+			assertTrue(message,result.wasFound());
+			assertEquals(message.startsWith("buy 8")?"polano":"skórzany kirys",result.getChosenItemName());
+			assertEquals(message.startsWith("buy 8")?8:3,result.getAmount());
+			assertEquals(message,sentence.getOriginalText());
+		}
+	}
+	@Test public void unavailableEnglishItemCannotBecomeShopWare() {
+		ItemParserResult result=new ItemParser("polano").parse(ConversationParser.parse("buy leather cuirass"));
+		assertFalse(result.wasFound());
+	}
+	@Test public void polishWaresStillResolveWithoutChangingSentence() {
+		games.stendhal.common.parser.Sentence sentence=ConversationParser.parse("buy 8 polano");
+		ItemParserResult result=new ItemParser("polano").parse(sentence);
+		assertTrue(result.wasFound());
+		assertEquals("polano",result.getChosenItemName());
+		assertEquals(8,result.getAmount());
+		assertEquals("buy 8 polano",sentence.getOriginalText());
+	}
+
+	@Test
+	public void unavailableWaresAreRefusedWithoutGuessingTheirDeclension() {
+		ItemParser parser = new ItemParser(new HashSet<String>(Arrays.asList("polano", "ser")));
+		for (String command : Arrays.asList("sell", "buy")) {
+			for (String name : Arrays.asList("węgiel", "zbroja z mithrilu", "spodnie kolcze",
+					"wengeil", "leather cuirass")) {
+				ItemParserResult result = parser.parse(ConversationParser.parse(command + " " + name));
+				assertFalse(command + " " + name, result.wasFound());
+				String npcAction = command.equals("sell") ? "buy" : "sell";
+				String expected = command.equals("sell")
+						? "Nie skupuję takich przedmiotów." : "Nie sprzedaję takich przedmiotów.";
+				assertEquals(command + " " + name, expected,
+						parser.getErrormessage(result, Collections.singletonList(command), npcAction));
+			}
+		}
+	}
+
+	@Test
+	public void tradeRefusalsRemainTranslated() {
+		assertEquals("I do not buy items like that.",
+				Translation.getText("en", "Nie skupuję takich przedmiotów."));
+		assertEquals("I do not sell items like that.",
+				Translation.getText("en", "Nie sprzedaję takich przedmiotów."));
+		assertEquals("No compro ese tipo de objetos.",
+				Translation.getText("es", "Nie skupuję takich przedmiotów."));
+		assertEquals("No vendo ese tipo de objetos.",
+				Translation.getText("es", "Nie sprzedaję takich przedmiotów."));
+	}
 }

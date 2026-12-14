@@ -1,13 +1,14 @@
 /* Copyright (C) 2026 - PolanieOnLine; GPL version 2 or later. */
 package games.stendhal.client.gui.settings;
 
+import static games.stendhal.client.gui.settings.SettingsProperties.*;
 import static org.junit.Assert.*;
 
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.event.KeyEvent;
 import java.awt.Point;
+import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -16,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -35,11 +37,11 @@ import org.junit.Test;
 import games.stendhal.client.ClientLanguage;
 import games.stendhal.client.ClientSingletonRepository;
 import games.stendhal.client.entity.ActionType;
-import games.stendhal.client.stendhal;
 import games.stendhal.client.gui.MockUserInterface;
 import games.stendhal.client.gui.UserInterface;
 import games.stendhal.client.gui.wt.core.SettingChangeListener;
 import games.stendhal.client.gui.wt.core.WtWindowManager;
+import games.stendhal.client.stendhal;
 import utilities.MemoryClientPersistence;
 
 public class SettingsPagesTest {
@@ -317,5 +319,62 @@ public class SettingsPagesTest {
 			if (child instanceof Container) result.addAll(find((Container) child, type));
 		}
 		return result;
+	}
+
+	@Test public void audioDeviceTooltipTranslatesAroundBoldTextAndLineBreaks() {
+		manager.setProperty(ClientLanguage.PROPERTY, "en");
+		JLabel device=new JLabel("Urządzenie:");
+		device.setToolTipText("<html>Wyjściowe urządzenie dźwięku. <b>auto</b> powinno działać u większości osób,<br>ale wypróbuj inne jeżeli nie możesz otrzymać zadowalającego dźwięku</html>");
+		SettingsTranslation.apply(device);
+		assertEquals("<html>Audio output device. <b>auto</b> should work for most people,<br>but try another if the sound does not work properly</html>",device.getToolTipText());
+	}
+	@SuppressWarnings("unchecked")
+	@Test public void transparencyDropdownTranslatesItsLiveTooltipWithoutChangingStoredOptions() throws Exception {
+		manager.setProperty(ClientLanguage.PROPERTY, "en");
+		String hint="Użyje prostej przezroczystości tam gdzie obraz jest w pełni przezroczysty lub całkowicie nieprzezroczysty. <P>Użyj tego ustawienia na starszych komputerach jeśli gra nie odpowiada.";
+		String[][] data={{"Prosta przezroczystość","bitmask",hint}};
+		Class<?> rendererType=Class.forName("games.stendhal.client.gui.settings.VisualSettings$TooltippedRenderer");
+		java.lang.reflect.Constructor<?> constructor=rendererType.getDeclaredConstructor(String[][].class);constructor.setAccessible(true);
+		javax.swing.ListCellRenderer<Object> renderer=(javax.swing.ListCellRenderer<Object>)constructor.newInstance((Object)data);
+		javax.swing.JComboBox<Object> selector=new javax.swing.JComboBox<Object>(new Object[]{data[0][0]});selector.setRenderer(renderer);
+		SettingsTranslation.apply(selector);javax.swing.JList<Object> list=new javax.swing.JList<Object>();
+		selector.getRenderer().getListCellRendererComponent(list,data[0][0],0,false,false);
+		assertEquals("<html>Uses simple transparency where pixels are either fully transparent or fully opaque. <P>Use this setting on older computers if the game stops responding.</html>",list.getToolTipText());
+		assertEquals("Prosta przezroczystość",selector.getSelectedItem());assertEquals("bitmask",data[0][1]);
+		manager.setProperty(ClientLanguage.PROPERTY, "pl");
+		selector.getRenderer().getListCellRendererComponent(list,data[0][0],0,false,false);
+		assertEquals("<html>"+hint+"</html>",list.getToolTipText());
+	}
+
+	@Test
+	public void missingPreferenceIsOffInBothRenderingAndSettings() {
+		assertFalse(SCALE_SCREEN_DEFAULT);
+		assertFalse(manager.getPropertyBoolean(SCALE_SCREEN_PROPERTY, SCALE_SCREEN_DEFAULT));
+		assertFalse(toggle().isSelected());
+	}
+
+	@Test
+	public void savedChoicesAreRespectedAndCheckboxNotifiesRenderer() {
+		manager.setProperty(SCALE_SCREEN_PROPERTY, "true");
+		final JCheckBox toggle = toggle();
+		assertTrue(toggle.isSelected());
+		final AtomicReference<String> observed = new AtomicReference<>();
+		final SettingChangeListener listener = observed::set;
+		manager.registerSettingChangeListener(SCALE_SCREEN_PROPERTY, listener);
+		try {
+			toggle.setSelected(false);
+			assertEquals("false", observed.get());
+			assertFalse(manager.getPropertyBoolean(SCALE_SCREEN_PROPERTY, SCALE_SCREEN_DEFAULT));
+			toggle.setSelected(true);
+			assertEquals("true", observed.get());
+			assertTrue(manager.getPropertyBoolean(SCALE_SCREEN_PROPERTY, SCALE_SCREEN_DEFAULT));
+		} finally {
+			manager.deregisterSettingChangeListener(SCALE_SCREEN_PROPERTY, listener);
+		}
+	}
+
+	private JCheckBox toggle() {
+		return SettingsComponentFactory.createSettingsToggle(SCALE_SCREEN_PROPERTY,
+				SCALE_SCREEN_DEFAULT, "Skalowanie", "");
 	}
 }

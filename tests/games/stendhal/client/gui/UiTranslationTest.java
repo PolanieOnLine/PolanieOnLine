@@ -2,21 +2,27 @@
 package games.stendhal.client.gui;
 
 import static org.junit.Assert.*;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
+
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
-import org.junit.Before;
+
+import org.junit.*;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
+
 import games.stendhal.client.ClientLanguage;
-import games.stendhal.client.gui.wt.core.WtWindowManager;
 import games.stendhal.client.gui.chatlog.EventLine;
+import games.stendhal.client.gui.wt.core.WtWindowManager;
 import games.stendhal.common.NotificationType;
+import games.stendhal.common.Translation;
 
 public class UiTranslationTest {
 	@Test public void bestiarySortsTranslatedCreatureNamesWithinTheirGroups() throws Exception {
@@ -171,5 +177,39 @@ public class UiTranslationTest {
 		assertTrue(tooltip.contains("85"));
 		assertEquals("85", object.get(games.stendhal.common.constants.ItemTooltip.ATTRIBUTE, "def"));
 		language("pl"); assertEquals("skórzany kirys", item.getTitle());
+	}
+
+	@Test public void browserFailureTranslatesOnlyItsPrefixAndKeepsTheExactUrl() throws Exception {
+		language("en");
+		String url="https://example.invalid/Zamknij?q=Witaj.%20{0}&value=$FEE#Plecak";
+		assertEquals("Error opening the browser:\n "+url,BareBonesBrowserLaunch.failureMessage(url));
+	}
+	@Test public void polishFailureKeepsItsExistingTextAndWhitespace() throws Exception{
+		language("en");
+		((Properties)preferences.get(WtWindowManager.getInstance())).setProperty("config."+ClientLanguage.PROPERTY,"pl");
+		assertEquals("Błąd podczas uruchamiania przeglądarki:\n https://example.invalid",BareBonesBrowserLaunch.failureMessage("https://example.invalid"));
+	}
+
+	@Test public void translatedCaptionAndCanonicalTargetAreBoundBeforeLanguageChanges() throws Exception {
+		language("en");
+		KHtmlEdit editor=new KHtmlEdit();
+		String rendered=Translation.getText("en","Kontynuuj polowanie. Powiedz #załatwione, kiedy skończysz.");
+		String html=editor.translateToHTML(rendered);
+		assertTrue(html,html.contains("href='say:za%C5%82atwione'>done</a>"));
+		WtWindowManager.getInstance().setProperty(ClientLanguage.PROPERTY,"pl");
+		assertTrue(html,html.contains("href='say:za%C5%82atwione'>done</a>"));
+	}
+	@Test public void quotedCaptionsPreserveAdjacentCanonicalKeywords() throws Exception {
+		language("en");
+		KHtmlEdit editor=new KHtmlEdit();
+		String source="Mogę pokazać Tobie #mapę lub pokazać gdzie jest #bank, #biblioteka, #oberża, #świątynia, #kowal, #piekarnia, #publiczna #skrzynia lub gdzie jest stara #wioska.";
+		String html=editor.translateToHTML(Translation.getText("en",source));
+		assertTrue(html,html.contains("href='say:publiczna+skrzynia'>public chest</a>"));
+	}
+	@Test public void unrelatedPlayerTextAndHttpLinksRetainTheirOriginalTargets() throws Exception {
+		language("en");
+		KHtmlEdit editor=new KHtmlEdit();
+		assertTrue(editor.translateToHTML("A player said #Cancel.").contains("href='say:Cancel'>Cancel</a>"));
+		assertTrue(editor.translateToHTML("Visit #https://example.com.").contains("href='https://example.com'>https://example.com</a>"));
 	}
 }

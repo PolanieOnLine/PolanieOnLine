@@ -1,27 +1,31 @@
 package games.stendhal.server.maps.quests.trail;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
+import static utilities.SpeakerNPCTestHelper.getReply;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.junit.After;
-import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.events.TurnNotifier;
+import games.stendhal.server.core.navigation.NavigationGoal;
+import games.stendhal.server.core.rp.StendhalQuestSystem;
 import games.stendhal.server.entity.Entity;
 import games.stendhal.server.entity.PlayerPrivateScene;
 import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.creature.Sheep;
 import games.stendhal.server.entity.item.Corpse;
+import games.stendhal.server.entity.mapstuff.spawner.CreatureRespawnPoint;
 import games.stendhal.server.entity.npc.ConversationStates;
 import games.stendhal.server.entity.npc.NPCList;
 import games.stendhal.server.entity.npc.PlayerPrivateSpeakerNPC;
@@ -30,6 +34,12 @@ import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.entity.status.PoisonStatus;
 import games.stendhal.server.maps.MockStendhalRPRuleProcessor;
 import games.stendhal.server.maps.MockStendlRPWorld;
+import games.stendhal.server.maps.krakow.archeologist.ArcheologistNPC;
+import games.stendhal.server.maps.krakow.forest.WagabundusNPC;
+import games.stendhal.server.maps.quests.IQuest;
+import games.stendhal.server.maps.quests.challenges.ChallengeGlutton;
+import games.stendhal.server.maps.quests.trail.TrailQuestLine.Step;
+import games.stendhal.server.maps.tatry.mountain.HunterNPC;
 import utilities.PlayerTestHelper;
 import utilities.QuestHelper;
 
@@ -42,8 +52,7 @@ public class TrailPrivateScenesTest {
 		QuestHelper.setUpBeforeClass();
 	}
 
-	@Before
-	public void setUp() {
+	private void setUpPrivateScene() {
 		zone = new StendhalRPZone("int_zakopane_shop", 128, 128);
 		MockStendlRPWorld.get().addRPZone(zone);
 		new TrailSites().configureZone(zone, null);
@@ -51,6 +60,9 @@ public class TrailPrivateScenesTest {
 
 	@After
 	public void tearDown() {
+		if (zone == null) {
+			return;
+		}
 		for (Player player : players) {
 			if (zone.has(player.getID())) {
 				zone.remove(player);
@@ -63,6 +75,7 @@ public class TrailPrivateScenesTest {
 
 	@Test
 	public void inactiveStoryHasNoClueOnTheMap() {
+		setUpPrivateScene();
 		enter("spectator", null);
 		turns();
 		assertTrue(zone.getEntitiesOfClass(TrailEvidence.class).isEmpty());
@@ -70,6 +83,7 @@ public class TrailPrivateScenesTest {
 
 	@Test
 	public void twoPlayersGetIndependentCluesAndCompletionRemovesOnlyOne() {
+		setUpPrivateScene();
 		final Player first = enter("first-investigator", "inspect");
 		final Player second = enter("second-investigator", "inspect");
 		turns();
@@ -87,6 +101,7 @@ public class TrailPrivateScenesTest {
 
 	@Test
 	public void leavingCleansSceneAndReturningRespectsSavedProgress() {
+		setUpPrivateScene();
 		final Player player = enter("returning-investigator", "inspect");
 		turns();
 		assertEquals(1, clues(player).size());
@@ -100,6 +115,7 @@ public class TrailPrivateScenesTest {
 
 	@Test
 	public void combatProgressAndEnemiesAreIndependentForTwoOwners() {
+		setUpPrivateScene();
 		final StendhalRPZone forest = new StendhalRPZone(TrailQuestLine.FOREST, 128, 128);
 		MockStendlRPWorld.get().addRPZone(forest);
 		new TrailSites().configureZone(forest, null);
@@ -155,6 +171,7 @@ public class TrailPrivateScenesTest {
 
 	@Test
 	public void leavingCancelsEffectsOnRemovedEnemies() {
+		setUpPrivateScene();
 		TrailSceneRegistry.encounter(zone, "cleanup-test", 10, 10,
 				player -> player.isQuestInState(TrailQuestLine.Step.DELIVERY.slot, "inspect"),
 				() -> SingletonRepository.getEntityManager().getCreature("szczur"));
@@ -171,6 +188,7 @@ public class TrailPrivateScenesTest {
 
 	@Test
 	public void privateNpcCopiesKeepRealQuestDialogueAndSeparateConversationState() {
+		setUpPrivateScene();
 		final String[] names = {"Margaret", "Lieutenant Drilenun", "Tragarz Olek"};
 		final Map<String, SpeakerNPC> previous = new HashMap<>();
 		for (final String name : names) {
@@ -280,6 +298,231 @@ public class TrailPrivateScenesTest {
 		final int start = Math.max(0, notifier.getCurrentTurnForDebugging());
 		for (int turn = start + 1; turn <= start + 3; turn++) {
 			notifier.logic(turn);
+		}
+	}
+
+	private final Map<String, SpeakerNPC> previousNpcs = new HashMap<>();
+	private final List<StendhalRPZone> zones = new ArrayList<>();
+	private List<IQuest> loaded, previousQuests;
+
+	@SuppressWarnings("unchecked")
+	private void isolate() throws Exception {
+		Field field = StendhalQuestSystem.class.getDeclaredField("quests");
+		field.setAccessible(true);
+		loaded = (List<IQuest>) field.get(null);
+		previousQuests = new ArrayList<>(loaded);
+		loaded.clear();
+		for (String name : new String[] { "Wszebor", "Wszemir", "Wagabundus", "Amileusz" }) {
+			previousNpcs.put(name, NPCList.get().remove(name));
+		}
+	}
+
+	@After
+	public void restore() {
+		if (loaded == null) {
+			return;
+		}
+		loaded.clear();
+		loaded.addAll(previousQuests);
+		MockStendhalRPRuleProcessor.get().clearPlayers();
+		for (StendhalRPZone zone : zones) {
+			MockStendlRPWorld.get().removeZone(zone);
+		}
+		for (Map.Entry<String, SpeakerNPC> entry : previousNpcs.entrySet()) {
+			NPCList.get().remove(entry.getKey());
+			if (entry.getValue() != null) NPCList.get().add(entry.getValue());
+		}
+	}
+
+	@Test
+	public void originalHunterCanLoadBeforeTheStoryGuard() throws Exception {
+		isolate();
+		checkBothNpcs(true);
+	}
+
+	@Test
+	public void originalHunterCanLoadAfterTheStoryGuard() throws Exception {
+		isolate();
+		checkBothNpcs(false);
+	}
+
+	private StendhalRPZone zone(String name) {
+		StendhalRPZone zone = new StendhalRPZone(name, 128, 128);
+		zones.add(zone);
+		MockStendlRPWorld.get().addRPZone(zone);
+		return zone;
+	}
+
+	private void checkBothNpcs(boolean hunterFirst) {
+		StendhalRPZone tatry = zone("0_tatry_dolina_mietusia");
+		StendhalRPZone north = zone(OathTrailProgress.NORTH);
+		StendhalRPZone west = zone(OathTrailProgress.WEST);
+		StendhalRPZone south = zone("0_krakow_wisla_s");
+		new WagabundusNPC().configureZone(south, null);
+		new ArcheologistNPC().configureZone(zone("int_krakow_archeologist_house"), null);
+		if (hunterFirst) new HunterNPC().configureZone(tatry, null);
+		new OathTrailSites().configureZone(north, null);
+		new OathTrailSites().configureZone(west, null);
+		if (!hunterFirst) new HunterNPC().configureZone(tatry, null);
+
+		SpeakerNPC hunter = NPCList.get().get("Wszebor");
+		SpeakerNPC sentry = NPCList.get().get(OathTrailProgress.SENTRY);
+		assertNotSame("Hunter and story guard need separate dialogue bindings", hunter, sentry);
+		assertSame(tatry, hunter.getZone());
+		assertSame(north, sentry.getZone());
+		assertEquals(OathTrailProgress.SENTRY, Step.OATH_BANNER.npc);
+		for (Step step : Step.values()) {
+			if (step.chapter.equals(TrailQuestLine.OATH_CHAPTER)) {
+				StendhalQuestSystem.get().loadQuest(new OathTrailQuest(step));
+			}
+		}
+		ChallengeGlutton challenge = new ChallengeGlutton();
+		StendhalQuestSystem.get().loadQuest(challenge);
+		assertEquals("Wszebor", challenge.getNPCName());
+
+		Player player = PlayerTestHelper.createPlayer("oath-npc-isolation");
+		player.setQuest("wegiel_na_opal", "done");
+		for (Step step : Step.values()) {
+			if (step == Step.OATH_WATCH) break;
+			player.setQuest(step.slot, "done");
+		}
+		player.setLevel(100);
+		player.setQuest(Step.OATH_WATCH.slot, "witness");
+		tatry.add(player);
+		List<NavigationGoal> goals = TrailNavigationTargets.targets(player);
+		assertEquals(1, goals.size());
+		assertEquals(OathTrailProgress.SENTRY, goals.get(0).label);
+		assertEquals(north.getName(), goals.get(0).zone);
+		assertEquals(sentry.getX(), goals.get(0).x);
+		assertEquals(sentry.getY(), goals.get(0).y);
+		player.setPosition(hunter.getX(), hunter.getY() + 1);
+		hunter.getEngine().setCurrentState(ConversationStates.IDLE);
+		assertTrue(hunter.getEngine().step(player, "hi"));
+		assertTrue(getReply(hunter).contains("wyzwanie"));
+		assertEquals("witness", player.getQuest(Step.OATH_WATCH.slot));
+		assertTrue(player.isQuestCompleted("meet_wszebor"));
+
+		tatry.remove(player);
+		north.add(player);
+		player.setPosition(sentry.getX(), sentry.getY() + 1);
+		sentry.getEngine().setCurrentState(ConversationStates.IDLE);
+		assertTrue(sentry.getEngine().step(player, "hi"));
+		assertTrue(getReply(sentry).contains("nie zwolnił nas z warty"));
+		assertTrue(sentry.getEngine().step(player, "polegli wartownicy"));
+		assertEquals("report", player.getQuest(Step.OATH_WATCH.slot));
+		assertFalse(player.hasQuest(ChallengeGlutton.QUEST_SLOT));
+	}
+
+	private static List<GuardCase> guards() {
+		return Arrays.asList(
+				new GuardCase("mountain",  () -> new MountainTrailGuard(
+								TrailCreatureVariants.create(
+										"wspólnik Radana"),
+								MountainTrailProgress.Encounter.MEETING_HUMAN),
+						Step.MOUNTAIN_MEETING, "guards;0", 91, 65),
+				new GuardCase("keep",  () -> new AdosKeepGuardian(
+						TrailCreatureVariants.create("strażnik warowni")),
+						Step.KEEP_GUARDIAN, "fight", 45, 108),
+				new GuardCase("oath",  () -> new OathTrailGuard(
+								TrailCreatureVariants.create(
+										"poległy wartownik"),
+								OathTrailProgress.Encounter.WATCH),
+						Step.OATH_WATCH, "fight", 73, 38),
+				new GuardCase("warsaw",  () -> new WarsawFortressGuard(
+								TrailCreatureVariants.create(
+										"wartownik buntowników"),
+								WarsawFortressProgress.Encounter.GATE),
+						Step.WARSAW_GATE, "fight", 23, 37),
+				new GuardCase("coast",  () -> new CoastTrailGuard(
+								TrailCreatureVariants.create("rabuś wybrzeża"),
+								CoastTrailProgress.Encounter.BEACH),
+						Step.COAST_LIGHTS, "fight", 108, 64),
+				new GuardCase("salt",  () -> new SaltMineGuard(
+								TrailCreatureVariants.create("solny szlam"),
+								SaltMineProgress.Encounter.SEEP),
+						Step.SALT_RESCUE, "fight", 50, 82),
+				new GuardCase("dragon",  () -> new DragonTrailGuard(
+								TrailCreatureVariants.create(
+										"strażnik łowców jaj"),
+								DragonTrailProgress.Encounter.CAPTOR),
+						Step.EMBER_GUIDE, "fight", 99, 46));
+	}
+
+	private StendhalRPZone guardZone;
+	private Player player;
+	private Creature guard;
+
+	private void setUpGuard(final GuardCase guardCase) {
+		guardZone = new StendhalRPZone("quest-guard-return", 128, 128);
+		MockStendlRPWorld.get().addRPZone(guardZone);
+		player = PlayerTestHelper.createPlayer("return-investigator");
+		player.setQuest(guardCase.step.previousSlot(), "done");
+		player.setQuest(guardCase.step.slot, guardCase.phase);
+		guardZone.add(player);
+		MockStendhalRPRuleProcessor.get().addPlayer(player);
+		guard = guardCase.factory.get();
+		PlayerPrivateScene.assign(guard, player);
+		guard.setRespawnPoint(
+				new CreatureRespawnPoint(guardZone, guardCase.homeX, guardCase.homeY, guard, 1));
+		guard.setPosition(guardCase.homeX + 8, guardCase.homeY);
+		guardZone.add(guard);
+		player.setPosition(guardCase.homeX + 9, guardCase.homeY);
+		guard.setTarget(player);
+	}
+
+	private void cleanUpGuard() {
+		MockStendhalRPRuleProcessor.get().clearPlayers();
+		MockStendlRPWorld.get().removeZone(guardZone);
+	}
+
+	@Test
+	public void disengagingReturnsTheGuardInsteadOfLeavingAHelplessTarget() {
+		for (final GuardCase guardCase : guards()) {
+			try {
+				setUpGuard(guardCase);
+				guard.logic();
+				assertNull(guard.getAttackTarget());
+				assertEquals(guardCase.name, guardCase.homeX, guard.getX());
+				assertEquals(guardCase.name, guardCase.homeY, guard.getY());
+				assertFalse(guard.nextTo(player));
+			} finally {
+				cleanUpGuard();
+			}
+		}
+	}
+
+	@Test
+	public void leavingTheZoneAlsoReturnsTheGuardWhenNobodyElseIsPresent() {
+		for (final GuardCase guardCase : guards()) {
+			try {
+				setUpGuard(guardCase);
+				guardZone.remove(player);
+				guard.logic();
+				assertNull(guard.getAttackTarget());
+				assertEquals(guardCase.name, guardCase.homeX, guard.getX());
+				assertEquals(guardCase.name, guardCase.homeY, guard.getY());
+			} finally {
+				cleanUpGuard();
+			}
+		}
+	}
+
+	private static final class GuardCase {
+		private final String name;
+		private final Supplier<Creature> factory;
+		private final Step step;
+		private final String phase;
+		private final int homeX;
+		private final int homeY;
+
+		private GuardCase(final String name, final Supplier<Creature> factory, final Step step,
+				final String phase, final int homeX, final int homeY) {
+			this.name = name;
+			this.factory = factory;
+			this.step = step;
+			this.phase = phase;
+			this.homeX = homeX;
+			this.homeY = homeY;
 		}
 	}
 }

@@ -14,7 +14,12 @@ package games.stendhal.server.entity.npc.condition;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Function;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -27,7 +32,6 @@ import marauroa.common.Log4J;
 import utilities.PlayerTestHelper;
 
 public class QuestStateConditionTest {
-
 	private static final String QUEST = "questname";
 	private static final String STATE = "valid";
 
@@ -81,5 +85,79 @@ public class QuestStateConditionTest {
 		assertEquals(condition.hashCode(), same.hashCode());
 		assertFalse(condition.equals(different));
 		assertEquals(condition, subclass);
+	}
+
+	private static List<ProgressCase> progressCases() {
+		return Arrays.asList(
+			condition("QuestStarted", QuestStartedCondition::new,
+					name -> new QuestStartedCondition(name) { }, "", "done"),
+			condition("QuestNotStarted", QuestNotStartedCondition::new,
+					name -> new QuestNotStartedCondition(name) { }, null, "rejected"),
+			condition("QuestActive", QuestActiveCondition::new,
+					name -> new QuestActiveCondition(name) { }, ""),
+			condition("QuestNotActive", QuestNotActiveCondition::new,
+					name -> new QuestNotActiveCondition(name) { }, null, "rejected", "done"),
+			condition("QuestCompleted", QuestCompletedCondition::new,
+					name -> new QuestCompletedCondition(name) { }, "done"),
+			condition("QuestNotCompleted", QuestNotCompletedCondition::new,
+					name -> new QuestNotCompletedCondition(name) { }, null, "rejected", ""));
+	}
+
+	private static ProgressCase condition(final String label, final Function<String, ChatCondition> factory,
+			final Function<String, ChatCondition> subclass, final String... matchingStates) {
+		return new ProgressCase(label, factory, subclass, Arrays.asList(matchingStates));
+	}
+
+	@Test
+	public void matchesQuestProgress() {
+		for (final ProgressCase progress : progressCases()) {
+			final Player player = PlayerTestHelper.createPlayer("player");
+			final ChatCondition condition = progress.factory.apply(QUEST);
+			assertEquals("Unset quest", progress.matchingStates.contains(null), condition.fire(player, null, null));
+
+			for (final String state : new String[] {"", "done", "rejected", null}) {
+				player.setQuest(QUEST, state);
+				assertEquals("Quest state: [" + state + "]", progress.matchingStates.contains(state),
+						condition.fire(player, null, null));
+			}
+		}
+	}
+
+	@Test
+	public void describesQuest() {
+		for (final ProgressCase progress : progressCases()) {
+			assertEquals(progress.label + " <" + QUEST + ">", progress.factory.apply(QUEST).toString());
+		}
+	}
+
+	@Test
+	public void equalConditionsHaveTheSameHashCode() {
+		for (final ProgressCase progress : progressCases()) {
+			final ChatCondition condition = progress.factory.apply(QUEST);
+			final ChatCondition equivalent = progress.factory.apply(QUEST);
+
+			assertTrue(condition.equals(condition));
+			assertFalse(condition.equals(null));
+			assertNotEquals(condition, new Object());
+			assertNotEquals(condition, progress.factory.apply("other quest"));
+			assertEquals(condition, equivalent);
+			assertEquals(condition, progress.subclass.apply(QUEST));
+			assertEquals(condition.hashCode(), equivalent.hashCode());
+		}
+	}
+
+	private static final class ProgressCase {
+		private final String label;
+		private final Function<String, ChatCondition> factory;
+		private final Function<String, ChatCondition> subclass;
+		private final List<String> matchingStates;
+
+		private ProgressCase(final String label, final Function<String, ChatCondition> factory,
+				final Function<String, ChatCondition> subclass, final List<String> matchingStates) {
+			this.label = label;
+			this.factory = factory;
+			this.subclass = subclass;
+			this.matchingStates = matchingStates;
+		}
 	}
 }

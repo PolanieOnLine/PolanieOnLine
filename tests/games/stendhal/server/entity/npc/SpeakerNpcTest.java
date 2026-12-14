@@ -4,24 +4,25 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static utilities.SpeakerNPCTestHelper.getReply;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedList;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.rules.ErrorCollector;
 
-import games.stendhal.server.core.config.ProductionGroupsXMLLoader;
 import games.stendhal.server.core.config.zone.ConfiguratorDescriptor;
+import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.core.engine.StendhalRPWorld;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendlRPWorld;
 import utilities.NpcLoader;
 import utilities.PlayerTestHelper;
 
-@RunWith(Parameterized.class)
 public class SpeakerNpcTest {
 	private static final String ZONES_PATH = "/data/conf/zones/stendhal";
 
@@ -48,66 +49,83 @@ public class SpeakerNpcTest {
 			"Proszę zaczekaj %s! Wciąż rozmawiam z %s.", SECOND_PLAYER_NAME,
 			FIRST_PLAYER_NAME);
 
-	private static StendhalRPZone zone;
+	@Rule
+	public final ErrorCollector errors = new ErrorCollector();
 
-	private SpeakerNPC npc;
-	private Player firstPlayer;
-	private Player secondPlayer;
-
-	@Parameterized.Parameters
-	public static Collection<SpeakerNPC[]> npcs() {
-		new ProductionGroupsXMLLoader("/data/conf/productions.xml").load();
-		setUpZone();
-
-		Collection<SpeakerNPC[]> npcArrays = new LinkedList<SpeakerNPC[]>();
-		for (NPC npc : zone.getNPCList()) {
-			if (npc instanceof SpeakerNPC) {
-				npcArrays.add(new SpeakerNPC[] { (SpeakerNPC) npc });
-			}
-		}
-		return npcArrays;
-	}
-
-	private static void setUpZone() {
-		zone = new StendhalRPZone("int_semos_house");
-		MockStendlRPWorld.get().addRPZone(zone);
-		NpcLoader npcLoader = new NpcLoader();
-		for (String zonePath : ALL_ZONE_PATHS) {
-			Collection<ConfiguratorDescriptor> desc = npcLoader
-					.loadNpcZoneConfiguratorDescriptors(zonePath);
-			for (ConfiguratorDescriptor cd : desc) {
-				cd.setup(zone);
-			}
-		}
-	}
-
-	public SpeakerNpcTest(SpeakerNPC npc) {
-		this.npc = npc;
-	}
+	private final List<SpeakerNPC> previousNpcs = new ArrayList<>();
+	private StendhalRPWorld world;
+	private StendhalRPZone zone;
+	private StendhalRPZone previousZone;
 
 	@Before
 	public void setUp() {
-		firstPlayer = PlayerTestHelper.createPlayer(FIRST_PLAYER_NAME);
-		PlayerTestHelper.registerPlayer(firstPlayer, zone);
+		world = MockStendlRPWorld.get();
+		SingletonRepository.getEntityManager();
 
-		secondPlayer = PlayerTestHelper.createPlayer(SECOND_PLAYER_NAME);
-		PlayerTestHelper.registerPlayer(secondPlayer, zone);
+		final NPCList npcs = NPCList.get();
+		npcs.forEach(previousNpcs::add);
+		npcs.clear();
+
+		previousZone = world.getZone("int_semos_house");
+		zone = new StendhalRPZone("int_semos_house");
+		world.addRPZone(zone);
+		final NpcLoader npcLoader = new NpcLoader();
+		for (final String zonePath : ALL_ZONE_PATHS) {
+			final Collection<ConfiguratorDescriptor> descriptors =
+					npcLoader.loadNpcZoneConfiguratorDescriptors(zonePath);
+			for (final ConfiguratorDescriptor descriptor : descriptors) {
+				descriptor.setup(zone);
+			}
+		}
 	}
 
 	@After
 	public void tearDown() {
-		PlayerTestHelper.removePlayer(secondPlayer);
-		PlayerTestHelper.removePlayer(firstPlayer);
+		if (zone != null) {
+			try {
+				world.removeZone(zone);
+			} finally {
+				if (previousZone != null) {
+					world.addRPZone(previousZone);
+				}
+				final NPCList npcs = NPCList.get();
+				npcs.clear();
+				previousNpcs.forEach(npcs::add);
+			}
+		}
 	}
 
 	@Test
-	public void testNpcHasWaitMessage() {
-		npc.listenTo(firstPlayer, ConversationPhrases.GREETING_MESSAGES.get(0));
-		if (npc.isTalking()) {
-			npc.listenTo(secondPlayer, "hi");
-			assertTrue(npc.isTalking());
-			assertEquals(npc.getName() + "'s attending message is wrong;",
-					PLEASE_WAIT_MESSAGE, getReply(npc));
+	public void speakingNpcsAskTheNextPlayerToWait() {
+		int checked = 0;
+		for (final NPC npc : zone.getNPCList()) {
+			if (npc instanceof SpeakerNPC) {
+				checked++;
+				try {
+					assertWaitMessage((SpeakerNPC) npc);
+				} catch (final AssertionError failure) {
+					errors.addError(failure);
+				}
+			}
+		}
+		assertTrue("Expected speaking NPCs in the configured zones", checked > 0);
+	}
+
+	private void assertWaitMessage(final SpeakerNPC npc) {
+		final Player first = PlayerTestHelper.createPlayer(FIRST_PLAYER_NAME);
+		final Player second = PlayerTestHelper.createPlayer(SECOND_PLAYER_NAME);
+		PlayerTestHelper.registerPlayer(first, zone);
+		PlayerTestHelper.registerPlayer(second, zone);
+		try {
+			npc.listenTo(first, ConversationPhrases.GREETING_MESSAGES.get(0));
+			if (npc.isTalking()) {
+				npc.listenTo(second, "hi");
+				assertTrue(npc.getName() + " stopped the first conversation", npc.isTalking());
+				assertEquals(npc.getName(), PLEASE_WAIT_MESSAGE, getReply(npc));
+			}
+		} finally {
+			PlayerTestHelper.removePlayer(second);
+			PlayerTestHelper.removePlayer(first);
 		}
 	}
 }

@@ -1,20 +1,25 @@
 /***************************************************************************
  *                   (C) Copyright 2003-2026 - Stendhal                    *
  ***************************************************************************/
+/* Copyright (C) 2026 - PolanieOnLine; GPL version 2 or later. */
 package games.stendhal.client.gui;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.lang.reflect.Field;
 import java.util.Properties;
+
+import javax.swing.SwingUtilities;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 import games.stendhal.client.ClientLanguage;
 import games.stendhal.client.entity.IEntity;
+import games.stendhal.client.entity.Item;
 import games.stendhal.client.entity.factory.EntityFactory;
 import games.stendhal.client.gui.wt.core.WtWindowManager;
 import games.stendhal.common.constants.ItemTooltip;
@@ -22,7 +27,6 @@ import marauroa.common.game.RPObject;
 import utilities.RPClass.ItemTestHelper;
 
 public class ItemRarityPresentationTest {
-
 	private Field preferences;
 	private Object previousPreferences;
 	@Before public void isolatePolishLanguage() throws Exception {
@@ -52,18 +56,18 @@ public class ItemRarityPresentationTest {
 		org.junit.Assert.assertEquals(1, html.split("&#9670;", -1).length - 1);
 	}
 
-    @Test
-    public void shopDetailsLeaveRarityToTheSeparateHeader() {
-        final RPObject object = ItemTestHelper.createItem("test armour");
-        object.put("rarity_id", "rare");
-        putCategory(object, ItemTooltip.CATEGORY_ARMOUR);
-        putStat(object, ItemTooltip.DEFENSE, "1");
-        final IEntity item = EntityFactory.createEntity(object);
-        final String details = ItemRarityPresentation.buildItemDetails(item, 360);
-        assertFalse(details.contains("Rzadki"));
-        assertTrue(details.contains("1 pkt. pancerza"));
-        assertTrue(ItemRarityPresentation.buildItemToolTip(item).contains("Rzadki"));
-    }
+	@Test
+	public void shopDetailsLeaveRarityToTheSeparateHeader() {
+		final RPObject object = ItemTestHelper.createItem("test armour");
+		object.put("rarity_id", "rare");
+		putCategory(object, ItemTooltip.CATEGORY_ARMOUR);
+		putStat(object, ItemTooltip.DEFENSE, "1");
+		final IEntity item = EntityFactory.createEntity(object);
+		final String details = ItemRarityPresentation.buildItemDetails(item, 360);
+		assertFalse(details.contains("Rzadki"));
+		assertTrue(details.contains("1 pkt. pancerza"));
+		assertTrue(ItemRarityPresentation.buildItemToolTip(item).contains("Rzadki"));
+	}
 
 	@Test
 	public void testGlyphTooltipsExplainProcConditionsAndPercentageUnits() {
@@ -521,5 +525,61 @@ public class ItemRarityPresentationTest {
 
 		assertTrue(tooltip.contains("<!--item-rarity-glow:" + color + ":"
 				+ opacity + "-->"));
+	}
+
+	private Item item(String name, int quantity) {
+		RPObject object = ItemTestHelper.createItem(name, Math.max(1, quantity));
+		object.put("quantity", quantity);
+		object.put("class", "money".equals(name) ? "money" : "resource");
+		object.put("subclass", "money".equals(name) ? "gold" : "wood");
+		return (Item) EntityFactory.createEntity(object);
+	}
+
+	@Test
+	public void moneyShowsAllDigitsWithoutRequiringRarityOrTooltipStats() {
+		assertEquals("Łącznie: 992550648 monet",
+				ItemRarityPresentation.buildItemToolTip(item("money", 992550648)));
+		assertEquals("Łącznie: 2147483647 monet",
+				ItemRarityPresentation.buildItemToolTip(item("money", Integer.MAX_VALUE)));
+	}
+
+	@Test
+	public void smallAmountsAreAlsoExactAndOtherStacksRemainUnchanged() {
+		assertEquals("Łącznie: 1 moneta",
+				ItemRarityPresentation.buildItemToolTip(item("money", 1)));
+		assertNull(ItemRarityPresentation.buildMoneyToolTip(item("polano", 992550648)));
+		assertNull(ItemRarityPresentation.buildItemToolTip(item("polano", 992550648)));
+		assertNull(ItemRarityPresentation.buildMoneyToolTip(null));
+	}
+
+	@Test
+	public void moneyDescriptionUsesThePanelWordingAndPolishCoinForms() {
+		for (String[] entry : new String[][] {{"0", "monet"}, {"1", "moneta"},
+				{"2", "monety"}, {"5", "monet"}, {"12", "monet"}, {"22", "monety"}, {"101", "monet"}}) {
+			assertEquals("Łącznie: " + entry[0] + " " + entry[1],
+					ItemRarityPresentation.buildMoneyToolTip(item("money", Integer.parseInt(entry[0]))));
+		}
+	}
+
+	@Test
+	public void bagAndPouchReadQuantityAgainWhenTheAbbreviatedIconDoesNotChange() throws Exception {
+		SwingUtilities.invokeAndWait(() -> {
+			for (String slot : new String[] {"bag", "pouch"}) {
+				Item coins = item("money", 992550648);
+				ItemPanel panel = new ItemPanel(slot, null);
+				panel.setParent(coins);
+				panel.setEntity(coins);
+				MouseEvent hover = new MouseEvent(panel, MouseEvent.MOUSE_ENTERED, 0, 0, 5, 5, 0, false);
+				for (MouseListener listener : panel.getMouseListeners()) listener.mouseEntered(hover);
+				assertEquals("Łącznie: 992550648 monet", panel.getToolTipText(hover));
+				RPObject quantity = new RPObject();
+				quantity.put("quantity", 992550348);
+				coins.onChangedAdded(coins.getRPObject(), quantity);
+				coins.getRPObject().applyDifferences(quantity, null);
+				assertEquals("Łącznie: 992550348 monet", panel.getToolTipText(hover));
+				panel.setEntity(null);
+				assertNull(panel.getToolTipText(hover));
+			}
+		});
 	}
 }

@@ -5,6 +5,9 @@ package games.stendhal.server.core.rule.rarity;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -15,7 +18,10 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import games.stendhal.common.constants.ItemRarity;
+import games.stendhal.common.constants.ItemTooltip;
+import games.stendhal.server.entity.item.Glyph;
 import games.stendhal.server.entity.item.Item;
+import games.stendhal.server.entity.item.ItemTooltipService;
 import games.stendhal.server.entity.item.Weapon;
 import utilities.RPClass.ItemTestHelper;
 
@@ -119,13 +125,17 @@ public class ItemRarityRollTest {
 	}
 
 	private Item combatItem() {
+		return combatItem("default");
+	}
+
+	private Item combatItem(final String profile) {
 		final Map<String, String> attributes = new HashMap<>();
 		attributes.put("atk", "100");
 		attributes.put("def", "50");
 		attributes.put("rate", "10");
 		final Item item = new Item("roll precision sword", "sword", "test", attributes);
 		item.setEquipableSlots(Arrays.asList("rhand", "bag"));
-		item.configureRarity(null, "default", 1000);
+		item.configureRarity(null, profile, 1000);
 		return item;
 	}
 
@@ -143,5 +153,140 @@ public class ItemRarityRollTest {
 			calls++;
 			return value;
 		}
+	}
+
+	@Test
+	public void keepsBestTierFromTwoIndependentRolls() {
+		final SequenceRandom random = new SequenceRandom(0.10, 0.95);
+		final Item item = combatItem("default");
+
+		new ItemRarityService(random).initialize(item,
+				ItemCreationContext.builder(ItemCreationContext.Source.DEFAULT)
+						.withRarityRolls(2)
+						.randomizeModifiers(false)
+						.build());
+
+		assertSame(ItemRarity.EPIC, item.getRarity());
+		assertEquals(2, random.calls);
+	}
+
+	@Test
+	public void bonusRollsRespectItemSpecificRarityProfile() {
+		final SequenceRandom random = new SequenceRandom(0.05, 0.50);
+		final ItemRarityService service = new ItemRarityService(random);
+		service.registerProfile(ItemRarityProfile.builder("elite-test")
+				.tier(ItemRarity.COMMON, 10, 1.00, 1.00, 1.00)
+				.tier(ItemRarity.RARE, 10, 1.05, 1.10, 1.20)
+				.tier(ItemRarity.EPIC, 10, 1.10, 1.20, 1.50)
+				.tier(ItemRarity.LEGENDARY, 70, 1.20, 1.35, 2.00)
+				.build());
+		final Item item = combatItem("elite-test");
+
+		service.initialize(item,
+				ItemCreationContext.builder(ItemCreationContext.Source.DROP)
+						.withRarityRolls(2)
+						.randomizeModifiers(false)
+						.generateAffixes(false)
+						.build());
+
+		assertSame(ItemRarity.LEGENDARY, item.getRarity());
+		assertEquals("elite-test", item.get(Item.RARITY_PROFILE));
+		assertEquals(2, random.calls);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void rejectsNonPositiveRarityRollCount() {
+		ItemCreationContext.builder(ItemCreationContext.Source.DROP)
+				.withRarityRolls(0);
+	}
+
+	private static final class SequenceRandom extends Random {
+		private static final long serialVersionUID = 1L;
+		private final double[] values;
+		private int index;
+		private int calls;
+
+		private SequenceRandom(final double... values) {
+			this.values = values;
+		}
+
+		@Override
+		public double nextDouble() {
+			calls++;
+			if (index >= values.length) {
+				throw new AssertionError("Unexpected extra random roll");
+			}
+			return values[index++];
+		}
+	}
+
+	@Test
+	public void glyphNeverReceivesRarityOrAffixesEvenWhenForced() {
+		final Map<String, String> attributes = new HashMap<>();
+		attributes.put("critical_chance", "15.0");
+		final Glyph glyph = new Glyph("glif testowy", "glyph", "glyph_test",
+				attributes);
+		glyph.setEquipableSlots(Arrays.asList("bag", "control_rune"));
+		glyph.configureRarity(Boolean.TRUE, ItemRarityProfile.DEFAULT_ID, 10000);
+
+		forceLegendary(new ItemRarityService(new Random(7L)), glyph);
+
+		assertNull(glyph.getRarity());
+		assertFalse(ItemAffixState.hasAny(glyph));
+		assertEquals(15.0, glyph.getDouble("critical_chance"), 0.0);
+	}
+
+	@Test
+	public void missileClassCannotEnterRarityOrAffixSystemsEvenWhenForced() {
+		final Weapon missile = missile();
+		missile.configureRarity(Boolean.TRUE, ItemRarityProfile.DEFAULT_ID, 1000);
+		final ItemRarityService service = new ItemRarityService(new Random(7L));
+
+		assertFalse(service.isEligible(missile));
+		forceLegendary(service, missile);
+
+		assertNull(missile.getRarity());
+		assertEquals(20, missile.getInt("atk"));
+		assertTrue(missile.getRarityModifiers().isEmpty());
+		assertFalse(ItemAffixState.hasAny(missile));
+		assertNull(ItemAffixState.getSeed(missile));
+		assertFalse(missile.has("damage_min"));
+		assertFalse(missile.has("damage_max"));
+	}
+
+	@Test
+	public void missileClassIsNotPublishedAsWeaponByStructuredTooltip() {
+		final Weapon missile = missile();
+		ItemTooltipService.update(missile);
+
+		assertEquals(ItemTooltip.CATEGORY_OTHER,
+				missile.getMap(ItemTooltip.ATTRIBUTE).get(ItemTooltip.CATEGORY));
+	}
+
+	@Test
+	public void missileClassHasNoLegendarySignatureEligibility() {
+		final Weapon missile = missile();
+		missile.setRarity(ItemRarity.LEGENDARY);
+
+		assertTrue(LegendaryItemAffixRegistry.getInstance()
+				.getEligible(missile).isEmpty());
+	}
+
+	private static void forceLegendary(final ItemRarityService service, final Item item) {
+		service.initialize(item, ItemCreationContext.builder(ItemCreationContext.Source.ADMIN)
+				.withForcedRarity(ItemRarity.LEGENDARY)
+				.withAffixSeed(12345L)
+				.build());
+	}
+
+	private Weapon missile() {
+		final Map<String, String> attributes = new HashMap<>();
+		attributes.put("atk", "20");
+		attributes.put("rate", "5");
+		attributes.put("range", "4");
+		final Weapon missile = new Weapon("test missile", "missile", "test",
+				attributes);
+		missile.setEquipableSlots(Arrays.asList("rhand", "lhand", "bag"));
+		return missile;
 	}
 }

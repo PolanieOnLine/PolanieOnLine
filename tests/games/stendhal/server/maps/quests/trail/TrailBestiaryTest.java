@@ -6,8 +6,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.junit.After;
 import org.junit.BeforeClass;
@@ -17,6 +19,7 @@ import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.RPEntity;
 import games.stendhal.server.entity.creature.Creature;
+import games.stendhal.server.entity.item.Corpse;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.events.BestiaryEvent;
 import games.stendhal.server.maps.MockStendhalRPRuleProcessor;
@@ -211,5 +214,58 @@ public class TrailBestiaryTest {
 		Method reward = RPEntity.class.getDeclaredMethod("rewardKillers", int.class);
 		reward.setAccessible(true);
 		reward.invoke(creature, 0);
+	}
+
+	private static Map<String, Supplier<Creature>> lootlessEncounters() {
+		final Map<String, Supplier<Creature>> encounters = new LinkedHashMap<>();
+		encounters.put("mountain", () -> new MountainTrailGuard(
+				TrailCreatureVariants.create("wspólnik Radana"), MountainTrailProgress.Encounter.MEETING_HUMAN));
+		encounters.put("keep", () -> new AdosKeepGuardian(TrailCreatureVariants.create("strażnik warowni")));
+		encounters.put("oath", () -> new OathTrailGuard(
+				TrailCreatureVariants.create("poległy wartownik"), OathTrailProgress.Encounter.WATCH));
+		encounters.put("warsaw", () -> new WarsawFortressGuard(
+				TrailCreatureVariants.create("wartownik buntowników"), WarsawFortressProgress.Encounter.GATE));
+		encounters.put("coast", () -> new CoastTrailGuard(
+				TrailCreatureVariants.create("rabuś wybrzeża"), CoastTrailProgress.Encounter.BEACH));
+		encounters.put("salt", () -> new SaltMineGuard(
+				TrailCreatureVariants.create("solny szlam"), SaltMineProgress.Encounter.SEEP));
+		encounters.put("dragon", () -> new DragonTrailGuard(
+				TrailCreatureVariants.create("strażnik łowców jaj"), DragonTrailProgress.Encounter.CAPTOR));
+		encounters.put("bell", () -> new BellTrailGuard(
+				TrailCreatureVariants.create("strażnik milczącego dzwonu"), BellTrailProgress.Encounter.WARDEN));
+		encounters.put("radan", () -> new RadanDungeonScene(PlayerTestHelper.createPlayer("loot-owner"),
+				new StendhalRPZone("loot-scene", 40, 28)).new Fighter(
+						TrailCreatureVariants.create("człowiek Radana"), 1));
+		return encounters;
+	}
+
+	@Test
+	public void scriptedFightsLeaveNoCarriedOrGeneratedLootDuringMineTown() throws Exception {
+		for (final Map.Entry<String, Supplier<Creature>> encounter : lootlessEncounters().entrySet()) {
+			assertNoLoot(encounter.getKey(), encounter.getValue());
+		}
+	}
+
+	private void assertNoLoot(final String encounter, final Supplier<Creature> factory) throws Exception {
+		String previous = System.getProperty("stendhal.minetown");
+		try {
+			System.setProperty("stendhal.minetown", "true");
+			final Creature guard = factory.get();
+			guard.addDropItem(
+					SingletonRepository.getEntityManager().getItem("miecz"));
+			guard.addDropItem("money", 100.0, 10);
+			Corpse corpse = new Corpse(guard, "loot-owner");
+			Method drop = Creature.class.getDeclaredMethod("dropItemsOn",
+					Corpse.class);
+			drop.setAccessible(true);
+			drop.invoke(guard, corpse);
+			assertEquals(encounter, 0, corpse.size());
+		} finally {
+			if (previous == null) {
+				System.clearProperty("stendhal.minetown");
+			} else {
+				System.setProperty("stendhal.minetown", previous);
+			}
+		}
 	}
 }

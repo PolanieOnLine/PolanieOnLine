@@ -3,9 +3,11 @@
  ***************************************************************************/
 package games.stendhal.server.core.rule.rarity;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -17,6 +19,7 @@ import org.junit.Test;
 
 import games.stendhal.server.core.rule.damage.CriticalHitService;
 import games.stendhal.server.core.rule.damage.EquipmentStatusResistanceService;
+import games.stendhal.server.core.rule.damage.WeaponAffixCombatService;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.StatusResistantItem;
 import games.stendhal.server.entity.status.StatusType;
@@ -168,5 +171,183 @@ public class EquipmentAffixServiceTest {
 			final double maximum) {
 		assertTrue("Expected " + value + " >= " + minimum, value >= minimum);
 		assertTrue("Expected " + value + " <= " + maximum, value <= maximum);
+	}
+
+	@Test
+	public void flatDefenseRemainsLegacyButIsNoLongerInRandomRegistry() {
+		assertNull(ItemAffixRegistry.getInstance().get(
+				EquipmentAffixService.FLAT_DEFENSE_BONUS_ATTRIBUTE));
+		assertNotNull(ItemAffixRegistry.getInstance().get(
+				EquipmentAffixService.SPIKED_PLATING_ATTRIBUTE));
+		assertNotNull(ItemAffixRegistry.getInstance().get(
+				EquipmentAffixService.HUNTER_MARK_ATTRIBUTE));
+		assertNotNull(ItemAffixRegistry.getInstance().get(
+				EquipmentAffixService.GIANT_SLAYER_ATTRIBUTE));
+	}
+
+	@Test
+	public void spikedPlatingRollsTwentyToThirtyPercentOnlyOnBodyArmorAndShields() {
+		final Item armour = item("armor", 100);
+		final Item shield = item("shield", 100);
+		final Item helmet = item("helmet", 100);
+
+		assertTrue(EquipmentAffixService.applySpikedPlating(armour,
+				new Random(7L)));
+		assertTrue(EquipmentAffixService.applySpikedPlating(shield,
+				new Random(11L)));
+		assertBetween(armour.getDouble(EquipmentAffixService.SPIKED_PLATING_ATTRIBUTE),
+				0.20, 0.30);
+		assertBetween(shield.getDouble(EquipmentAffixService.SPIKED_PLATING_ATTRIBUTE),
+				0.20, 0.30);
+		assertFalse(EquipmentAffixService.applySpikedPlating(helmet,
+				new Random(13L)));
+	}
+
+	@Test
+	public void hunterMarkAndGiantSlayerAreArmorAffixesNotJewelleryAffixes() {
+		final Item helmet = item("helmet", 20);
+		final Item ring = item("ring", 0);
+
+		assertTrue(EquipmentAffixService.applyHunterMark(helmet,
+				new Random(17L)));
+		assertTrue(helmet.has(EquipmentAffixService.HUNTER_MARK_ATTRIBUTE));
+		assertFalse(EquipmentAffixService.applyHunterMark(ring,
+				new Random(19L)));
+
+		final Item boots = item("boots", 20);
+		assertTrue(EquipmentAffixService.applyGiantSlayer(boots,
+				new Random(23L)));
+		assertTrue(boots.has(EquipmentAffixService.GIANT_SLAYER_ATTRIBUTE));
+		assertFalse(EquipmentAffixService.applyGiantSlayer(ring,
+				new Random(29L)));
+	}
+
+	@Test
+	public void bastionStoresExactBonusAndMaterializesDefense() {
+		final Item armor = item("armor", "def", 100);
+
+		assertTrue(LegendaryEquipmentAffixService.applyBastion(
+				armor, new Random(7L)));
+
+		final int bonus = armor.getInt(
+				LegendaryEquipmentAffixService.BASTION_BONUS_ATTRIBUTE);
+		assertTrue(bonus >= 20 && bonus <= 30);
+		assertEquals(100 + bonus, armor.getInt("def"));
+	}
+
+	@Test
+	public void bastionCannotBeAppliedTwice() {
+		final Item armor = item("armor", "def", 100);
+		assertTrue(LegendaryEquipmentAffixService.applyBastion(
+				armor, new Random(1L)));
+		assertFalse(LegendaryEquipmentAffixService.applyBastion(
+				armor, new Random(2L)));
+	}
+
+	@Test
+	public void relicPowerStoresExactBonusAndMaterializesAttack() {
+		final Item ring = item("ring", "atk", 3);
+
+		assertTrue(LegendaryEquipmentAffixService.applyRelicPower(
+				ring, new Random(11L)));
+
+		final int bonus = ring.getInt(
+				LegendaryEquipmentAffixService.RELIC_POWER_ATTRIBUTE);
+		assertTrue(bonus >= 4 && bonus <= 7);
+		assertEquals(3 + bonus, ring.getInt("atk"));
+	}
+
+	@Test
+	public void armourLegendaryMarkersMaterializeWithoutChangingBaseStats() {
+		final Item ironWill = item("armor", "def", 50);
+		final Item unyielding = item("helmet", "def", 20);
+
+		assertTrue(LegendaryEquipmentAffixService.applyIronWill(
+				ironWill, new Random(1L)));
+		assertTrue(ironWill.has(LegendaryEquipmentAffixService.IRON_WILL_ATTRIBUTE));
+		assertEquals(50, ironWill.getInt("def"));
+
+		assertTrue(LegendaryEquipmentAffixService.applyUnyieldingProtection(
+				unyielding, new Random(2L)));
+		assertTrue(unyielding.has(
+				LegendaryEquipmentAffixService.UNYIELDING_PROTECTION_ATTRIBUTE));
+		assertEquals(20, unyielding.getInt("def"));
+	}
+
+	@Test
+	public void accessoryLegendaryMarkersMaterializeWithoutChangingBaseStats() {
+		final Item heroEye = item("ring", "atk", 3);
+		final Item guardianSeal = item("necklace", "def", 2);
+
+		assertTrue(LegendaryEquipmentAffixService.applyHeroEye(
+				heroEye, new Random(3L)));
+		assertTrue(heroEye.has(LegendaryEquipmentAffixService.HERO_EYE_ATTRIBUTE));
+		assertEquals(3, heroEye.getInt("atk"));
+
+		assertTrue(LegendaryEquipmentAffixService.applyGuardianSeal(
+				guardianSeal, new Random(4L)));
+		assertTrue(guardianSeal.has(
+				LegendaryEquipmentAffixService.GUARDIAN_SEAL_ATTRIBUTE));
+		assertEquals(2, guardianSeal.getInt("def"));
+	}
+
+	@Test
+	public void legendaryEquipmentSignaturesRespectItemFamilies() {
+		final Item ring = item("ring", "def", 5);
+		final Item armor = item("armor", "atk", 5);
+		assertFalse(LegendaryEquipmentAffixService.isBastionEligible(ring));
+		assertFalse(LegendaryEquipmentAffixService.isIronWillEligible(ring));
+		assertFalse(LegendaryEquipmentAffixService.isUnyieldingProtectionEligible(ring));
+		assertFalse(LegendaryEquipmentAffixService.isRelicPowerEligible(armor));
+		assertFalse(LegendaryEquipmentAffixService.isHeroEyeEligible(armor));
+		assertFalse(LegendaryEquipmentAffixService.isGuardianSealEligible(armor));
+	}
+
+	private Item item(final String itemClass, final String attribute,
+			final int value) {
+		final Map<String, String> attributes = new HashMap<String, String>();
+		attributes.put(attribute, Integer.toString(value));
+		return new Item("legendary equipment test", itemClass, "test", attributes);
+	}
+
+	@Test
+	public void mercilessReachAddsExactlyOneTileToWhipRange() {
+		final Item whip = weapon("whip", 1);
+
+		assertTrue(LegendaryWeaponAffixService.applyMercilessReach(
+				whip, new Random(1L)));
+
+		assertEquals(2, whip.getRange());
+		assertTrue(whip.has(
+				WeaponAffixCombatService.LEGENDARY_MERCILESS_REACH_ATTRIBUTE));
+	}
+
+	@Test
+	public void mercilessReachCannotBeAppliedTwice() {
+		final Item whip = weapon("whip", 1);
+		assertTrue(LegendaryWeaponAffixService.applyMercilessReach(
+				whip, new Random(1L)));
+		assertFalse(LegendaryWeaponAffixService.applyMercilessReach(
+				whip, new Random(2L)));
+		assertEquals(2, whip.getRange());
+	}
+
+	@Test
+	public void mercilessReachRejectsNonWhips() {
+		final Item sword = weapon("sword", 1);
+
+		assertFalse(LegendaryWeaponAffixService.applyMercilessReach(
+				sword, new Random(1L)));
+		assertEquals(1, sword.getRange());
+		assertFalse(sword.has(
+				WeaponAffixCombatService.LEGENDARY_MERCILESS_REACH_ATTRIBUTE));
+	}
+
+	private Item weapon(final String itemClass, final int range) {
+		final Map<String, String> attributes = new HashMap<String, String>();
+		attributes.put("atk", "20");
+		attributes.put("rate", "5");
+		attributes.put("range", Integer.toString(range));
+		return new Item("legendary reach test", itemClass, "test", attributes);
 	}
 }
