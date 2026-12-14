@@ -196,7 +196,7 @@ public class InternalManagedWindow extends InternalWindow implements ManagedWind
 	/**
 	 * End dragging the window.
 	 */
-	private void endDrag() {
+	void endDrag() {
 		dragStart = null;
 		for (WindowDragListener listener : dragListeners) {
 			listener.endDrag(this);

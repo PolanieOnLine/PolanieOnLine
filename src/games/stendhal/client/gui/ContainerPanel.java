@@ -16,6 +16,7 @@ import java.awt.Dimension;
 import java.awt.LayoutManager;
 import java.awt.Point;
 import java.awt.Transparency;
+import java.awt.event.HierarchyEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -47,11 +48,6 @@ class ContainerPanel extends JScrollPane implements Inspector, InternalManagedWi
 
 	/** The actual content panel. */
 	private final PhantomLayoutPanel panel;
-	/**
-	 * Temporary position of a dragged internal window in the content panel.
-	 */
-	private int draggedPosition;
-
 	/**
 	 * Create a ContainerPanel.
 	 */
@@ -100,6 +96,12 @@ class ContainerPanel extends JScrollPane implements Inspector, InternalManagedWi
 		if (child instanceof InternalManagedWindow) {
 			InternalManagedWindow window = (InternalManagedWindow) child;
 			window.addWindowDragListener(this);
+			window.addHierarchyListener(event -> {
+				if (panel.hidden == window && !window.isShowing()
+						&& (event.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
+					finishDrag();
+				}
+			});
 			position = findWindowPosition(window.getName());
 		}
 
@@ -271,38 +273,70 @@ class ContainerPanel extends JScrollPane implements Inspector, InternalManagedWi
 
 	@Override
 	public void windowDragged(Component component, Point point) {
+		if (panel.hidden != component) {
+			return;
+		}
+		Component phantom = panel.getPhantom();
+		int position = panel.getComponentZOrder(phantom);
+		int target = position;
 		int centerY = point.y + component.getHeight() / 2;
-		for (int i = 0; i < panel.getComponentCount(); i++) {
-			Component tmp = panel.getComponent(i);
-			if (tmp != component && tmp != panel.getPhantom()) {
-				if ((draggedPosition < i) && (centerY > componentYCenter(tmp))) {
-					draggedPosition = i;
-					panel.setComponentZOrder(panel.getPhantom(), draggedPosition);
-					panel.revalidate();
-					break;
-				} else if ((draggedPosition >= i) && (centerY < componentYCenter(tmp))) {
-					draggedPosition = i;
-					panel.setComponentZOrder(panel.getPhantom(), draggedPosition);
-					panel.revalidate();
-					break;
-				}
+		// The dragged window is in front, at index 0.
+		for (int i = 1; i < panel.getComponentCount(); i++) {
+			Component sibling = panel.getComponent(i);
+			if (sibling == phantom || !sibling.isVisible()) {
+				continue;
 			}
+			int siblingCenter = componentYCenter(sibling);
+			if (centerY < siblingCenter) {
+				if (i < position) {
+					target = i;
+				}
+				break;
+			}
+			if (i > position && centerY > siblingCenter) {
+				target = i;
+			}
+		}
+		if (target != position) {
+			panel.setComponentZOrder(phantom, target);
+			panel.revalidate();
 		}
 	}
 
 	@Override
 	public void startDrag(Component component) {
-		draggedPosition = panel.getComponentZOrder(component);
+		if (component.getParent() != panel || component == panel.hidden) {
+			return;
+		}
+		finishDrag();
 		panel.hideComponent(component);
 		panel.setComponentZOrder(component, 0);
+		panel.revalidate();
+	}
+
+	/** Finish reordering when the client no longer receives the mouse gesture. */
+	void finishDrag() {
+		Component component = panel.hidden;
+		if (component instanceof InternalManagedWindow) {
+			((InternalManagedWindow) component).endDrag();
+		} else if (component != null) {
+			endDrag(component);
+		}
 	}
 
 	@Override
 	public void endDrag(Component component) {
-		panel.setComponentZOrder(component, draggedPosition);
+		if (panel.hidden != component) {
+			return;
+		}
+		boolean attached = component.getParent() == panel;
+		if (attached) {
+			panel.setComponentZOrder(component, panel.getComponentZOrder(panel.getPhantom()));
+		}
 		panel.revealComponent();
 		panel.revalidate();
-		if (component instanceof ManagedWindow) {
+		panel.repaint();
+		if (attached && component instanceof ManagedWindow) {
 			checkWindowOrder(((ManagedWindow) component).getName());
 		}
 	}
@@ -317,11 +351,11 @@ class ContainerPanel extends JScrollPane implements Inspector, InternalManagedWi
 		 * Currently hidden component, or <code>null</code> if nothing is
 		 * hidden.
 		 */
-		Component hidden;
+		private Component hidden;
 		/**
 		 * The phantom component, or <code>null</code> if nothing is hidden.
 		 */
-		PhantomComponent phantom;
+		private PhantomComponent phantom;
 
 		/**
 		 * Hide a specific component in {@link #getComponents} and present a
@@ -398,7 +432,7 @@ class ContainerPanel extends JScrollPane implements Inspector, InternalManagedWi
 
 		@Override
 		public Dimension getMaximumSize() {
-			return component.getMinimumSize();
+			return component.getMaximumSize();
 		}
 	}
 }

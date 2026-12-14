@@ -562,6 +562,7 @@ class SwingClientGUI implements J2DClientGUI {
 		frame.addWindowFocusListener(new WindowAdapter() {
 			@Override
 			public void windowLostFocus(WindowEvent e) {
+				containerPanel.finishDrag();
 				/* Stops player movement via keypress when focus is lost.
 				 *
 				 * FIXME: When focus is regained, direction key must be

@@ -12,14 +12,19 @@
  ***************************************************************************/
 package games.stendhal.client.gui;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Point;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -27,6 +32,61 @@ import org.junit.Test;
 import games.stendhal.client.util.UserInterfaceTestHelper;
 
 public class InternalWindowTest {
+	@Test
+	public void interruptedSidebarDragDoesNotLeaveAnEmptyPanel() throws Exception {
+		SwingUtilities.invokeAndWait(() -> {
+			final ContainerPanel sidebar = new ContainerPanel();
+			sidebar.setAnimated(false);
+			final JPanel bag = new JPanel();
+			final JPanel character = new JPanel();
+			final JPanel keyring = new JPanel();
+			sidebar.addRepaintable(bag);
+			sidebar.addRepaintable(character);
+			sidebar.addRepaintable(keyring);
+			final Container contents = (Container) sidebar.getViewport().getView();
+			final Dimension originalSize = contents.getPreferredSize();
+
+			sidebar.startDrag(character);
+			sidebar.startDrag(keyring);
+			assertEquals(4, contents.getComponentCount());
+			sidebar.endDrag(character);
+			sidebar.endDrag(keyring);
+
+			assertArrayEquals(new Component[] { bag, character, keyring }, contents.getComponents());
+			assertEquals(originalSize, contents.getPreferredSize());
+		});
+	}
+
+	@Test
+	public void sidebarPanelsStayAdjacentAfterMovingPastHiddenPanels() throws Exception {
+		SwingUtilities.invokeAndWait(() -> {
+			final ContainerPanel sidebar = new ContainerPanel();
+			sidebar.setAnimated(false);
+			final JPanel bag = new JPanel();
+			final JPanel character = new JPanel();
+			final JPanel hidden = new JPanel();
+			final JPanel keyring = new JPanel();
+			sidebar.addRepaintable(bag);
+			sidebar.addRepaintable(character);
+			sidebar.addRepaintable(hidden);
+			sidebar.addRepaintable(keyring);
+			final Container contents = (Container) sidebar.getViewport().getView();
+			contents.setSize(contents.getPreferredSize());
+			contents.doLayout();
+			hidden.setVisible(false);
+			contents.invalidate();
+			contents.doLayout();
+
+			sidebar.startDrag(bag);
+			sidebar.windowDragged(bag, new Point(0, keyring.getY() + keyring.getHeight()));
+			sidebar.endDrag(bag);
+			contents.doLayout();
+			assertArrayEquals(new Component[] { character, hidden, keyring, bag }, contents.getComponents());
+			assertEquals(character.getY() + character.getHeight(), keyring.getY());
+			assertEquals(keyring.getY() + keyring.getHeight(), bag.getY());
+		});
+	}
+
 	@Test
 	public void longLootTitlesCanExpandBeyondTheSlotGrid() {
 		final InternalWindow window = new InternalWindow("corpse");
