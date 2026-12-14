@@ -21,8 +21,8 @@ import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.Corpse;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.util.Area;
-import games.stendhal.server.maps.MockStendlRPWorld;
 import utilities.PlayerTestHelper;
+import utilities.QuestHelper;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -33,8 +33,8 @@ import utilities.RPClass.CreatureTestHelper;
 
 public class ChallengeArenaCreatureSpawnerTest {
 	@BeforeClass
-	public static void setUpBeforeClass() {
-		MockStendlRPWorld.get();
+	public static void setUpBeforeClass() throws Exception {
+		QuestHelper.setUpBeforeClass();
 		CreatureTestHelper.generateRPClasses();
 	}
 

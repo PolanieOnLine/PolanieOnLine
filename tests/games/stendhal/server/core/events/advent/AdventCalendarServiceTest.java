@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 - PolanieOnLine; GPL version 2 or later. */
 package games.stendhal.server.core.events.advent;
 
 import static org.junit.Assert.assertEquals;
@@ -14,7 +15,9 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import games.stendhal.common.AdventCalendarAccess;
 import games.stendhal.common.AdventCalendarLayout;
+import games.stendhal.common.Translation;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.db.AdventCalendarDAO;
 import games.stendhal.server.core.events.advent.AdventCalendarService.AccountState;
@@ -23,11 +26,38 @@ import games.stendhal.server.core.events.seasonal.SeasonalEventType;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.events.AdventCalendarEvent;
 import utilities.PlayerTestHelper;
 import utilities.RPClass.ItemTestHelper;
 
 public class AdventCalendarServiceTest {
+	private static final String CHRISTMAS = SeasonalEventType.CHRISTMAS.getProperty();
+	private static final String DEBUG = "stendhal.advent.debug";
+
 	private String previousChristmas;
+	private String previousDebug;
+
+	@Before
+	public void setUpProperties() {
+		previousChristmas = System.getProperty(CHRISTMAS);
+		previousDebug = System.getProperty(DEBUG);
+		System.setProperty(CHRISTMAS, "true");
+		System.clearProperty(DEBUG);
+	}
+
+	@After
+	public void restoreProperties() {
+		restoreProperty(CHRISTMAS, previousChristmas);
+		restoreProperty(DEBUG, previousDebug);
+	}
+
+	private static void restoreProperty(final String property, final String value) {
+		if (value == null) {
+			System.clearProperty(property);
+		} else {
+			System.setProperty(property, value);
+		}
+	}
 
 	@Test
 	public void januaryBlocksEveryCommandBeforeLoadingTheAccountEvenWhenChristmasIsStillEnabled() throws Exception {
@@ -49,14 +79,14 @@ public class AdventCalendarServiceTest {
 		final AdventCalendarService january = new AdventCalendarService(
 				Clock.fixed(Instant.parse("2026-12-31T23:00:00Z"), ZoneOffset.UTC), null, null);
 		december.updateAvailability(player);
-		assertTrue(games.stendhal.common.AdventCalendarAccess.isAvailable(player));
+		assertTrue(AdventCalendarAccess.isAvailable(player));
 		january.updateAvailability(player);
-		assertFalse(games.stendhal.common.AdventCalendarAccess.isAvailable(player));
+		assertFalse(AdventCalendarAccess.isAvailable(player));
 		december.updateAvailability(player);
-		assertTrue(games.stendhal.common.AdventCalendarAccess.isAvailable(player));
-		System.clearProperty(SeasonalEventType.CHRISTMAS.getProperty());
+		assertTrue(AdventCalendarAccess.isAvailable(player));
+		System.clearProperty(CHRISTMAS);
 		december.updateAvailability(player);
-		assertFalse(games.stendhal.common.AdventCalendarAccess.isAvailable(player));
+		assertFalse(AdventCalendarAccess.isAvailable(player));
 	}
 
 	@Test
@@ -147,30 +177,11 @@ public class AdventCalendarServiceTest {
 		return stone;
 	}
 
-	@Before
-	public void enableChristmas() {
-		previousChristmas = System.getProperty(SeasonalEventType.CHRISTMAS.getProperty());
-		System.setProperty(SeasonalEventType.CHRISTMAS.getProperty(), "true");
-	}
-
-	@After
-	public void restoreChristmas() {
-		final String property = SeasonalEventType.CHRISTMAS.getProperty();
-		if (previousChristmas == null) {
-			System.clearProperty(property);
-		} else {
-			System.setProperty(property, previousChristmas);
-		}
-	}
-
 	@Test
 	public void followsServerChristmasToggleWithoutRestartAndRejectsDirectClaims() throws Exception {
-		final AdventCalendarService service = new AdventCalendarService(
-				Clock.fixed(Instant.parse("2026-12-10T12:00:00Z"), ZoneOffset.UTC),
-				(player, year) -> new AccountState(42, 0), day -> Collections.singletonList(coins(5000)));
+		final AdventCalendarService service = calendarWithCoins("2026-12-10T12:00:00Z");
 		final Player player = PlayerTestHelper.createPlayer("advent_xmas");
-		final String property = SeasonalEventType.CHRISTMAS.getProperty();
-		System.clearProperty(property);
+		System.clearProperty(CHRISTMAS);
 		for (final String command : new String[] {"open", "refresh", "claim", "view"}) {
 			final Result result = service.process(player, command, 10);
 			assertEquals("inactive", result.status);
@@ -179,12 +190,12 @@ public class AdventCalendarServiceTest {
 		}
 		assertEquals(0, player.getNumberOfEquipped("money"));
 		assertFalse(player.hasQuest(AdventCalendarDAO.QUEST_SLOT));
-		System.setProperty(property, "true");
+		System.setProperty(CHRISTMAS, "true");
 		assertEquals("received", service.process(player, "claim", 10).status);
-		System.clearProperty(property);
+		System.clearProperty(CHRISTMAS);
 		assertEquals("inactive", service.process(player, "claim", 9).status);
 		assertEquals(5000, player.getNumberOfEquipped("money"));
-		System.setProperty(property, "true");
+		System.setProperty(CHRISTMAS, "true");
 		assertEquals("claimed", service.process(player, "claim", 10).status);
 	}
 
@@ -297,4 +308,138 @@ public class AdventCalendarServiceTest {
 		}
 	}
 
+	@Test
+	public void explicitlyEnabledAdminCanOpenAllDoorsOutsideChristmasWithoutChangingRealDate() throws Exception {
+		System.setProperty(DEBUG, "true");
+		System.clearProperty(CHRISTMAS);
+		final Player admin = playerWithAdminLevel("advent_debug_admin", 35);
+		final AdventCalendarService service = calendarWithCoins("2026-11-15T12:00:00Z");
+		final Result opened = service.process(admin, "open", 0);
+		assertEquals("ok", opened.status);
+		assertEquals("2026-11-15", opened.date.toString());
+		assertTrue(opened.message, opened.message.contains("Tryb testowy"));
+		final AdventCalendarEvent event = new AdventCalendarEvent(opened, "debug-open");
+		assertEquals(Collections.nCopies(24, "available"), event.getList("states"));
+		assertEquals(0, event.getInt("today"));
+		assertFalse(event.has("reward_names"));
+		assertEquals(0, service.process(admin, "view", 24).revealedDay);
+		assertEquals("received", service.process(admin, "claim", 1).status);
+		assertEquals("received", service.process(admin, "claim", 24).status);
+		assertEquals(10000, admin.getNumberOfEquipped("money"));
+		final AdventCalendarEvent refreshed = new AdventCalendarEvent(service.process(admin, "refresh", 0), "debug-refresh");
+		assertEquals("claimed", refreshed.getList("states").get(0));
+		assertEquals("claimed", refreshed.getList("states").get(23));
+		assertEquals("available", refreshed.getList("states").get(12));
+	}
+
+	@Test
+	public void adminStillNeedsAnExplicitTrueFlag() throws Exception {
+		final Player admin = playerWithAdminLevel("advent_debug_off", 5000);
+		final AdventCalendarService service = calendarWithCoins("2026-11-15T12:00:00Z");
+		for (final String value : new String[] { null, "false", "1", "" }) {
+			restoreProperty(DEBUG, value);
+			System.clearProperty(CHRISTMAS);
+			assertEquals("inactive", service.process(admin, "claim", 24).status);
+			System.setProperty(CHRISTMAS, "true");
+			assertEquals("inactive", service.process(admin, "claim", 24).status);
+		}
+		assertEquals(0, admin.getNumberOfEquipped("money"));
+	}
+
+	@Test
+	public void debugDoesNotUnlockDatesOrSeasonForOrdinaryPlayersOrSupportStaff() throws Exception {
+		System.setProperty(DEBUG, "true");
+		for (final int level : new int[] {0, 1, 34}) {
+			final Player player = playerWithAdminLevel("advent_debug_player_" + level, level);
+			final AdventCalendarService november = calendarWithCoins("2026-11-15T12:00:00Z");
+			System.clearProperty(CHRISTMAS);
+			assertEquals("inactive", november.process(player, "claim", 24).status);
+			System.setProperty(CHRISTMAS, "true");
+			final Result opened = november.process(player, "open", 0);
+			assertFalse(opened.message.contains("Tryb testowy"));
+			assertEquals(Collections.nCopies(24, "inactive"), new AdventCalendarEvent(opened, "normal-open").getList("states"));
+			assertEquals("inactive", november.process(player, "claim", 24).status);
+			final AdventCalendarService december = calendarWithCoins("2026-12-10T12:00:00Z");
+			assertEquals("expired", december.process(player, "claim", 6).status);
+			assertEquals("future", december.process(player, "claim", 11).status);
+			assertEquals(0, player.getNumberOfEquipped("money"));
+			assertFalse(player.hasQuest(AdventCalendarDAO.QUEST_SLOT));
+		}
+	}
+
+	@Test
+	public void adminCanAlsoTestExpiredAndFutureDecemberDoors() throws Exception {
+		System.setProperty(DEBUG, "true");
+		System.clearProperty(CHRISTMAS);
+		final Player admin = playerWithAdminLevel("advent_debug_december", 35);
+		final AdventCalendarService service = calendarWithCoins("2026-12-10T12:00:00Z");
+		assertEquals("received", service.process(admin, "claim", 1).status);
+		assertEquals("received", service.process(admin, "claim", 24).status);
+	}
+
+	@Test
+	public void debugDoesNotBypassAccountClaimsOrResetThemWhenDisabled() throws Exception {
+		System.setProperty(DEBUG, "true");
+		final AdventCalendarService service = calendarWithCoins("2026-12-24T12:00:00Z");
+		System.clearProperty(CHRISTMAS);
+		final Player first = playerWithAdminLevel("advent_debug_first", 35);
+		final Player second = playerWithAdminLevel("advent_debug_second", 5000);
+		assertEquals("received", service.process(first, "claim", 24).status);
+		assertEquals("claimed", service.process(first, "claim", 24).status);
+		assertEquals("claimed", service.process(second, "claim", 24).status);
+		System.clearProperty(DEBUG);
+		System.setProperty(CHRISTMAS, "true");
+		assertEquals("claimed", service.process(first, "claim", 24).status);
+		assertEquals("claimed", service.process(second, "claim", 24).status);
+		assertEquals(5000, first.getNumberOfEquipped("money"));
+		assertEquals(0, second.getNumberOfEquipped("money"));
+	}
+
+	@Test
+	public void invalidAndFullBagClaimsStayBlockedInDebug() throws Exception {
+		System.setProperty(DEBUG, "true");
+		System.clearProperty(CHRISTMAS);
+		final Player admin = playerWithAdminLevel("advent_debug_full", 35);
+		final AdventCalendarService service = calendarWithCoins("2026-11-15T12:00:00Z");
+		for (final int day : new int[] {Integer.MIN_VALUE, -1, 0, 25, Integer.MAX_VALUE}) {
+			final Result invalid = service.process(admin, "claim", day);
+			assertEquals("invalid", invalid.status);
+			assertEquals(0, invalid.revealedDay);
+		}
+		fillBackpack(admin);
+		final Result full = service.process(admin, "claim", 24);
+		assertEquals("no_space", full.status);
+		assertEquals(0, full.revealedDay);
+		assertEquals(0, full.mask);
+		assertFalse(admin.hasQuest(AdventCalendarDAO.QUEST_SLOT));
+		admin.getSlot("bag").remove(admin.getSlot("bag").getFirst().getID());
+		assertEquals("received", service.process(admin, "claim", 24).status);
+	}
+
+	@Test
+	public void debugMessagesTranslateBothTheNoticeAndNormalCalendarMessage() throws Exception {
+		System.setProperty(DEBUG, "true");
+		System.clearProperty(CHRISTMAS);
+		final Player admin = playerWithAdminLevel("advent_debug_translated", 35);
+		final AdventCalendarService service = calendarWithCoins("2026-11-15T12:00:00Z");
+		final Result opened = service.process(admin, "open", 0);
+		assertEquals("Administrator test mode. You can open any door. Gifts can only be collected once per account.",
+				Translation.getText("en", opened.message));
+		assertEquals("Modo de prueba del administrador. Puedes abrir cualquier casilla. Los regalos solo se pueden recoger una vez por cuenta.",
+				Translation.getText("es", opened.message));
+		final Result claimed = service.process(admin, "claim", 24);
+		assertEquals("Administrator test mode. Your Christmas gift has been added to your backpack.",
+				Translation.getText("en", claimed.message));
+	}
+
+	private Player playerWithAdminLevel(final String name, final int level) {
+		final Player player = PlayerTestHelper.createPlayer(name);
+		player.put("adminlevel", level);
+		return player;
+	}
+
+	private AdventCalendarService calendarWithCoins(final String instant) {
+		return new AdventCalendarService(Clock.fixed(Instant.parse(instant), ZoneOffset.UTC),
+				(owner, year) -> new AccountState(42, 0), day -> Collections.singletonList(coins(5000)));
+	}
 }

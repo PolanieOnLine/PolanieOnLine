@@ -3,14 +3,25 @@
  ***************************************************************************/
 package games.stendhal.client.gui;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertEquals;
 
+import java.lang.reflect.Field;
+import java.util.Properties;
+
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
+import games.stendhal.client.ClientLanguage;
+import games.stendhal.client.entity.factory.EntityFactory;
+import games.stendhal.client.gui.wt.core.WtWindowManager;
 import games.stendhal.common.constants.ItemTooltip;
+import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.events.AffixRerollEvent;
 import marauroa.common.game.RPObject;
+import utilities.PlayerTestHelper;
 import utilities.RPClass.ItemTestHelper;
 
 public class LegendaryAffixPresentationTest {
@@ -107,18 +118,18 @@ public class LegendaryAffixPresentationTest {
 		}
 	}
 
-	private java.lang.reflect.Field preferences;
+	private Field preferences;
 	private Object previousPreferences;
-	@org.junit.Before public void isolatePolishLanguage() throws Exception {
-		preferences = games.stendhal.client.gui.wt.core.WtWindowManager.class.getDeclaredField("properties");
+	@Before public void isolatePolishLanguage() throws Exception {
+		preferences = WtWindowManager.class.getDeclaredField("properties");
 		preferences.setAccessible(true);
-		previousPreferences = preferences.get(games.stendhal.client.gui.wt.core.WtWindowManager.getInstance());
-		java.util.Properties values = new java.util.Properties();
-		values.setProperty("config." + games.stendhal.client.ClientLanguage.PROPERTY, "pl");
-		preferences.set(games.stendhal.client.gui.wt.core.WtWindowManager.getInstance(), values);
+		previousPreferences = preferences.get(WtWindowManager.getInstance());
+		Properties values = new Properties();
+		values.setProperty("config." + ClientLanguage.PROPERTY, "pl");
+		preferences.set(WtWindowManager.getInstance(), values);
 	}
-	@org.junit.After public void restoreLanguage() throws Exception {
-		preferences.set(games.stendhal.client.gui.wt.core.WtWindowManager.getInstance(), previousPreferences);
+	@After public void restoreLanguage() throws Exception {
+		preferences.set(WtWindowManager.getInstance(), previousPreferences);
 	}
 	@Test
 	public void deepWoundsUsesPolishOrangeTextCreamNumbersAndNoDiamond() {
@@ -242,5 +253,133 @@ public class LegendaryAffixPresentationTest {
 
 	private void put(final RPObject object, final String key, final String value) {
 		object.put(ItemTooltip.ATTRIBUTE, key, value);
+	}
+
+	private static final String[][] AFFIXES = {
+		{"kill_recovery", "75", "Zawziętość: Po zabiciu potwora odzyskujesz 75 PZ; łącznie maksymalnie 200 PZ."},
+		{"potion_conservation", "0.07", "Przezorność: 7% szansy, że użycie eliksiru leczącego go nie zużyje; łącznie maksymalnie 20%."},
+		{"single_combat_bonus", "0.04", "Przewaga: Podczas walki z dokładnie jednym potworem zadajesz o 4% więcej obrażeń; łącznie maksymalnie 10%."},
+		{"coin_bonus", "0.06", "Łupieżca: Zyskujesz o 6% więcej pieniędzy z pokonanych potworów; łącznie maksymalnie 15%."},
+		{"durability_conservation", "0.15", "Dbałość: 15% szansy na uniknięcie zużycia wytrzymałości broni."}
+	};
+
+	@Test public void ordinaryUtilityRowsPrecedeLegendaryAndRetainTheirOwnMarker() {
+		for (final String[] selected : AFFIXES) {
+			final RPObject item = item();
+			item.put(ItemTooltip.ATTRIBUTE, ItemTooltip.REROLLED_AFFIX, selected[0]);
+			item.put(ItemTooltip.ATTRIBUTE, ItemTooltip.LEGENDARY_TENACITY, "1");
+			final String html = LegendaryAffixPresentation.build(item);
+			final String text = html.replaceAll("<[^>]*>", "");
+			for (final String[] affix : AFFIXES) {
+				assertTrue(text, text.contains(affix[2]));
+				assertTrue(html, html.indexOf(affix[2].substring(0, affix[2].indexOf(':')))
+						< html.indexOf("color='#f28c28'"));
+			}
+			assertEquals(1, html.split("affix_rerolled", -1).length - 1);
+			assertTrue(html, html.substring(html.lastIndexOf("<tr>", html.indexOf("affix_rerolled")))
+					.startsWith("<tr><td valign='top'><font size='-1'><img"));
+			final String markedRow = html.substring(html.indexOf("affix_rerolled"),
+					html.indexOf("</tr>", html.indexOf("affix_rerolled")));
+			assertTrue(markedRow, markedRow.contains(selected[2].substring(0, selected[2].indexOf(':'))));
+			assertFalse(markedRow, markedRow.contains("&#9670;"));
+		}
+	}
+
+	@Test public void polishRerollLabelsMatchTooltipDescriptionsAndUnits() {
+		final Player player = PlayerTestHelper.createPlayer("utility labels");
+		final String html = LegendaryAffixPresentation.build(item());
+		final String text = html.replaceAll("<[^>]*>", "");
+		for (final String[] affix : AFFIXES) {
+			final String label = AffixRerollEvent.label(player, affix[0], affix[1]);
+			assertEquals(affix[2], label);
+			assertTrue(text, text.contains(label));
+			assertTrue(AffixRerollPresentation.listLabelHtml(label, false, 280, false),
+					AffixRerollPresentation.listLabelHtml(label, false, 280, false)
+						.replaceAll("<[^>]*>", "").contains(label));
+			assertTrue(AffixRerollPresentation.offerLabelHtml(label, 268, false)
+					.replaceAll("<[^>]*>", "").contains(label));
+		}
+	}
+
+	@Test public void translatedRerollLabelsMatchTranslatedTooltips() {
+		final Player player = PlayerTestHelper.createPlayer("translated utility labels");
+		for (final String language : new String[] {"en", "es"}) {
+			player.put("language", language);
+			WtWindowManager.getInstance().setProperty(ClientLanguage.PROPERTY, language);
+			final String text = LegendaryAffixPresentation.build(item()).replaceAll("<[^>]*>", "");
+			for (final String[] affix : AFFIXES) {
+				final String label = AffixRerollEvent.label(player, affix[0], affix[1]);
+				assertTrue(text, text.contains(label));
+				assertFalse(label, label.contains(affix[2].substring(0, affix[2].indexOf(':'))));
+			}
+			assertTrue(text, text.contains("75 " + ("en".equals(language) ? "HP" : "PV")));
+			assertTrue(text, text.contains("7%") && text.contains("4%") && text.contains("6%") && text.contains("15%"));
+		}
+	}
+
+	@Test public void invalidAndNonpositiveUtilityValuesRemainHidden() {
+		final RPObject item = item();
+		final String[] invalid = {"0", "NaN", "-0.04", "bad", "Infinity"};
+		for (int index = 0; index < AFFIXES.length; index++) {
+			item.put(ItemTooltip.ATTRIBUTE, AFFIXES[index][0], invalid[index]);
+		}
+		assertEquals("", LegendaryAffixPresentation.build(item));
+	}
+
+	private static RPObject item() {
+		final RPObject item = ItemTestHelper.createItem("utility tooltip");
+		for (final String[] affix : AFFIXES) item.put(ItemTooltip.ATTRIBUTE, affix[0], affix[1]);
+		return item;
+	}
+
+	@Test
+	public void tacticalArmorAffixesHaveReadablePolishDescriptions() {
+		final RPObject object = ItemTestHelper.createItem("tactical tooltip armour");
+		object.put("class", "armor");
+		put(object, ItemTooltip.CATEGORY, ItemTooltip.CATEGORY_ARMOUR);
+		put(object, ItemTooltip.DEFENSE, "45");
+		put(object, ItemTooltip.SPIKED_PLATING, "0.25");
+		put(object, ItemTooltip.HUNTER_MARK, "1.0");
+		put(object, ItemTooltip.GIANT_SLAYER, "1.0");
+		put(object, ItemTooltip.ARMOR_CRUSHING, "0.15");
+		put(object, ItemTooltip.CRITICAL_HARDENING, "0.08");
+		put(object, ItemTooltip.LEGENDARY_CLEAVE, "1.0");
+		put(object, ItemTooltip.LEGENDARY_TENACITY, "1.0");
+		put(object, ItemTooltip.LEGENDARY_BREACH, "1.0");
+		put(object, ItemTooltip.LEGENDARY_QUICK_RECOVERY, "1.0");
+		put(object, "legendary_life_tide", "1.0");
+
+		final String tooltip = ItemRarityPresentation.buildItemToolTip(
+				EntityFactory.createEntity(object));
+		final String text = tooltip.replaceAll("<[^>]+>", "");
+
+		assertTrue(tooltip.contains("Kolczaste okucie"));
+		assertTrue(tooltip.contains("25,0%"));
+		assertTrue(tooltip.contains("ciosów wręcz; łącznie maksymalnie 50%"));
+		assertTrue(tooltip.contains("Przypływ życia"));
+		assertTrue(text.contains("20 PZ co 2 s"));
+		assertTrue(tooltip.contains("Znak łowcy"));
+		assertTrue(tooltip.contains("6 s"));
+		assertTrue(tooltip.contains("Łowca olbrzymów"));
+		assertTrue(tooltip.contains("50 poziomów"));
+		assertTrue(tooltip.contains("10%"));
+		for (String title : new String[] {"Kruszenie", "Hartowanie", "Rozmach", "Zaciętość",
+				"Przełamanie", "Szybkie otrząśnięcie"}) {
+			assertTrue(title, tooltip.contains(title));
+		}
+	}
+
+	@Test
+	public void wallOfGordShowsExactTriggerCooldownAndReduction() {
+		final RPObject object = ItemTestHelper.createItem("wall of the gord tooltip");
+		object.put(ItemTooltip.ATTRIBUTE, ItemTooltip.LEGENDARY_WALL_OF_GORD, "1.0");
+
+		final String html = LegendaryAffixPresentation.build(object);
+
+		assertTrue(html.contains("Wał grodu:"));
+		assertTrue(html.contains("8 s"));
+		assertTrue(html.contains("10%"));
+		assertTrue(html.contains("35%"));
+		assertTrue(html.contains("bezpośrednie trafienie stworzenia"));
 	}
 }

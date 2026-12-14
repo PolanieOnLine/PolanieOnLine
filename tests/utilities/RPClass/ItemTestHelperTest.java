@@ -13,27 +13,24 @@
 package utilities.RPClass;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertNotNull;
 
 import org.junit.Test;
 
 import games.stendhal.server.entity.item.Item;
-import marauroa.common.game.RPClass;
 
 public class ItemTestHelperTest {
 
-	@org.junit.Test
-	public void testcreateItem() throws Exception {
-		ItemTestHelper.createItem();
-		final Item item = ItemTestHelper.createItem("blabla");
-		assertEquals("blabla", item.getName());
-
+	@Test
+	public void createsDefaultAndNamedItems() {
+		assertNotNull(ItemTestHelper.createItem());
+		final Item item = ItemTestHelper.createItem("test item");
+		assertEquals("test item", item.getName());
 	}
 
 	@Test
-	public void testGenerateRPClasses() {
-		ItemTestHelper.generateRPClasses();
-		assertTrue(RPClass.hasRPClass("item"));
-
+	public void createsConsumableItems() {
+		assertNotNull(ConsumableTestHelper.createEater("consume"));
+		assertNotNull(ConsumableTestHelper.createImmunizer("consume"));
 	}
 }
