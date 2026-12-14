@@ -3,8 +3,11 @@
 1.44.2
 *Arena Wyzwań*
 ---
-* Dodano tygodniowe wyzwania u Mistrza Wyzwań w Tarnowie. Co poniedziałek na zmianę dostępne są „Trzy eliksiry” z limitem trzech użyć eliksirów leczniczych na walkę i „Napór”, w którym kolejne fale nadchodzą co 25 sekund. Pierwsze zwycięstwo postaci w danej edycji daje od 50 000 do 2 000 000 dodatkowych PD, od 1 do 4 fragmentów glifu i losowy pakiet materiałów. Od poziomu Weterana zamiast pakietu można trafić na kamień przemiany przypisany do postaci
-* Obniżono o połowę wpisowe na wszystkich poziomach Areny Wyzwań w Tarnowie. Zwykłe i tygodniowe próby kosztują teraz od 50 000 do 2 500 000 sztuk złota za wejście. Nagrody, które nie mieszczą się w plecaku, czekają do odbioru u Mistrza Wyzwań
+* U Mistrza Wyzwań w Tarnowie powiedz „tydzień”, aby wybrać wyzwanie tygodniowe. Co poniedziałek na zmianę dostępne są „Trzy eliksiry” z limitem trzech użyć eliksirów leczniczych na walkę i „Napór”, w którym kolejne fale nadchodzą co 25 sekund
+* Pierwsze zwycięstwo postaci w danej edycji daje od 50 000 do 2 000 000 dodatkowych PD, od 1 do 4 fragmentów glifu i losowy pakiet materiałów. Od poziomu Weterana zamiast pakietu można trafić na kamień przemiany przypisany do postaci
+* Podstawowe nagrody za zwycięstwo są takie same w obu trybach. Do rankingu zaliczają się zwykłe próby
+* Obniżono o połowę wpisowe na wszystkich poziomach Areny Wyzwań w Tarnowie. Zwykłe i tygodniowe próby kosztują teraz od 50 000 do 2 500 000 sztuk złota za wejście
+* Wpisowe jest zwracane, jeśli serwer nie może rozstawić przeciwników. Nagrody i zwroty, które nie mieszczą się w plecaku, czekają u Mistrza Wyzwań. Aby je odebrać, powiedz „odbierz nagrody”
 
 *przedmioty i klient*
 ---
@@ -14,6 +17,7 @@
 * Poprawiono wyświetlanie paneli i skórek klienta Java po kolejnych automatycznych aktualizacjach
 * Usunięto pustą przestrzeń, która mogła zostawać między okienkami po zmianie ich kolejności w kliencie Java
 * Skrócono komunikaty o otwieraniu i zamykaniu kompasu wędrowca
+* Poprawiono kopiowanie czatu w webkliencie. Znaki specjalne z wiadomości są kopiowane w postaci widocznej na czacie
 
 *świat i rozgrywka*
 ---
