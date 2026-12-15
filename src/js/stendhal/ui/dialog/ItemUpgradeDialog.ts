@@ -43,6 +43,9 @@ export class ItemUpgradeDialog extends DialogContentComponent {
     private creatingGlyph = false;
     private selectedRecipe?: string;
     private readonly recipeCatalog = document.createElement("div");
+	private readonly recipeFilter = document.createElement("label");
+	private readonly readyRecipesOnly = document.createElement("input");
+	private readonly noReadyRecipes = document.createElement("div");
     private readonly details = document.createElement("div");
     private glyphStatsSection?: HTMLFieldSetElement;
     private glyphStatsHeading?: HTMLLegendElement;
@@ -52,7 +55,7 @@ export class ItemUpgradeDialog extends DialogContentComponent {
     private recipeButtons: HTMLButtonElement[] = [];
     private recipeCatalogKey = "";
     private readonly recipeRows = new Map<string, {button: HTMLButtonElement; label: HTMLElement}>();
-    private readonly categoryLists = new Map<string, HTMLDivElement>();
+    private readonly categoryLists = new Map<string, { rows: HTMLDivElement; toggle: (open: boolean) => void }>();
 	private selectedPath?: string;
 	private requestToken?: string;
 	private selectionCleared = false;
@@ -68,6 +71,22 @@ export class ItemUpgradeDialog extends DialogContentComponent {
 		this.componentElement.classList.add("item-upgrade-dialog");
         const layout = document.createElement("div"); layout.className = "glyph-workbench-layout";
         this.recipeCatalog.className = "glyph-recipe-catalog"; this.recipeCatalog.hidden = true;
+		this.recipeFilter.className = "glyph-recipe-filter";
+		this.readyRecipesOnly.type = "checkbox";
+		this.readyRecipesOnly.addEventListener("change", () => {
+			if (this.readyRecipesOnly.checked) {
+				for (const category of this.categoryLists.values()) {
+					category.toggle(true);
+				}
+			}
+			this.refreshRecipeFilter();
+		});
+		const filterLabel = document.createElement("span");
+		filterLabel.textContent = GameLanguage.getText("Mam składniki");
+		this.recipeFilter.append(this.readyRecipesOnly, filterLabel);
+		this.noReadyRecipes.className = "glyph-recipe-empty";
+		this.noReadyRecipes.textContent = GameLanguage.getText("Brak dostępnych receptur");
+		this.noReadyRecipes.hidden = true;
         this.details.className = "item-upgrade-details";
         layout.append(this.recipeCatalog, this.details); this.componentElement.appendChild(layout);
 
@@ -422,11 +441,12 @@ export class ItemUpgradeDialog extends DialogContentComponent {
                 row.label.textContent = names[index] + " " + ["I", "II", "III"][Number(levels[index]) - 1];
                 this.updateRecipeButton(row.button, id, ready[index] === "1");
             });
+			this.refreshRecipeFilter();
             return;
         }
         this.recipeCatalogKey = catalogKey;
-        const positions = new Map(Array.from(this.categoryLists, ([mode, list]) => [mode, list.scrollTop]));
-        this.recipeCatalog.replaceChildren(); this.recipeButtons = []; this.categoryLists.clear(); this.recipeRows.clear();
+        const positions = new Map(Array.from(this.categoryLists, ([mode, category]) => [mode, category.rows.scrollTop]));
+        this.recipeCatalog.replaceChildren(this.recipeFilter, this.noReadyRecipes); this.recipeButtons = []; this.categoryLists.clear(); this.recipeRows.clear();
         for (const mode of ["create", "upgrade"]) {
             const category = document.createElement("section"); category.className = "glyph-catalog-group";
             const expanded = this.categoryOpen.get(mode) ?? mode === "create";
@@ -440,7 +460,7 @@ export class ItemUpgradeDialog extends DialogContentComponent {
                 heading.setAttribute("aria-expanded", String(open));
             };
             heading.onclick = () => toggle(!this.categoryOpen.get(mode)); toggle(expanded);
-            category.append(heading, rows); this.categoryLists.set(mode, rows);
+            category.append(heading, rows); this.categoryLists.set(mode, { rows, toggle });
             ids.forEach((id, index) => {
                 const level = Number(levels[index]);
                 if ((level === 1) !== (mode === "create")) return;
@@ -463,7 +483,16 @@ export class ItemUpgradeDialog extends DialogContentComponent {
             this.recipeCatalog.appendChild(category);
             rows.scrollTop = positions.get(mode) || 0;
         }
+		this.refreshRecipeFilter();
     }
+
+	private refreshRecipeFilter(): void {
+		const enabled = this.readyRecipesOnly.checked;
+		for (const button of this.recipeButtons) {
+			button.hidden = enabled && button.classList.contains("glyph-recipe-missing");
+		}
+		this.noReadyRecipes.hidden = !enabled || this.recipeButtons.some(button => !button.hidden);
+	}
 
     private updateRecipeButton(button: HTMLButtonElement, id: string, ready: boolean): void {
         button.classList.toggle("glyph-recipe-missing", !ready);

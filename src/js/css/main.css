@@ -2526,6 +2526,10 @@ td.number {
 .item-upgrade-details { flex: 1 1 auto; min-width: 0; }
 .glyph-recipe-catalog { box-sizing: border-box; flex: 0 0 236px; min-height: 0; contain: size; display: flex; flex-direction: column; overflow: hidden; padding: 8px 4px; border: 2px solid; border-color: var(--border-bottom-color) var(--border-top-color) var(--border-top-color) var(--border-bottom-color); }
 .glyph-recipe-catalog[hidden] { display: none; }
+.glyph-recipe-filter { display: flex; align-items: center; gap: 6px; padding: 3px 6px 6px; font-size: 12px; cursor: pointer; }
+.glyph-recipe-filter input { margin: 0; }
+.glyph-recipe-empty { padding: 4px 6px; font-size: 12px; }
+.glyph-recipe-row[hidden] { display: none; }
 .glyph-catalog-group { display: flex; flex-direction: column; min-height: 0; }
 .glyph-catalog-open { flex: 1; }
 .glyph-workbench-dialog .glyph-catalog-heading { flex: 0 0 auto; color: #ffbe40; text-align: left; padding: 3px 4px; min-height: 28px; }

@@ -23,6 +23,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -31,11 +32,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.Box;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.Icon;
 import javax.swing.JList;
 import javax.swing.DefaultListModel;
@@ -106,6 +109,8 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
     private boolean creatingGlyph;
     private String selectedRecipe;
     private final JPanel recipeCatalog = plainPanel(new GridBagLayout());
+	private final JCheckBox readyRecipesOnly = new JCheckBox(ClientLanguage.getText("Mam składniki"));
+	private final JLabel noReadyRecipes = new JLabel(ClientLanguage.getText("Brak dostępnych receptur"));
     private final RecipeCategory creationCategory = new RecipeCategory("Tworzenie glifów", true);
     private final RecipeCategory upgradeCategory = new RecipeCategory("Ulepszanie", false);
     private boolean updatingRecipes;
@@ -266,6 +271,17 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
         recipeCatalog.setBorder(BorderFactory.createCompoundBorder(
                 catalogStyle != null ? catalogStyle.getBorderDown() : BorderFactory.createEtchedBorder(),
                 BorderFactory.createEmptyBorder(8, 4, 8, 4)));
+		readyRecipesOnly.setOpaque(false);
+		readyRecipesOnly.setFocusable(false);
+		readyRecipesOnly.addActionListener(event -> {
+			if (readyRecipesOnly.isSelected()) {
+				creationCategory.setExpanded(true);
+				upgradeCategory.setExpanded(true);
+				layoutRecipeCategories();
+			}
+			refreshRecipeLists();
+		});
+		noReadyRecipes.setVisible(false);
         recipeCatalog.setVisible(false); layoutRecipeCategories();
         root.add(recipeCatalog, BorderLayout.WEST); return root;
     }
@@ -274,12 +290,16 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
         recipeCatalog.removeAll();
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = 0; constraints.weightx = 1; constraints.fill = GridBagConstraints.BOTH;
-        constraints.gridy = 0; constraints.weighty = creationCategory.expanded ? 1 : 0;
+		constraints.gridy = 0;
+		recipeCatalog.add(readyRecipesOnly, constraints);
+		constraints.gridy++;
+		recipeCatalog.add(noReadyRecipes, constraints);
+        constraints.gridy++; constraints.weighty = creationCategory.expanded ? 1 : 0;
         recipeCatalog.add(creationCategory.panel, constraints);
-        constraints.gridy = 1; constraints.weighty = upgradeCategory.expanded ? 1 : 0;
+        constraints.gridy++; constraints.weighty = upgradeCategory.expanded ? 1 : 0;
         recipeCatalog.add(upgradeCategory.panel, constraints);
         if (!creationCategory.expanded && !upgradeCategory.expanded) {
-            constraints.gridy = 2; constraints.weighty = 1;
+            constraints.gridy++; constraints.weighty = 1;
             recipeCatalog.add(plainPanel(new BorderLayout()), constraints);
         }
         recipeCatalog.revalidate(); recipeCatalog.repaint();
@@ -666,25 +686,42 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
 		StendhalClient.get().send(action);
 	}
 
-    private void updateRecipes(RPEvent event) {
-        updatingRecipes = true;
-        try {
-            Point creationPosition = creationCategory.scroll.getViewport().getViewPosition();
-            Point upgradePosition = upgradeCategory.scroll.getViewport().getViewPosition();
-            List<RecipeRow> creationRows = new ArrayList<RecipeRow>(), upgradeRows = new ArrayList<RecipeRow>();
-            List<String> ids = list(event, "recipe_ids"), names = list(event, "recipe_names"), levels = list(event, "recipe_levels");
-            List<String> ready = list(event, "recipe_ready"), sprites = list(event, "recipe_subclasses");
-            for (int i = 0; i < ids.size() && i < names.size() && i < levels.size(); i++) {
-                RecipeRow row = new RecipeRow(ids.get(i), names.get(i), integer(levels.get(i)),
-                        i < ready.size() && "1".equals(ready.get(i)), i < sprites.size() ? sprites.get(i) : null);
-                (row.level == 1 ? creationRows : upgradeRows).add(row);
-            }
-            updateCategory(creationCategory, creationRows); updateCategory(upgradeCategory, upgradeRows);
-            recipeCatalog.revalidate();
-            creationCategory.scroll.getViewport().setViewPosition(creationPosition);
-            upgradeCategory.scroll.getViewport().setViewPosition(upgradePosition);
-        } finally { updatingRecipes = false; }
-    }
+	private void updateRecipes(final RPEvent event) {
+		final List<RecipeRow> creationRows = new ArrayList<>(), upgradeRows = new ArrayList<>();
+		final List<String> ids = list(event, "recipe_ids"), names = list(event, "recipe_names"), levels = list(event, "recipe_levels");
+		final List<String> ready = list(event, "recipe_ready"), sprites = list(event, "recipe_subclasses");
+		for (int i = 0; i < ids.size() && i < names.size() && i < levels.size(); i++) {
+			final RecipeRow row = new RecipeRow(ids.get(i), names.get(i), integer(levels.get(i)),
+					i < ready.size() && "1".equals(ready.get(i)), i < sprites.size() ? sprites.get(i) : null);
+			(row.level == 1 ? creationRows : upgradeRows).add(row);
+		}
+		creationCategory.allRows = creationRows;
+		upgradeCategory.allRows = upgradeRows;
+		refreshRecipeLists();
+	}
+
+	private void refreshRecipeLists() {
+		updatingRecipes = true;
+		try {
+			updateCategory(creationCategory);
+			updateCategory(upgradeCategory);
+			noReadyRecipes.setVisible(readyRecipesOnly.isSelected()
+					&& creationCategory.model.isEmpty() && upgradeCategory.model.isEmpty());
+			recipeCatalog.revalidate();
+		} finally {
+			updatingRecipes = false;
+		}
+	}
+
+	private void updateCategory(final RecipeCategory category) {
+		final Point position = category.scroll.getViewport().getViewPosition();
+		final List<RecipeRow> filtered = readyRecipesOnly.isSelected()
+				? category.allRows.stream().filter(row -> row.ready).collect(Collectors.toList())
+				: category.allRows;
+		updateCategory(category, filtered);
+		category.scroll.getViewport().setViewPosition(position);
+	}
+
     /** Availability changes update existing entries without interrupting a mouse gesture. */
     private void updateCategory(RecipeCategory category, List<RecipeRow> rows) {
         boolean sameOrder = category.model.size() == rows.size();
@@ -717,6 +754,7 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
         final JButton header = new JButton();
         final JScrollPane scroll = new JScrollPane(rows);
         final String title;
+		List<RecipeRow> allRows = Collections.emptyList();
         boolean expanded;
         RecipeCategory(String title, boolean initiallyExpanded) {
             this.title = title; this.expanded = initiallyExpanded;
@@ -725,8 +763,7 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
             header.setForeground(ACCENT); header.setFont(header.getFont().deriveFont(Font.BOLD));
             header.setMargin(new Insets(4, 6, 4, 6));
             header.addActionListener(event -> {
-                expanded = !expanded; scroll.setVisible(expanded);
-                header.setText((expanded ? "▾ " : "▸ ") + ClientLanguage.getText(title));
+                setExpanded(!expanded);
                 layoutRecipeCategories();
             });
             rows.setOpaque(false); rows.setFixedCellHeight(25); rows.setFixedCellWidth(228);
@@ -750,6 +787,12 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
             scroll.setPreferredSize(new Dimension(228, 120)); scroll.setVisible(expanded);
             panel.add(header, BorderLayout.NORTH); panel.add(scroll, BorderLayout.CENTER);
         }
+
+		void setExpanded(final boolean open) {
+			expanded = open;
+			scroll.setVisible(open);
+			header.setText((open ? "▾ " : "▸ ") + ClientLanguage.getText(title));
+		}
     }
 	private final class RecipeRenderer extends ItemListSelection.Renderer {
         private static final long serialVersionUID = 1L;

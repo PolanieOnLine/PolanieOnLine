@@ -1016,6 +1016,8 @@ Brak glifu do rozwinięcia=No hay ningún glifo para desarrollar
 Po wybraniu glifu zobaczysz zmianę jego mocy.=Elige un glifo para comparar su poder.
 
 Tworzenie glifów=Creación de glifos
+Mam składniki=Tengo los ingredientes
+Brak dostępnych receptur=No hay recetas disponibles
 Ulepszanie=Mejora
 Utwórz glif=Crear glifo
 Wybierz glif z listy=Selecciona un glifo de la lista

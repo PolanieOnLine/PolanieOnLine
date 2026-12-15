@@ -845,6 +845,8 @@ Brak glifu do rozwinięcia=No glyph to develop
 Po wybraniu glifu zobaczysz zmianę jego mocy.=Select a glyph to compare its power.
 
 Tworzenie glifów=Glyph crafting
+Mam składniki=Ingredients on hand
+Brak dostępnych receptur=No available recipes
 Ulepszanie=Upgrading
 Utwórz glif=Craft glyph
 Wybierz glif z listy=Select a glyph from the list

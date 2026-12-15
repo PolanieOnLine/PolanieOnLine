@@ -17,6 +17,7 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.Timer;
 import javax.swing.JList;
 import javax.swing.JComponent;
@@ -162,7 +163,22 @@ public class ItemUpgradeWindowTest {
             Object create = field("creationCategory"), improve = field("upgradeCategory");
             JList<?> rows = (JList<?>) nestedField(create, "rows");
             assertEquals(1, rows.getModel().getSize());
-            assertEquals(2, ((JList<?>)nestedField(improve, "rows")).getModel().getSize());
+            final JList<?> upgradeRows = (JList<?>) nestedField(improve, "rows");
+            assertEquals(2, upgradeRows.getModel().getSize());
+			final JCheckBox available = (JCheckBox) field("readyRecipesOnly");
+			available.doClick();
+			assertTrue(((JComponent) nestedField(improve, "scroll")).isVisible());
+			assertEquals(0, rows.getModel().getSize());
+			assertEquals(1, upgradeRows.getModel().getSize());
+			assertFalse(label("noReadyRecipes").isVisible());
+			event.put("recipe_ready", Arrays.asList("0", "0", "0"));
+			apply(event);
+			assertEquals(0, upgradeRows.getModel().getSize());
+			assertTrue(label("noReadyRecipes").isVisible());
+			available.doClick();
+			assertEquals(1, rows.getModel().getSize());
+			assertEquals(2, upgradeRows.getModel().getSize());
+			assertFalse(label("noReadyRecipes").isVisible());
             @SuppressWarnings({"rawtypes", "unchecked"})
             Component row = ((javax.swing.ListCellRenderer)rows.getCellRenderer()).getListCellRendererComponent(rows, rows.getModel().getElementAt(0), 0, false, false);
             JButton header = (JButton) nestedField(create, "header");
