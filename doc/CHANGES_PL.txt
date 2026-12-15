@@ -8,6 +8,7 @@
 * Podstawowe nagrody za zwycięstwo są takie same w obu trybach. Do rankingu zaliczają się zwykłe próby
 * Obniżono o połowę wpisowe na wszystkich poziomach Areny Wyzwań w Tarnowie. Zwykłe i tygodniowe próby kosztują teraz od 50 000 do 2 500 000 sztuk złota za wejście
 * Wpisowe jest zwracane, jeśli serwer nie może rozstawić przeciwników. Nagrody i zwroty, które nie mieszczą się w plecaku, czekają u Mistrza Wyzwań. Aby je odebrać, powiedz „odbierz nagrody”
+* U Mistrza Wyzwań można powtórzyć ostatnią próbę. Przed wejściem gracz widzi tryb, poziom i aktualne wpisowe
 
 *przedmioty i klient*
 ---
@@ -15,6 +16,7 @@
 * Dodano opcję „Wyczyść wszystkie” na zwoju czyszczącym. Czyści cały stos zapisanych zwojów trzymany w drugiej dłoni
 * Nazwy w podpowiedziach przedmiotów zaczynają się wielką literą. Poziom ulepszenia jest widoczny w osobnym wierszu opisu
 * Zmniejszono o połowę liczbę polan potrzebnych do ulepszania glifów na poziomy II i III
+* Filtr „Mam składniki” przy stole runicznym pokazuje glify, które można teraz stworzyć lub ulepszyć
 * Odświeżono grafikę złotego rogu
 * Odświeżono grafiki zwykłego, stalowego, złotego i obsydianowego kilofa
 * Poprawiono wyświetlanie paneli i skórek klienta Java po kolejnych automatycznych aktualizacjach
@@ -27,6 +29,7 @@
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
 * Odblokowano wąskie przejścia przy stanowisku Smolisława
+* Złoża pokazują wymagany kilof po wybraniu opcji „Zobacz”. Wydobywanie złota i czarnego żelaza wymaga kilofa stalowego lub lepszego
 
 *tłumaczenia*
 ---
