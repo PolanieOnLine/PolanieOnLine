@@ -427,6 +427,38 @@ public class ChallengeArenaInstanceTest {
 		fail("The fixture should have a filler item to remove");
 	}
 
+	@Test public void repeatingAcrossMondayRequiresAConfirmedOfferFromTheCurrentEdition() {
+		final Player owner = player("WeeklyRepeatAcrossMonday");
+		final int entryFee = ChallengeArenaTier.TRIAL.getEntryFee();
+		MoneyUtils.giveMoney(owner, entryFee);
+		final WeeklyChallenge current = WeeklyChallenge.current();
+		final LocalDate previousWeek = LocalDate.parse(current.editionId()).minusWeeks(1);
+		final ChallengeArenaInfo first = start(owner, previousWeek);
+		assertTrue(first.getEngine().forfeit(owner));
+
+		final EventRaiser raiser = new EventRaiser(owner);
+		final StartSelectedChallengeArenaAction confirm = new StartSelectedChallengeArenaAction();
+		final String previousSelection = owner.getQuest(SelectChallengeArenaTierAction.LAST_ATTEMPT_SLOT);
+		owner.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, previousSelection);
+		confirm.fire(owner, null, raiser);
+		assertNull(ChallengeArenaManager.getArenaInfo(owner.getName()));
+		assertEquals(2L * entryFee, MoneyUtils.getTotalMoneyInCopper(owner));
+		assertEquals("", owner.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
+		assertEquals(previousSelection, owner.getQuest(SelectChallengeArenaTierAction.LAST_ATTEMPT_SLOT));
+
+		SelectChallengeArenaTierAction.repeat(owner, null, raiser);
+		assertEquals("TRIAL;" + current.editionId(), owner.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
+		assertEquals(2L * entryFee, MoneyUtils.getTotalMoneyInCopper(owner));
+		confirm.fire(owner, null, raiser);
+		assertNotNull(ChallengeArenaManager.getArenaInfo(owner.getName()));
+		assertEquals(entryFee, MoneyUtils.getTotalMoneyInCopper(owner));
+		assertEquals("TRIAL;" + current.editionId(), owner.getQuest(SelectChallengeArenaTierAction.LAST_ATTEMPT_SLOT));
+		assertEquals("", owner.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
+		confirm.fire(owner, null, raiser);
+		assertEquals(2L * entryFee, ChallengeArenaRewardService.getTotalSpent(owner));
+		assertEquals(entryFee, MoneyUtils.getTotalMoneyInCopper(owner));
+	}
+
 	@Test public void mondayVictoriesCanPayTheEndingAndNewEditionOnlyOnceEach() {
 		final Player owner = player("WeeklyAcrossMidnight");
 		MoneyUtils.giveMoney(owner, 50_000);
