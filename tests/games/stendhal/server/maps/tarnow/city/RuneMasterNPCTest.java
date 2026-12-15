@@ -62,7 +62,7 @@ public class RuneMasterNPCTest {
         }
         assertEquals(21, kinds);
         Item mokosz = glyph("glif daru Mokoszy");
-        assertEquals(1000, service.getRequiredMaterials(mokosz, 2).get("polano").intValue());
+        assertEquals(500, service.getRequiredMaterials(mokosz, 2).get("polano").intValue());
         assertEquals(100, service.getRequiredMaterials(mokosz, 2).get("serce olbrzyma").intValue());
     }
 
@@ -146,7 +146,7 @@ public class RuneMasterNPCTest {
         assertTrue(service.prepareUpgrade(player, glyph));
         assertFalse(service.upgrade(player, glyph, 1));
         assertEquals(200000L, MoneyUtils.getTotalMoneyInCopper(player));
-        assertEquals(1000, player.getNumberOfEquipped("polano"));
+        assertEquals(500, player.getNumberOfEquipped("polano"));
         assertTrue(player.getAllEquipped("polano").stream().anyMatch(item -> item == wood));
         assertEquals(24, player.getNumberOfEquipped("fragment glifu"));
         assertEquals(1, GlyphProgressionService.getLevel(glyph));
@@ -171,7 +171,7 @@ public class RuneMasterNPCTest {
             assertTrue(service.prepareUpgrade(player, glyph));
             assertFalse(service.upgrade(player, glyph, 1));
             assertEquals(200000L, MoneyUtils.getTotalMoneyInCopper(player));
-            assertEquals(1000, player.getNumberOfEquipped("polano"));
+            assertEquals(500, player.getNumberOfEquipped("polano"));
             assertEquals(24, player.getNumberOfEquipped("fragment glifu"));
             assertEquals(1, GlyphProgressionService.getLevel(glyph));
         }
@@ -290,7 +290,7 @@ public class RuneMasterNPCTest {
         action(player, table, "upgrade", glyph, token);
         assertEquals(1, GlyphProgressionService.getLevel(glyph));
         assertEquals(200000L, MoneyUtils.getTotalMoneyInCopper(player));
-        assertEquals(1000, player.getNumberOfEquipped("polano"));
+        assertEquals(500, player.getNumberOfEquipped("polano"));
     }
 
     private GlyphWorkbench workbench(Player player) {

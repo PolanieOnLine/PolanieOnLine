@@ -14,6 +14,7 @@
 * Dodano możliwość nadawania własnych nazw zapisanym zwojom. Zapisanie pustego pola przywraca domyślną nazwę
 * Dodano opcję „Wyczyść wszystkie” na zwoju czyszczącym. Czyści cały stos zapisanych zwojów trzymany w drugiej dłoni
 * Nazwy w podpowiedziach przedmiotów zaczynają się wielką literą. Poziom ulepszenia jest widoczny w osobnym wierszu opisu
+* Zmniejszono o połowę liczbę polan potrzebnych do ulepszania glifów na poziomy II i III
 * Odświeżono grafikę złotego rogu
 * Odświeżono grafiki zwykłego, stalowego, złotego i obsydianowego kilofa. Łatwiej je odróżnić po kształcie głowicy i kolorze materiału
 * Poprawiono wyświetlanie paneli i skórek klienta Java po kolejnych automatycznych aktualizacjach
