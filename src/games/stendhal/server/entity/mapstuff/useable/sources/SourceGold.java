@@ -47,6 +47,7 @@ public class SourceGold extends SourceEntity {
 	 *            The name of the item to be prospected.
 	 */
 	public SourceGold(final String itemName) {
+		super(Pickaxe.STEEL);
 		this.itemName = itemName;
 
 		setRPClass("useable_entity");
@@ -57,18 +58,6 @@ public class SourceGold extends SourceEntity {
 		setDescription("Wszystko wskazuje na to, że tutaj coś jest.");
 
 		setResistance(100);
-	}
-
-	@Override
-	protected boolean isPrepared(final Player player) {
-		for (final String itemName : NEEDED_PICKS) {
-			if ((itemName != NEEDED_PICKS[0] || itemName != NEEDED_PICKS[1]) && player.isEquipped(itemName)) {
-				return true;
-			}
-		}
-
-		player.sendPrivateText("Potrzebujesz lepszego kilofa do wydobywania takiego kamienia.");
-		return false;
 	}
 
 	/**

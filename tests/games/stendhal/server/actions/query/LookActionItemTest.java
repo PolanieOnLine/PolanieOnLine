@@ -13,8 +13,13 @@ import org.junit.Test;
 import games.stendhal.common.constants.ItemRarity;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.creature.Creature;
+import games.stendhal.server.entity.mapstuff.useable.SourceEntity;
+import games.stendhal.server.entity.mapstuff.useable.UseableEntity;
+import games.stendhal.server.entity.mapstuff.useable.sources.SourceGold;
+import games.stendhal.server.entity.mapstuff.useable.sources.SourceShadow;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendlRPWorld;
+import marauroa.common.game.RPClass;
 import utilities.PlayerTestHelper;
 import utilities.RPClass.CreatureTestHelper;
 import utilities.RPClass.ItemTestHelper;
@@ -26,6 +31,26 @@ public class LookActionItemTest {
 		MockStendlRPWorld.get();
 		PlayerTestHelper.generatePlayerRPClasses();
 		CreatureTestHelper.generateRPClasses();
+	}
+
+	@Test
+	public void goldAndBlackIronShowAndEnforceTheSteelPickaxeRequirement() {
+		if (!RPClass.hasRPClass("useable_entity")) {
+			UseableEntity.generateRPClass();
+		}
+		for (final SourceEntity source : new SourceEntity[] {new SourceGold(), new SourceShadow()}) {
+			final Player player = PlayerTestHelper.createPlayer("Miner");
+			player.getSlot("bag").add(new Item("kilof", "tool", "pick", null));
+			assertTrue(LookAction.getLookDescription(source).endsWith("Wymagany kilof stalowy lub lepszy."));
+			assertTrue(LookAction.getLookDescription(source, "en").endsWith("Requires a steel pickaxe or better."));
+			assertTrue(LookAction.getLookDescription(source, "es").endsWith("Se requiere un pico de acero o mejor."));
+			assertTrue(source.onUsed(player));
+			assertEquals("Wymagany kilof stalowy lub lepszy.", PlayerTestHelper.getPrivateReply(player));
+
+			player.getSlot("bag").add(new Item("kilof stalowy", "tool", "pick", null));
+			assertTrue(source.onUsed(player));
+			assertEquals("Rozpocząłeś wydobywanie surowca.", PlayerTestHelper.getPrivateReply(player));
+		}
 	}
 
 	@Test

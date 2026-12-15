@@ -1,7 +1,5 @@
 package games.stendhal.server.entity.mapstuff.useable;
 
-import java.util.stream.Stream;
-
 import org.apache.log4j.Logger;
 
 import games.stendhal.common.Rand;
@@ -26,16 +24,40 @@ public class SourceEntity extends PlayerActivityEntity {
 	private final String successSound = "rocks-1";
 	private final int SOUND_RADIUS = 20;
 
-	/**
-	 * The equipment needed.
-	 * [0] - zardzewiały kilof,
-	 * [1] - kilof,
-	 * [2] - kilof stalowy,
-	 * [3] - kilof złoty,
-	 * [4] - kilof obsydianowy.
-	 */
-	public static final String[] NEEDED_PICKS = { "zardzewiały kilof", "kilof",
-			"kilof stalowy", "kilof złoty", "kilof obsydianowy" };
+	protected enum Pickaxe {
+		RUSTY("zardzewiały kilof"),
+		BASIC("kilof"),
+		STEEL("kilof stalowy"),
+		GOLD("kilof złoty"),
+		OBSIDIAN("kilof obsydianowy");
+
+		private final String itemName;
+
+		Pickaxe(final String itemName) {
+			this.itemName = itemName;
+		}
+	}
+
+	private final Pickaxe minimumPickaxe;
+
+	public SourceEntity() {
+		this(Pickaxe.RUSTY);
+	}
+
+	protected SourceEntity(final Pickaxe minimumPickaxe) {
+		this.minimumPickaxe = minimumPickaxe;
+	}
+
+	@Override
+	public String describe() {
+		return super.describe() + " " + pickaxeRequirement();
+	}
+
+	private String pickaxeRequirement() {
+		return "Wymagany " + minimumPickaxe.itemName
+				+ (minimumPickaxe == Pickaxe.OBSIDIAN ? "." : " lub lepszy.");
+	}
+
 
 	/**
 	 * Calculates the probability that the given player finds stone. This is
@@ -61,13 +83,13 @@ public class SourceEntity extends PlayerActivityEntity {
 
 	@Override
 	protected int getDuration(final Player player) {
-		if (player.isEquipped(NEEDED_PICKS[4])) {
+		if (player.isEquipped(Pickaxe.OBSIDIAN.itemName)) {
 			return 6 + Rand.rand(4);
-		} else if (player.isEquipped(NEEDED_PICKS[3])) {
+		} else if (player.isEquipped(Pickaxe.GOLD.itemName)) {
 			return 12 + Rand.rand(4);
-		} else if (player.isEquipped(NEEDED_PICKS[2])) {
+		} else if (player.isEquipped(Pickaxe.STEEL.itemName)) {
 			return 16 + Rand.rand(4);
-		} else if (player.isEquipped(NEEDED_PICKS[1])) {
+		} else if (player.isEquipped(Pickaxe.BASIC.itemName)) {
 			return 20 + Rand.rand(4);
 		}
 
@@ -76,13 +98,13 @@ public class SourceEntity extends PlayerActivityEntity {
 
 	@Override
 	protected boolean isPrepared(final Player player) {
-		for (final String itemName : NEEDED_PICKS) {
-			if (player.isEquipped(itemName)) {
+		for (final Pickaxe pickaxe : Pickaxe.values()) {
+			if (pickaxe.ordinal() >= minimumPickaxe.ordinal() && player.isEquipped(pickaxe.itemName)) {
 				return true;
 			}
 		}
 
-		player.sendPrivateText("Potrzebujesz kilofa do wydobywania minerału.");
+		player.sendPrivateText(pickaxeRequirement());
 		return false;
 	}
 
@@ -118,8 +140,7 @@ public class SourceEntity extends PlayerActivityEntity {
 
 			final Item item = SingletonRepository.getEntityManager().getItem(itemName);
 			if (item != null) {
-				String lastItem = Stream.of(NEEDED_PICKS).reduce((first,last) -> last).get();
-				if (player.isEquipped(lastItem)) {
+				if (player.isEquipped(Pickaxe.OBSIDIAN.itemName)) {
 					int amount = Rand.throwCoin();
 					((StackableItem) item).setQuantity(amount);
 				}

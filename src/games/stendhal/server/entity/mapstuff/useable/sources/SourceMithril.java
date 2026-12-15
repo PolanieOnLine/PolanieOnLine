@@ -57,6 +57,7 @@ public class SourceMithril extends SourceEntity {
 	 *            The name of the item to be prospected.
 	 */
 	public SourceMithril(final String itemName) {
+		super(Pickaxe.GOLD);
 		this.itemName = itemName;
 
 		setRPClass("useable_entity");
@@ -67,17 +68,6 @@ public class SourceMithril extends SourceEntity {
 		setDescription("Wszystko wskazuje na to, że tutaj coś jest.");
 
 		setResistance(100);
-	}
-
-	@Override
-	protected boolean isPrepared(final Player player) {
-		if (player.isEquipped(NEEDED_PICKS[3])
-			|| player.isEquipped(NEEDED_PICKS[4])) { 
-			return true;
-		}
-
-		player.sendPrivateText("Potrzebujesz mocniejszego kilofa do wydobywania takiego kamienia.");
-		return false;
 	}
 
 	/**

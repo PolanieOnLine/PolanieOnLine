@@ -57,6 +57,7 @@ public class SourceAmetyst extends SourceEntity {
 	 *            The name of the item to be prospected.
 	 */
 	public SourceAmetyst(final String itemName) {
+		super(Pickaxe.BASIC);
 		this.itemName = itemName;
 
 		setRPClass("useable_entity");
@@ -67,18 +68,6 @@ public class SourceAmetyst extends SourceEntity {
 		setDescription("Wszystko wskazuje na to, że tutaj coś jest.");
 
 		setResistance(100);
-	}
-
-	@Override
-	protected boolean isPrepared(final Player player) {
-		for (final String itemName : NEEDED_PICKS) {
-			if (itemName != NEEDED_PICKS[0] && player.isEquipped(itemName)) {
-				return true;
-			}
-		}
-
-		player.sendPrivateText("Potrzebujesz kilofa do wydobywania kamieni.");
-		return false;
 	}
 
 	/**
