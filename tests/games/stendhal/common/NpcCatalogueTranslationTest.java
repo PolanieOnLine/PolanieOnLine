@@ -27,7 +27,7 @@ public class NpcCatalogueTranslationTest {
 
 	@Test
 	public void currentArenaAndShopPricesArePreserved() {
-		assertEquals("You chose a trial for 100000 gold. When you are ready, say #enter.", Translation.getText("en", "Wybrałeś próbę za 100000 sztuk złota. Gdy jesteś gotowy powiedz #wejście."));
+		assertEquals("The entry fee is 100000 gold. If you want to fight, say #enter.", Translation.getText("en", "Wpisowe wynosi 100000 sztuk złota. Jeśli chcesz walczyć, powiedz #wejście."));
 		String sign = Translation.getText("en", " -- Skupuję -- \n buty żelazne\t 90\n złote buty\t 1500\n buty cieni\t 2000\n buty kamienne\t 2500\n buty chaosu\t 4000\n buty z zielonego potwora\t 6000\n buty xenocyjskie\t 8000");
 		assertTrue(sign.contains("iron boots\t 90"));
 		assertFalse(sign.contains("1000\n"));

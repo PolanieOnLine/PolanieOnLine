@@ -28,7 +28,7 @@ public final class StartSelectedChallengeArenaAction implements ChatAction {
 		final WeeklyChallenge edition = selection.length > 1 ? WeeklyChallenge.current() : null;
 		if (edition != null && !edition.editionId().equals(selection[1])) {
 			player.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, "");
-			raiser.say("Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.");
+			raiser.say("Zaczęło się nowe wyzwanie tygodnia. Powiedz #tydzień, żeby sprawdzić jego zasady.");
 			return;
 		}
 		new StartChallengeArenaAction(tier, edition).fire(player, sentence, raiser);

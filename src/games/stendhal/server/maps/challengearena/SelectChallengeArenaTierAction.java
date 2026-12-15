@@ -43,14 +43,14 @@ public final class SelectChallengeArenaTierAction implements ChatAction {
 		if (tier == null) {
 			player.setQuest(SELECTION_SLOT, "");
 			raiser.setCurrentState(ConversationStates.ATTENDING);
-			raiser.say("Nie masz jeszcze próby do powtórzenia. Powiedz #arena lub #tydzień.");
+			raiser.say("Nie mam zapisanej żadnej twojej próby. Powiedz #arena albo #tydzień, żeby wybrać walkę.");
 			return;
 		}
 
 		final WeeklyChallenge edition = fields.length == 2 ? WeeklyChallenge.current() : null;
 		raiser.setCurrentState(edition == null ? ConversationStates.QUESTION_2 : ConversationStates.QUESTION_4);
-		final String summary = edition == null ? "Powtarzasz zwykłą próbę na poziomie „"
-				: "Powtarzasz wyzwanie tygodniowe na poziomie „";
+		final String summary = edition == null ? "Twoja ostatnia zwykła próba była na poziomie „"
+				: "Twoje ostatnie wyzwanie tygodniowe było na poziomie „";
 		raiser.say(summary + tier.getLabel() + "”.\n" + prepare(player, tier, edition));
 	}
 
@@ -60,8 +60,8 @@ public final class SelectChallengeArenaTierAction implements ChatAction {
 
 	private static String prepare(final Player player, final ChallengeArenaTier tier, final WeeklyChallenge edition) {
 		player.setQuest(SELECTION_SLOT, selection(tier, edition));
-		return edition == null ? "Wybrałeś próbę za " + tier.getEntryFee()
-				+ " sztuk złota. Gdy jesteś gotowy powiedz #wejście."
+		return edition == null ? "Wpisowe wynosi " + tier.getEntryFee()
+				+ " sztuk złota. Jeśli chcesz walczyć, powiedz #wejście."
 				: edition.describeEntry(player, tier);
 	}
 

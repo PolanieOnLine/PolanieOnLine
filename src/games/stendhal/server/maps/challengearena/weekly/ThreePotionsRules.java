@@ -11,7 +11,7 @@ final class ThreePotionsRules implements ChallengeArenaRules {
 
 	@Override
 	public String description() {
-		return "Trzy eliksiry. Na całą walkę masz trzy użycia eliksirów leczniczych.";
+		return "Trzy eliksiry. Podczas całej walki możesz użyć tylko trzech eliksirów leczniczych.";
 	}
 
 	@Override

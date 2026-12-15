@@ -69,8 +69,8 @@ public final class WeeklyChallenge {
 
 	public String describeEntry(final Player player, final ChallengeArenaTier tier) {
 		final WeeklyChallengeRewards bonus = bonusFor(player, tier);
-		return description() + " Wpisowe: " + tier.getEntryFee() + ". "
+		return description() + " Wpisowe wynosi " + tier.getEntryFee() + " sztuk złota. "
 				+ (bonus == null ? "Premia za tę edycję została już odebrana." : bonus.description())
-				+ " Aby zacząć, powiedz #wejście.";
+				+ " Jeśli chcesz walczyć, powiedz #wejście.";
 	}
 }

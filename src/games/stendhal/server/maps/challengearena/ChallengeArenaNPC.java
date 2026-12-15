@@ -30,13 +30,15 @@ public final class ChallengeArenaNPC {
 			protected void createDialog() {
 				addGreeting(null, (player, sentence, raiser) -> raiser.say(ChallengeArenaPendingRewards.hasPending(player)
 						? "Witaj, wojowniku. Czekają tu na ciebie nagrody z areny. Powiedz #'odbierz nagrody'."
-						: "Witaj wojowniku. Zapytaj o #arenę lub powiedz #tydzień, aby poznać specjalne wyzwanie."));
+						: "Witaj, wojowniku. Powiedz #arena, jeśli chcesz stanąć do walki, albo #tydzień, jeśli ciekawi cię wyzwanie tygodnia."));
 				add(ConversationStates.ANY, Arrays.asList("odbierz nagrody", "odbierz nagrodę", "claim rewards",
 						"recoger recompensas"), null, ConversationStates.ATTENDING, null,
 						(player, sentence, raiser) -> raiser.say(ChallengeArenaPendingRewards.claim(player)));
 				addJob("Prowadzę Arenę Wyzwań w Tarnowie.");
-				addHelp("Powiedz #arena aby wybrać stawkę. Po wybraniu próby powiedz #wejście albo #tak. Każdy walczy na własnej arenie, bez kolejki i pomocy innych graczy. O osiągnięcia zapytaj mówiąc #wyniki. Aby się poddać podczas walki, użyj południowej bramy. Wpisowe wtedy przepada. Po zwycięstwie masz 60 sekund na łupy; bramą możesz wrócić wcześniej bez utraty nagrody.\nPowiedz #'powtórz ostatnią próbę', aby ponownie wybrać ostatnią stawkę.");
-				addGoodbye("Wróć gdy będziesz gotowy na kolejną walkę.");
+				addHelp("Powiedz #arena, żeby wybrać zwykłą próbę, albo #tydzień, żeby poznać wyzwanie tygodnia. Gdy wybierzesz próbę, powiedz #wejście albo #tak.\n"
+						+ "Na arenie walczysz w pojedynkę. Możesz się poddać przy południowej bramie, ale wtedy stracisz wpisowe. Po zwycięstwie masz 60 sekund na zebranie łupów. Bramą możesz wrócić wcześniej bez utraty nagrody.\n"
+						+ "Jeśli chcesz jeszcze raz spróbować swoich sił na tym samym poziomie, powiedz #'powtórz ostatnią próbę'. Swoje postępy sprawdzisz, mówiąc #wyniki.");
+				addGoodbye("Wróć, gdy zechcesz znów stanąć do walki.");
 
 				add(ConversationStates.ANY,
 						Arrays.asList("arena", "arenę", "wyzwania"),

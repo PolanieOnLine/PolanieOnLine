@@ -53,12 +53,18 @@ public class ChallengeArenaNPCTest {
 		zone.add(player);
 		final Engine engine = npc.getEngine();
 		engine.step(player, "cześć");
+		engine.step(player, "pomoc");
+		final String help = getReply(npc);
+		assertTrue(help.contains("Po zwycięstwie masz 60 sekund na zebranie łupów."));
+		assertTrue(help.contains("#'powtórz ostatnią próbę'"));
+		assertTrue(Translation.getText("en", help).contains("#'repeat last trial'"));
+		assertTrue(Translation.getText("es", help).contains("#'repetir la última prueba'"));
 		engine.step(player, "tydzień");
 		assertEquals(ConversationStates.QUESTION_3, engine.getCurrentState());
 		engine.step(player, "łowca");
 		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
 		final String reply = getReply(npc);
-		assertTrue(reply.contains("Wpisowe: 250000."));
+		assertTrue(reply.contains("Wpisowe wynosi 250000 sztuk złota."));
 		assertTrue(reply.contains("Premia za pierwsze zwycięstwo w tej edycji: 250000 PD"));
 		assertTrue(Translation.getText("en", reply).contains("a random bundle of materials"));
 		assertTrue(Translation.getText("en", reply).contains("First victory bonus for this edition: 250000 XP"));
@@ -71,18 +77,18 @@ public class ChallengeArenaNPCTest {
 		engine.step(player, "potyczka");
 		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
 		assertTrue(player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT).startsWith("SKIRMISH;"));
-		assertTrue(getReply(npc).contains("Wpisowe: 125000."));
+		assertTrue(getReply(npc).contains("Wpisowe wynosi 125000 sztuk złota."));
 		final LocalDate previousWeek = LocalDate.parse(WeeklyChallenge.current().editionId()).minusWeeks(1);
 		player.setQuest(SelectChallengeArenaTierAction.SELECTION_SLOT, "SKIRMISH;" + previousWeek);
 		engine.step(player, "tak");
-		assertTrue(getReply(npc).contains("Zmieniło się wyzwanie tygodnia"));
+		assertTrue(getReply(npc).contains("Zaczęło się nowe wyzwanie tygodnia"));
 		assertEquals("", player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
 		engine.step(player, "arena");
 		final String offer = getReply(npc);
 		assertTrue(offer.contains("#łowca kosztuje 250000 sztuk złota"));
 		assertTrue(Translation.getText("en", offer).contains("#hunter costs 250000 gold"));
 		engine.step(player, "250000");
-		assertTrue(getReply(npc).contains("za 250000 sztuk złota"));
+		assertTrue(getReply(npc).contains("Wpisowe wynosi 250000 sztuk złota."));
 		assertEquals("HUNTER", player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
 		player.setQuest(ChallengeArenaRewardService.STATS_SLOT, "1;500000;10000;1000000");
 		engine.step(player, "wyniki");
@@ -103,17 +109,17 @@ public class ChallengeArenaNPCTest {
 		engine.step(player, "cześć");
 		engine.step(player, "powtórz ostatnią próbę");
 		assertEquals(ConversationStates.ATTENDING, engine.getCurrentState());
-		assertTrue(getReply(npc).contains("Nie masz jeszcze próby do powtórzenia"));
+		assertTrue(getReply(npc).contains("Nie mam zapisanej żadnej twojej próby."));
 
 		SelectChallengeArenaTierAction.rememberAttempt(player, ChallengeArenaTier.SKIRMISH, null);
 		engine.step(player, "repeat last trial");
 		assertEquals(ConversationStates.QUESTION_2, engine.getCurrentState());
 		assertEquals("SKIRMISH", player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
 		final String regular = getReply(npc);
-		assertTrue(regular.contains("zwykłą próbę na poziomie „potyczka”"));
+		assertTrue(regular.contains("Twoja ostatnia zwykła próba była na poziomie „potyczka”."));
 		assertTrue(regular.contains("125000 sztuk złota"));
 		final String translated = Translation.getText("en", regular);
-		assertTrue(translated, translated.contains("standard trial at the skirmish tier"));
+		assertTrue(translated, translated.contains("last standard trial was at the skirmish tier"));
 
 		final WeeklyChallenge current = WeeklyChallenge.current();
 		final LocalDate previousWeek = LocalDate.parse(current.editionId()).minusWeeks(1);
@@ -122,9 +128,9 @@ public class ChallengeArenaNPCTest {
 		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
 		assertEquals("HUNTER;" + current.editionId(), player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
 		final String weekly = getReply(npc);
-		assertTrue(weekly.contains("wyzwanie tygodniowe na poziomie „łowca”"));
-		assertTrue(weekly.contains("Wpisowe: 250000."));
-		assertTrue(Translation.getText("es", weekly).contains("Vas a repetir el desafío semanal"));
+		assertTrue(weekly.contains("Twoje ostatnie wyzwanie tygodniowe było na poziomie „łowca”."));
+		assertTrue(weekly.contains("Wpisowe wynosi 250000 sztuk złota."));
+		assertTrue(Translation.getText("es", weekly).contains("Tu último desafío semanal"));
 		assertEquals(500000, MoneyUtils.getTotalMoneyInCopper(player));
 	}
 
