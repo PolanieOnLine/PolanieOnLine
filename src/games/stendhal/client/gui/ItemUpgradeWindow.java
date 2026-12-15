@@ -124,7 +124,6 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
 	private final Set<String> upgradeCandidatePaths = new HashSet<String>();
     private final Map<String, Sprite> itemSprites = new LinkedHashMap<String, Sprite>();
     private String inventorySignature;
-    private boolean catalogReceived;
     private final Timer inventoryRefresh = new Timer(200, event -> {
         if (glyphMode && npcId != 0) send(selectedRecipe == null ? "refresh" : "preview", null, null);
     });
@@ -204,10 +203,9 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
             ItemUpgradeWindow window = instance;
             boolean changed = window.inventorySignature != null && !signature.equals(window.inventorySignature);
             window.inventorySignature = signature;
-            if (changed && !window.catalogReceived) {
+            if (changed) {
                 window.requestToken = null; window.upgrade.setEnabled(false); window.inventoryRefresh.restart();
             }
-            window.catalogReceived = false;
         });
     }
     private static void appendInventory(StringBuilder value, RPObject owner) {
@@ -474,7 +472,7 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
         }
         if ("open".equals(phase)) {
             glyphMode = responseGlyph;
-            refresh.setVisible(!glyphMode); inventoryRefresh.stop(); inventorySignature = null; catalogReceived = false;
+            refresh.setVisible(!glyphMode); inventoryRefresh.stop(); inventorySignature = null;
             setTitle(glyphMode ? "Stół runiczny" : "Ulepszanie przedmiotu");
             recipeCatalog.setVisible(glyphMode); selectedRecipe = null;
         }
@@ -488,7 +486,7 @@ public final class ItemUpgradeWindow extends InternalManagedWindow {
         setSectionTitle(identitySection, glyphMode ? (creatingGlyph ? "Tworzony glif" : "Wybrany glif") : "Przedmiot do ulepszenia");
         setSectionTitle(statsSection, glyphMode ? (creatingGlyph ? "Właściwości" : "Zmiana mocy") : "Po ulepszeniu");
         setSectionTitle(costSection, glyphMode ? "Koszt" : "Koszt i szansa");
-        if (glyphMode && event.has("recipe_ids")) { updateRecipes(event); catalogReceived = true; }
+        if (glyphMode && event.has("recipe_ids")) updateRecipes(event);
         upgrade.setText(glyphMode ? (creatingGlyph ? "Utwórz glif" : "Ulepsz glif") : "Ulepsz");
 		if ("open".equals(phase)) {
 			selectionCleared = false;

@@ -61,7 +61,6 @@ export class ItemUpgradeDialog extends DialogContentComponent {
 	private selectionCleared = false;
 	private upgradeCandidatePaths = new Set<string>();
     private inventorySignature?: string;
-    private catalogReceived = false;
     private inventoryRefresh?: ReturnType<typeof setTimeout>;
     private animationTimer?: ReturnType<typeof setInterval>;
     private readonly animatedIcons = new Map<HTMLElement, string>();
@@ -193,10 +192,9 @@ export class ItemUpgradeDialog extends DialogContentComponent {
         append(marauroa.me); const signature = parts.join("");
         const changed = dialog.inventorySignature !== undefined && signature !== dialog.inventorySignature;
         dialog.inventorySignature = signature;
-        if (changed && !dialog.catalogReceived) {
+        if (changed) {
             dialog.requestToken = undefined; dialog.upgradeButton.disabled = true; dialog.scheduleRefresh();
         }
-        dialog.catalogReceived = false;
     }
     private scheduleRefresh(): void {
         if (this.inventoryRefresh !== undefined) clearTimeout(this.inventoryRefresh);
@@ -267,7 +265,7 @@ export class ItemUpgradeDialog extends DialogContentComponent {
         }
         if (data.phase === "open") {
             this.glyphMode = responseGlyph;
-            this.refreshButton.hidden = this.glyphMode; this.inventorySignature = undefined; this.catalogReceived = false;
+            this.refreshButton.hidden = this.glyphMode; this.inventorySignature = undefined;
             if (this.inventoryRefresh !== undefined) clearTimeout(this.inventoryRefresh);
             this.frame?.setTitle(this.glyphMode ? "Stół runiczny" : "Ulepszanie przedmiotu");
             this.componentElement.classList.toggle("glyph-workbench-dialog", this.glyphMode);
@@ -282,7 +280,7 @@ export class ItemUpgradeDialog extends DialogContentComponent {
         this.chance.hidden = this.glyphMode; this.fee.hidden = this.glyphMode;
         this.materialHeading.textContent = GameLanguage.getText(this.glyphMode ? "Składniki (masz / potrzeba)" : "Materiały (posiadasz / wymagane)");
         this.itemHeading.textContent = GameLanguage.getText(this.glyphMode ? (this.creatingGlyph ? "Tworzony glif" : "Wybrany glif") : "Przedmiot do ulepszenia");
-        if (this.glyphMode && data.recipe_ids !== undefined) { this.fillRecipeCatalog(data); this.catalogReceived = true; }
+        if (this.glyphMode && data.recipe_ids !== undefined) this.fillRecipeCatalog(data);
         this.upgradeButton.textContent = GameLanguage.getText(this.glyphMode ? (this.creatingGlyph ? "Utwórz glif" : "Ulepsz glif") : "Ulepsz");
 		if (data.phase === "open") this.selectionCleared = false;
 		if (data.npc_id !== undefined) this.npcId = Number(data.npc_id || 0);

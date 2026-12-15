@@ -262,7 +262,12 @@ public class ItemUpgradeWindowTest {
             ItemUpgradeWindow.onInventoryChanged(player);
         });
         onEdt(() -> assertFalse(((Timer)field("inventoryRefresh")).isRunning()));
-        material.put("quantity", 3); ItemUpgradeWindow.onInventoryChanged(player);
+		onEdt(() -> {
+			// A preview can be queued before another inventory change in the same perception.
+			apply(glyphSelectionPreview("1:glif siły", "glif siły"));
+			material.put("quantity", 3);
+			ItemUpgradeWindow.onInventoryChanged(player);
+		});
         onEdt(() -> {
             assertNull(field("requestToken")); assertFalse(button("upgrade").isEnabled());
             Timer timer = (Timer)field("inventoryRefresh"); assertTrue(timer.isRunning()); timer.stop();

@@ -241,9 +241,12 @@ public class RuneMasterNPCTest {
         }
         new ItemUpgradeAction().onAction(player, select);
         detail = lastUpgradeEvent(player); assertEquals(1, detail.getInt("can_upgrade"));
+		final int recipeIndex = detail.getList("recipe_ids").indexOf(select.get("glyph_recipe"));
+		assertEquals("1", detail.getList("recipe_ready").get(recipeIndex));
         select.put("command", "upgrade"); select.put("request_token", detail.get("request_token"));
         new ItemUpgradeAction().onAction(player, select);
         assertEquals(1, player.getNumberOfEquipped("glif siły"));
+		assertEquals("0", lastUpgradeEvent(player).getList("recipe_ready").get(recipeIndex));
         new ItemUpgradeAction().onAction(player, select);
         assertEquals(1, player.getNumberOfEquipped("glif siły"));
     }
