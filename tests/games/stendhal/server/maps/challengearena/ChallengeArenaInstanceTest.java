@@ -106,6 +106,8 @@ public class ChallengeArenaInstanceTest {
 				.fire(player, null, new EventRaiser(player));
 		final ChallengeArenaInfo info = ChallengeArenaManager.getArenaInfo(player.getName());
 		assertNotNull(info);
+		assertEquals(weeklyDate == null ? tier.name() : tier.name() + ";" + WeeklyChallenge.forWeek(weeklyDate).editionId(),
+				player.getQuest(SelectChallengeArenaTierAction.LAST_ATTEMPT_SLOT));
 		assertEquals(info.getZone().getName(), info.getZone().getAttributes().get("runtime_zone"));
 		assertTrue(info.isInArena(player));
 		assertNotNull(info.getEngine());

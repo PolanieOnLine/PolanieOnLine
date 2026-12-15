@@ -81,6 +81,7 @@ public final class StartChallengeArenaAction implements ChatAction {
 		}
 
 		ChallengeArenaRewardService.recordEntry(player, entryFee);
+		SelectChallengeArenaTierAction.rememberAttempt(player, tier, weeklyChallenge);
 		raiser.setAttending(null);
 		raiser.setCurrentState(ConversationStates.IDLE);
 	}

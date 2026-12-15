@@ -12,13 +12,14 @@ package games.stendhal.server.maps.challengearena;
  * at least Rare equipment; lower tiers retain their normal rarity rolls.</p>
  */
 public enum ChallengeArenaTier {
-	TRIAL(50_000, 5_000, 10, 3, 2, 10, 0, 0, 0),
-	SKIRMISH(125_000, 12_500, 15, 4, 4, 14, 0, 0, 0),
-	HUNTER(250_000, 25_000, 20, 6, 6, 18, 1, 0, 1),
-	VETERAN(500_000, 50_000, 26, 6, 8, 22, 2, 1, 2),
-	CHAMPION(1_250_000, 125_000, 34, 7, 12, 28, 3, 1, 3),
-	LEGEND(2_500_000, 250_000, 45, 9, 16, 36, 5, 2, 4);
+	TRIAL("próba", 50_000, 5_000, 10, 3, 2, 10, 0, 0, 0),
+	SKIRMISH("potyczka", 125_000, 12_500, 15, 4, 4, 14, 0, 0, 0),
+	HUNTER("łowca", 250_000, 25_000, 20, 6, 6, 18, 1, 0, 1),
+	VETERAN("weteran", 500_000, 50_000, 26, 6, 8, 22, 2, 1, 2),
+	CHAMPION("czempion", 1_250_000, 125_000, 34, 7, 12, 28, 3, 1, 3),
+	LEGEND("legenda", 2_500_000, 250_000, 45, 9, 16, 36, 5, 2, 4);
 
+	private final String label;
 	private final int entryFee;
 	private final int completionXp;
 	private final int creatureCount;
@@ -29,10 +30,11 @@ public enum ChallengeArenaTier {
 	private final int modifierCount;
 	private final int rewardRarityRolls;
 
-	ChallengeArenaTier(final int entryFee, final int completionXp, final int creatureCount,
+	ChallengeArenaTier(final String label, final int entryFee, final int completionXp, final int creatureCount,
 			final int waveCount, final int minimumLevelOffset,
 			final int maximumLevelOffset, final int forcedEliteCount,
 			final int modifierCount, final int rewardRarityRolls) {
+		this.label = label;
 		this.entryFee = entryFee;
 		this.completionXp = completionXp;
 		this.creatureCount = creatureCount;
@@ -42,6 +44,10 @@ public enum ChallengeArenaTier {
 		this.forcedEliteCount = forcedEliteCount;
 		this.modifierCount = modifierCount;
 		this.rewardRarityRolls = rewardRarityRolls;
+	}
+
+	String getLabel() {
+		return label;
 	}
 
 	public int getEntryFee() {

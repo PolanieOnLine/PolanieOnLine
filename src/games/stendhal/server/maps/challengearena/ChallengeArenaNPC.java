@@ -35,7 +35,7 @@ public final class ChallengeArenaNPC {
 						"recoger recompensas"), null, ConversationStates.ATTENDING, null,
 						(player, sentence, raiser) -> raiser.say(ChallengeArenaPendingRewards.claim(player)));
 				addJob("Prowadzę Arenę Wyzwań w Tarnowie.");
-				addHelp("Powiedz #arena aby wybrać stawkę. Po wybraniu próby powiedz #wejście albo #tak. Każdy walczy na własnej arenie, bez kolejki i pomocy innych graczy. O osiągnięcia zapytaj mówiąc #wyniki. Aby się poddać podczas walki, użyj południowej bramy. Wpisowe wtedy przepada. Po zwycięstwie masz 60 sekund na łupy; bramą możesz wrócić wcześniej bez utraty nagrody.");
+				addHelp("Powiedz #arena aby wybrać stawkę. Po wybraniu próby powiedz #wejście albo #tak. Każdy walczy na własnej arenie, bez kolejki i pomocy innych graczy. O osiągnięcia zapytaj mówiąc #wyniki. Aby się poddać podczas walki, użyj południowej bramy. Wpisowe wtedy przepada. Po zwycięstwie masz 60 sekund na łupy; bramą możesz wrócić wcześniej bez utraty nagrody.\nPowiedz #'powtórz ostatnią próbę', aby ponownie wybrać ostatnią stawkę.");
 				addGoodbye("Wróć gdy będziesz gotowy na kolejną walkę.");
 
 				add(ConversationStates.ANY,
@@ -58,18 +58,17 @@ public final class ChallengeArenaNPC {
 						null, ConversationStates.ATTENDING, null,
 						new ShowChallengeArenaStatsAction());
 
-				addTier(Arrays.asList("próba", "proba", "50k"),
-						ChallengeArenaTier.TRIAL);
-				addTier(Arrays.asList("potyczka", "125k"),
-						ChallengeArenaTier.SKIRMISH);
-				addTier(Arrays.asList("łowca", "lowca", "250k"),
-						ChallengeArenaTier.HUNTER);
-				addTier(Arrays.asList("weteran", "500k"),
-						ChallengeArenaTier.VETERAN);
-				addTier(Arrays.asList("czempion", "1m25"),
-						ChallengeArenaTier.CHAMPION);
-				addTier(Arrays.asList("legenda", "2m5"),
-						ChallengeArenaTier.LEGEND);
+				addTier(ChallengeArenaTier.TRIAL, "proba", "50k");
+				addTier(ChallengeArenaTier.SKIRMISH, "125k");
+				addTier(ChallengeArenaTier.HUNTER, "lowca", "250k");
+				addTier(ChallengeArenaTier.VETERAN, "500k");
+				addTier(ChallengeArenaTier.CHAMPION, "1m25");
+				addTier(ChallengeArenaTier.LEGEND, "2m5");
+
+				add(ConversationStates.ANY,
+						Arrays.asList("powtórz ostatnią próbę", "powtorz ostatnia probe",
+								"repeat last trial", "repetir la última prueba"),
+						null, ConversationStates.QUESTION_2, null, SelectChallengeArenaTierAction::repeat);
 
 				final StartSelectedChallengeArenaAction confirmEntry = new StartSelectedChallengeArenaAction();
 				for (final ConversationStates confirmation : Arrays.asList(
@@ -92,12 +91,13 @@ public final class ChallengeArenaNPC {
 						new LeaveChallengeArenaAction());
 				addKnownChatOptions("arena", "tydzień", "próba", "potyczka", "łowca",
 						"weteran", "czempion", "legenda", "wyniki", "wejście",
-						"rezygnuję", "wyjdź");
+						"rezygnuję", "wyjdź", "powtórz ostatnią próbę");
 			}
 
-			private void addTier(final List<String> triggers,
-					final ChallengeArenaTier tier) {
-				final List<String> options = new ArrayList<>(triggers);
+			private void addTier(final ChallengeArenaTier tier, final String... aliases) {
+				final List<String> options = new ArrayList<>();
+				options.add(tier.getLabel());
+				options.addAll(Arrays.asList(aliases));
 				options.add(Integer.toString(tier.getEntryFee()));
 				final SelectChallengeArenaTierAction weeklySelection = new SelectChallengeArenaTierAction(tier, true);
 				add(ConversationStates.QUESTION_3, options, null,

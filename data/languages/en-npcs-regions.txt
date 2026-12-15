@@ -528,6 +528,10 @@ Napór. Kolejna fala rusza po 25 sekundach, nawet jeśli poprzednia nadal walczy
 {0} Wpisowe: {number:1}. Premia za pierwsze zwycięstwo w tej edycji: {number:2} PD. Fragmenty glifu: {number:3}. {4} Aby zacząć, powiedz #wejście.={item:0} Entry fee: {1}. First victory bonus for this edition: {2} XP. Glyph fragments: {3}. {item:4} Say #enter to begin.
 {0} Wpisowe: {number:1}. Premia za tę edycję została już odebrana. Aby zacząć, powiedz #wejście.={item:0} Entry fee: {1}. You have already earned the bonus for this edition. Say #enter to begin.
 Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.=The weekly challenge has changed. Say #week to see the new challenge.
+Powiedz #'powtórz ostatnią próbę', aby ponownie wybrać ostatnią stawkę.=Say #'repeat last trial' to select your last entry again.
+Nie masz jeszcze próby do powtórzenia. Powiedz #arena lub #tydzień.=You have no trial to repeat yet. Say #arena or #week.
+Powtarzasz zwykłą próbę na poziomie „{item:0}”.=You are repeating a standard trial at the {item:0} tier.
+Powtarzasz wyzwanie tygodniowe na poziomie „{item:0}”.=You are repeating the weekly challenge at the {item:0} tier.
 Wykorzystałeś już wszystkie eliksiry w tej próbie.=You have used all your healing potions for this challenge.
 Pozostałe użycia eliksirów: {number:0}.=Healing potion uses remaining: {0}.
 Premia tygodniowa: {number:0} PD. Fragmenty glifu: {number:1}.=Weekly bonus: {0} XP. Glyph fragments: {1}.

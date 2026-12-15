@@ -92,6 +92,43 @@ public class ChallengeArenaNPCTest {
 	}
 
 	@Test
+	public void masterRepeatsTheLastTierInTheCurrentEditionWithoutChargingBeforeConfirmation() {
+		final StendhalRPZone zone = new StendhalRPZone("arena-master-repeat-dialog", 64, 64);
+		ChallengeArenaNPC.create(zone, 10, 10);
+		final SpeakerNPC npc = (SpeakerNPC) zone.getEntitiesOfClass(SpeakerNPC.class).iterator().next();
+		final Player player = PlayerTestHelper.createPlayer("ReturningArenaVisitor");
+		zone.add(player);
+		MoneyUtils.giveMoney(player, 500000);
+		final Engine engine = npc.getEngine();
+		engine.step(player, "cześć");
+		engine.step(player, "powtórz ostatnią próbę");
+		assertEquals(ConversationStates.ATTENDING, engine.getCurrentState());
+		assertTrue(getReply(npc).contains("Nie masz jeszcze próby do powtórzenia"));
+
+		SelectChallengeArenaTierAction.rememberAttempt(player, ChallengeArenaTier.SKIRMISH, null);
+		engine.step(player, "repeat last trial");
+		assertEquals(ConversationStates.QUESTION_2, engine.getCurrentState());
+		assertEquals("SKIRMISH", player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
+		final String regular = getReply(npc);
+		assertTrue(regular.contains("zwykłą próbę na poziomie „potyczka”"));
+		assertTrue(regular.contains("125000 sztuk złota"));
+		final String translated = Translation.getText("en", regular);
+		assertTrue(translated, translated.contains("standard trial at the skirmish tier"));
+
+		final WeeklyChallenge current = WeeklyChallenge.current();
+		final LocalDate previousWeek = LocalDate.parse(current.editionId()).minusWeeks(1);
+		SelectChallengeArenaTierAction.rememberAttempt(player, ChallengeArenaTier.HUNTER, WeeklyChallenge.forWeek(previousWeek));
+		engine.step(player, "repetir la última prueba");
+		assertEquals(ConversationStates.QUESTION_4, engine.getCurrentState());
+		assertEquals("HUNTER;" + current.editionId(), player.getQuest(SelectChallengeArenaTierAction.SELECTION_SLOT));
+		final String weekly = getReply(npc);
+		assertTrue(weekly.contains("wyzwanie tygodniowe na poziomie „łowca”"));
+		assertTrue(weekly.contains("Wpisowe: 250000."));
+		assertTrue(Translation.getText("es", weekly).contains("Vas a repetir el desafío semanal"));
+		assertEquals(500000, MoneyUtils.getTotalMoneyInCopper(player));
+	}
+
+	@Test
 	public void arenaBuyerQuotesAndBuysLootThroughNormalConversation() {
 		final StendhalRPZone zone = new StendhalRPZone("arena-buyer-dialog", 64, 64);
 		ChallengeArenaBuyerNPC.create(zone, ChallengeArenaZone.BUYER_X, ChallengeArenaZone.BUYER_Y);

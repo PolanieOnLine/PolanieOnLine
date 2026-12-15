@@ -988,6 +988,10 @@ Napór. Kolejna fala rusza po 25 sekundach, nawet jeśli poprzednia nadal walczy
 {0} Wpisowe: {number:1}. Premia za pierwsze zwycięstwo w tej edycji: {number:2} PD. Fragmenty glifu: {number:3}. {4} Aby zacząć, powiedz #wejście.={item:0} Entrada: {1}. Bonificación por la primera victoria de esta edición: {2} PX. Fragmentos de glifo: {3}. {item:4} Di #entrar para empezar.
 {0} Wpisowe: {number:1}. Premia za tę edycję została już odebrana. Aby zacząć, powiedz #wejście.={item:0} Entrada: {1}. Ya has recibido la bonificación de esta edición. Di #entrar para empezar.
 Zmieniło się wyzwanie tygodnia. Powiedz #tydzień, aby poznać nową próbę.=El desafío semanal ha cambiado. Di #semana para ver el nuevo desafío.
+Powiedz #'powtórz ostatnią próbę', aby ponownie wybrać ostatnią stawkę.=Di #'repetir la última prueba' para volver a elegir tu última prueba.
+Nie masz jeszcze próby do powtórzenia. Powiedz #arena lub #tydzień.=Todavía no tienes una prueba que repetir. Di #arena o #semana.
+Powtarzasz zwykłą próbę na poziomie „{item:0}”.=Vas a repetir una prueba normal del nivel {item:0}.
+Powtarzasz wyzwanie tygodniowe na poziomie „{item:0}”.=Vas a repetir el desafío semanal del nivel {item:0}.
 Wykorzystałeś już wszystkie eliksiry w tej próbie.=Ya has usado todas tus pociones curativas en este desafío.
 Pozostałe użycia eliksirów: {number:0}.=Usos de pociones curativas restantes: {0}.
 Premia tygodniowa: {number:0} PD. Fragmenty glifu: {number:1}.=Bonificación semanal: {0} PX. Fragmentos de glifo: {1}.
