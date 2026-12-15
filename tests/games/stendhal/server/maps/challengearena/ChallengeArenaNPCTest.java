@@ -93,7 +93,7 @@ public class ChallengeArenaNPCTest {
 		player.setQuest(ChallengeArenaRewardService.STATS_SLOT, "1;500000;10000;1000000");
 		engine.step(player, "wyniki");
 		final String results = getReply(npc);
-		assertTrue(results.contains("poziom ma wpisowe 250000 sztuk złota"));
+		assertTrue(results.contains("Wpisowe na najwyższym ukończonym poziomie wynosi 250000 sztuk złota"));
 		assertTrue(results.contains("na arenę 1000000 sztuk złota"));
 	}
 

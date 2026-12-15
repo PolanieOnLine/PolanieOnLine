@@ -25,7 +25,7 @@ public final class ShowChallengeArenaStatsAction implements ChatAction {
 		final long totalSpent = ChallengeArenaRewardService.getTotalSpent(player);
 		final long seconds = Math.max(0L, Math.round(bestTime / 1000.0));
 
-		raiser.say("Masz " + wins + " zwycięstw. Najwyższy ukończony poziom ma wpisowe "
+		raiser.say("Masz " + wins + " zwycięstw. Wpisowe na najwyższym ukończonym poziomie wynosi "
 				+ entryFee + " sztuk złota. Najlepszy czas na tym poziomie to "
 				+ seconds + " sekund. Łącznie wydałeś na arenę "
 				+ totalSpent + " sztuk złota.");

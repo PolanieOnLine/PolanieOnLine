@@ -19,7 +19,6 @@ import java.util.TreeMap;
 
 import games.stendhal.common.Direction;
 import games.stendhal.common.Translation;
-import games.stendhal.common.grammar.Grammar;
 import games.stendhal.common.parser.Expression;
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.config.ZoneConfigurator;
@@ -85,11 +84,11 @@ public class RuneMasterNPC implements ZoneConfigurator {
 						(player, sentence, raiser) -> raiser.say(text(player, "Przemianą właściwości wyposażenia zajmuje się Przemir Zaklinacz. Ma pracownię w małym domu z czerwonym dachem na południu Tarnowa. Szukaj szyldu i niebieskich kryształów przy wejściu.")));
                 add(ConversationStates.ATTENDING, Arrays.asList("ulepsz", "ulepszenie", "ulepszanie", "upgrade", "mejorar", "stół", "stół runiczny", "stole runicznym", "runic workbench", "mesa rúnica"),
                         null, ConversationStates.ATTENDING, null, (player, sentence, raiser) ->
-                        raiser.say(text(player, "Podejdź do stołu runicznego obok mnie i kliknij go. W oknie wybierzesz glif, zobaczysz zmianę jego mocy oraz koszt ulepszenia.")));
-				addGreeting("Witaj, poszukiwaczu starożytnej mocy! Czy szukasz tajemnicy run?");
-				addJob("Jestem strażnikiem starożytnej sztuki runicznej. Potrafię nasycać odzyskane matryce glifów nową mocą. Omar, pustynny poszukiwacz reliktów, bada miejsca, w których zachowały się takie nośniki. Możesz zapytać mnie o #listę glifów.");
-				addOffer("Jeżeli przyniesiesz czysty fragment glifu, czyli nośnik odtworzony z dawnej matrycy, oraz odpowiednie składniki, mogę nadać mu nowy znak. Zapytaj o #listę glifów, aby zobaczyć, jakie znam wzory. Gotowe glify rozwiniesz przy #'stole runicznym' obok mnie.");
-				addGoodbye("Powodzenia w zdobywaniu glifów, młody poszukiwaczu mocy!");
+                        raiser.say(text(player, "Kliknij stół runiczny obok mnie. Zobaczysz, jakie glify możesz stworzyć i czego potrzebujesz, żeby ulepszyć te, które już masz.")));
+				addGreeting("Witaj. Szukasz glifu? Mogę ci pokazać moje wzory.");
+				addJob("Z czystych fragmentów odtwarzam glify. Jeśli chcesz wiedzieć, skąd je wziąć, zapytaj mnie o #Omara.");
+				addOffer("Do odtworzenia glifu potrzebuję czystego fragmentu i kilku składników. Poproś o #'listę glifów', a pokażę ci, co potrafię odtworzyć. Glify możesz też tworzyć i ulepszać przy #'stole runicznym' obok mnie.");
+				addGoodbye("Powodzenia. Zajrzyj, kiedy zechcesz odtworzyć kolejny glif.");
 
 				String allGlyphNames = glyphManager.getAllGlyphs().stream()
 					.map(glyph -> "#'" + glyph.getName() + "'")
@@ -97,10 +96,10 @@ public class RuneMasterNPC implements ZoneConfigurator {
 					.orElse("Brak glifów.");
 
 				add(ConversationStates.ATTENDING,
-					Arrays.asList("Omar", "omar", "fragment", "fragmenty", "matryca", "matryce"),
+					Arrays.asList("Omar", "omar", "Omara", "fragment", "fragmenty", "matryca", "matryce"),
 					null,
 					ConversationStates.ATTENDING,
-					"Omar odnajduje na pustyni pozostałości dawnych matryc glifów i potrafi oczyścić ich uszkodzone fragmenty. Ja zajmuję się tym, czego on zrobić nie może: nasycam odzyskany nośnik nową mocą i odtwarzam na nim wybrany znak.",
+					"Omar szuka na pustyni dawnych matryc i oczyszcza znalezione fragmenty. Przynieś mi taki fragment, a odtworzę z niego wybrany glif.",
 					null
 				);
 
@@ -121,7 +120,13 @@ public class RuneMasterNPC implements ZoneConfigurator {
 						@Override
 						public void fire(final Player player, final Sentence sentence, final EventRaiser raiser) {
 							String glyphName = player.getQuest(QUEST_SLOT, 1);
-							raiser.say("Pamiętam, że " + Grammar.genderVerb(player.getGender(), "pytałeś") + " mnie o #'" + glyphName + "'. Przygotuj odzyskany fragment oraz pozostałe składniki: " + glyphManager.getGlyph(glyphName).getFormattedResources() + ". Jeżeli zmienisz zdanie, możesz #zamienić wybrany wzór.");
+							final Glyph glyph = glyphManager.getGlyph(glyphName);
+							if (glyph == null) {
+								raiser.say("Tego wzoru już nie odtworzę. Powiedz #zamień, żeby wybrać inny.");
+								return;
+							}
+							raiser.say("Wybrany wzór to #'" + glyphName + "'. Przygotuj składniki z listy. "
+									+ glyph.getFormattedResources() + ". Jeśli wolisz inny wzór, powiedz #zamień.");
 						}
 					}
 				);
@@ -160,7 +165,7 @@ public class RuneMasterNPC implements ZoneConfigurator {
 							if (obj != null && !obj.getNormalized().equalsIgnoreCase(glyphName)) {
 								raiser.say("Nie znam takiego glifu jak " + obj.getOriginal() + ".");
 							} else {
-								raiser.say(text(player, getGlyphDescription(glyphName)) + " " + text(player, "Moc na poziomie I: ") + GlyphUpgradePresentation.describe(player, glyph.getItem(), 1) + ". " + text(player, "Do wytworzenia potrzebuję: ") + glyph.getFormattedResources() + text(player, ". Czy wybrać ten wzór?"));
+								raiser.say(text(player, getGlyphDescription(glyphName)) + " " + text(player, "Moc na poziomie I: ") + GlyphUpgradePresentation.describe(player, glyph.getItem(), 1) + ". " + text(player, "Do wytworzenia potrzebuję: ") + glyph.getFormattedResources() + text(player, ". Mam odtworzyć ten glif?"));
 								player.setQuest("glyph_request", glyphName);
 							}
 						}
@@ -182,7 +187,7 @@ public class RuneMasterNPC implements ZoneConfigurator {
 								return;
 							}
 
-							raiser.say("Dobrze. Przygotuj odzyskany fragment oraz pozostałe składniki: " + selectedGlyph.getFormattedResources() + ".");
+							raiser.say("Umowa stoi. Wróć z tymi składnikami. " + selectedGlyph.getFormattedResources() + ".");
 							player.setQuest(QUEST_SLOT, "start;" + glyphName);
 							player.removeQuest("glyph_request");
 						}
@@ -197,7 +202,7 @@ public class RuneMasterNPC implements ZoneConfigurator {
 					new ChatAction() {
 						@Override
 						public void fire(final Player player, final Sentence sentence, final EventRaiser raiser) {
-							raiser.say("Rozumiem. Możemy wybrać inny wzór, gdy będziesz gotowy.");
+							raiser.say("W porządku. Możesz wybrać inny wzór.");
 							player.removeQuest("glyph_request");
 						}
 					}
@@ -236,7 +241,7 @@ public class RuneMasterNPC implements ZoneConfigurator {
 								raiser.say("Wróć z czystymi fragmentami glifu i pozostałymi składnikami.");
 								return;
 							}
-							raiser.say("Gotowe. Matryca przyjęła znak " + glyphName + ". Korzystaj z jego mocy mądrze.");
+							raiser.say("Gotowe. To twój " + glyphName + ".");
 
 							player.setQuest(QUEST_SLOT, "done");
 							player.notifyWorldAboutChanges();
@@ -250,7 +255,8 @@ public class RuneMasterNPC implements ZoneConfigurator {
 					glyphName,
 					new AndCondition(new QuestInStateCondition(QUEST_SLOT, 1, glyphName), new NotCondition(resourceConditions)),
 					ConversationStates.ATTENDING,
-					"Wróć, gdy będziesz miał przy sobie wszystkie składniki potrzebne do odtworzenia glifu " + glyphName + ". Oto lista: " + glyph.getFormattedResources() + ".",
+					"Do odtworzenia wzoru #'" + glyphName + "' wciąż brakuje ci składników. Wróć, gdy zbierzesz wszystko z listy. "
+							+ glyph.getFormattedResources() + ".",
 					null
 				);
 			}
@@ -270,7 +276,7 @@ public class RuneMasterNPC implements ZoneConfigurator {
 			}
 		};
 
-		npc.setDescription("Oto Zoryk Runiczny. Stary i mądry znawca dawnych matryc, który potrafi nasycać odzyskane fragmenty mocą glifów.");
+		npc.setDescription("Oto Zoryk Runiczny. Odtwarza glify z fragmentów dawnych matryc.");
 		npc.setEntityClass("oldwizardnpc");
 		npc.setGender("M");
 		npc.setPosition(60, 18);

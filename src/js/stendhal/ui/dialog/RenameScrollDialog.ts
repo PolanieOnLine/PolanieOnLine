@@ -60,7 +60,7 @@ export class RenameScrollDialog extends DialogContentComponent {
 
 	private validate(): boolean {
 		const valid = isValidMarkedScrollLabel(this.input.value);
-		this.input.setCustomValidity(valid ? "" : GameLanguage.getText("Nazwa może mieć do 32 znaków, bez znaków sterujących oraz < > # §."));
+		this.input.setCustomValidity(valid ? "" : GameLanguage.getText("Limit nazwy to 32 znaki. Nazwa nie może zawierać < > # § ani znaków sterujących."));
 		return valid;
 	}
 

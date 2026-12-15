@@ -129,6 +129,6 @@ public final class ChallengeArenaNPC {
 				+ " sztuk złota. #weteran kosztuje " + ChallengeArenaTier.VETERAN.getEntryFee()
 				+ " sztuk złota. #czempion kosztuje " + ChallengeArenaTier.CHAMPION.getEntryFee()
 				+ " sztuk złota. #legenda kosztuje " + ChallengeArenaTier.LEGEND.getEntryFee()
-				+ " sztuk złota. Większa stawka oznacza więcej silniejszych przeciwników oraz trudniejsze fale.";
+				+ " sztuk złota. Im wyższe wpisowe, tym więcej wrogów czeka na ciebie w kolejnych falach. Będą też silniejsi.";
 	}
 }

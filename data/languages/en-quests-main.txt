@@ -329,7 +329,7 @@ Fryderyk potrzebuje kosy, aby zebrać plony i przygotować zapasy przed zimą.=F
 Fryderyk może przygotować zapasy. Wspomniał o Stasku, który potrzebuje opału na zimę.=Fryderyk can prepare his supplies. He mentioned Stasek, who needs fuel for winter.
 Stasek zbiera opał na nadchodzące mrozy. Pomoc mieszkańcom pozwoli zdobyć jego zaufanie i odblokować sklep z uzbrojeniem.=Stasek is gathering fuel for the coming frosts. Helping the townspeople will earn his trust and unlock his equipment shop.
 Stasek przyjął opał i podziękował za pomoc mieszkańcom w przygotowaniach do zimy.=Stasek accepted the fuel and thanked me for helping the townspeople prepare for winter.
-Zdobyłem zaufanie Zakopanego. Mogę kupować uzbrojenie w sklepie u Staska. Wspomniał o podejrzanej dostawie; mogę zapytać go o dostawę.=I have earned Zakopane's trust. I can buy equipment at Stasek's shop. He mentioned a suspicious delivery; I can ask him about it.
+Zdobyłem zaufanie Zakopanego. Mogę kupować uzbrojenie u Staska. Wspomniał o podejrzanej dostawie. Mogę go o nią dopytać.=I have earned Zakopane's trust. I can buy equipment from Stasek now. He mentioned a suspicious delivery. I can ask him about it.
 zapytaj porucznika Drilenuna w koszarach w Ados o nocną zmianę.=ask Lieutenant Drilenun at the barracks in Ados about the night shift.
 Ten etap sprawy nocnej zmiany jest zakończony.=This stage of the night shift investigation is complete.
 Odszukaj Barbarusa w kopalni Semos, w górach na północ od miasta. Wejdź przez główne wejście i idź zachodnią odnogą. Zapytaj: nocna zmiana.=Find Barbarus in Semos mine, in the mountains north of town. Use the main entrance and follow the western passage. Ask about: nocna zmiana.
@@ -397,7 +397,7 @@ Dowódca duergarów i obaj jego ludzie zostali pokonani. W skrzyni oddziału by�
 Brzezdom zostaje przy polanie do przybycia straży. Trzeba powiadomić oba miasta i Barbarusa.=Brzezdom will stay by the clearing until the guards arrive. Both towns and Barbarus must be informed.
 Gazda Wojtek wie o rozbiciu oddziału. Kupcy będą mogli znów wozić zapasy.=Gazda Wojtek knows of the warband's defeat. Merchants will be able to transport supplies again.
 Drilenun dostał wieści z lasu i przejmie sprawę ocalałych wspólników Radana.=Drilenun received the news from the forest and will deal with Radan's surviving accomplices.
-Barbarus wie, kto napadł na górników. Borzym zaczeka na pomoc, Oskar jest już bezpieczny.=Barbarus knows who attacked the miners. Borzym will wait for help; Oskar is already safe.
+Barbarus wie, kto napadł na górników. Oskar jest już bezpieczny. Borzym nadal czeka na pomoc.=Barbarus knows who attacked the miners. Oskar is safe now. Borzym is still waiting for help.
 Wojtek podarował mi rzadką cuhę góralską. Sprawa ludzi Radana jest zakończona.=Wojtek gave me a rare highland coat. The matter of Radan's men is settled.
 Wróć do Juliusa przy głównym wejściu do Ados. Powiedz: stara warownia.=Return to Julius at the main entrance to Ados. Say: stara warownia.
 Sprawdź ciężkie ślady pod schodami do warowni oraz odłamek kamiennej płyty na północny wschód od schodów w górach na północny zachód od Ados. Schody do warowni są na południowym skraju gór.=Examine the heavy tracks below the keep's stairs and the stone slab fragment northeast of the stairs, in the mountains northwest of Ados. The stairs to the keep are at the southern edge of the mountains.

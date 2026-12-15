@@ -33,7 +33,7 @@ public final class RenameScrollAction implements ActionListener {
 		}
 		final String label = action.get("label");
 		if (!MarkedScrollLabel.isValid(label)) {
-			player.sendPrivateText("Nazwa może mieć najwyżej 32 znaki i nie może zawierać znaczników ani znaków sterujących.");
+			player.sendPrivateText("Limit nazwy to 32 znaki. Nazwa nie może zawierać < > # § ani znaków sterujących.");
 			return;
 		}
 		((MarkedScroll) item).setScrollLabel(label);

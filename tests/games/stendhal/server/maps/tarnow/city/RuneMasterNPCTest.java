@@ -6,10 +6,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static utilities.SpeakerNPCTestHelper.getReply;
 import java.util.Map;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.common.Translation;
 import games.stendhal.common.constants.Events;
 import games.stendhal.server.actions.ItemUpgradeAction;
 import games.stendhal.server.entity.mapstuff.useable.GlyphWorkbench;
@@ -325,12 +327,24 @@ public class RuneMasterNPCTest {
         player.setQuest("glyph_creator", "start;glif Peruna");
         SpeakerNPC npc = npc(player);
         try {
-            say(npc, player, "hi"); say(npc, player, "glif Peruna");
+			say(npc, player, "hi");
+			assertTrue(getReply(npc).contains("Szukasz glifu?"));
+			say(npc, player, "Omara");
+			assertTrue(getReply(npc).contains("Omar szuka na pustyni dawnych matryc"));
+			say(npc, player, "stole runicznym");
+			assertTrue(getReply(npc).contains("Kliknij stół runiczny obok mnie."));
+			say(npc, player, "glif");
+			final String pending = getReply(npc);
+			assertTrue(pending.contains("Wybrany wzór to #'glif Peruna'."));
+			assertTrue(Translation.getText("en", pending).contains("Gather the ingredients"));
+			assertTrue(Translation.getText("es", pending).contains("Reúne los ingredientes"));
+			say(npc, player, "glif Peruna");
             assertEquals(0, player.getNumberOfEquipped("glif Peruna"));
             assertEquals(18, player.getNumberOfEquipped("rubin"));
             Item basic = glyph("glif siły"); player.getSlot("bag").add(basic);
             say(npc, player, "glif Peruna");
             assertEquals(1, player.getNumberOfEquipped("glif Peruna"));
+			assertEquals("Gotowe. To twój glif Peruna.", getReply(npc));
             assertEquals(1, GlyphProgressionService.getLevel(player.getFirstEquipped("glif Peruna")));
             assertSame(advanced, player.getFirstEquipped("glif siły"));
         } finally { SingletonRepository.getNPCList().remove("Zoryk Runiczny"); }

@@ -179,7 +179,7 @@ public class WegielNaOpal extends AbstractQuest {
 		}
 		if (isCompleted(player)) {
 			res.add("Stasek przyjął opał i podziękował za pomoc mieszkańcom w przygotowaniach do zimy.");
-            res.add("Zdobyłem zaufanie Zakopanego. Mogę kupować uzbrojenie w sklepie u Staska. Wspomniał o podejrzanej dostawie; mogę zapytać go o dostawę.");
+            res.add("Zdobyłem zaufanie Zakopanego. Mogę kupować uzbrojenie u Staska. Wspomniał o podejrzanej dostawie. Mogę go o nią dopytać.");
 		}
 		return res;
 	}

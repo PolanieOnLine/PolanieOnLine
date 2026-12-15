@@ -234,7 +234,7 @@ final class MountainTrailProgress {
 						"Drilenun dostał wieści z lasu i przejmie sprawę ocalałych wspólników Radana.");
 			if ((reported & 4) != 0)
 				entries.add(
-						"Barbarus wie, kto napadł na górników. Borzym zaczeka na pomoc, Oskar jest już bezpieczny.");
+						"Barbarus wie, kto napadł na górników. Oskar jest już bezpieczny. Borzym nadal czeka na pomoc.");
 			if (done)
 				entries.add(
 						"Wojtek podarował mi rzadką cuhę góralską. Sprawa ludzi Radana jest zakończona.");

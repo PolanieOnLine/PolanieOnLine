@@ -55,9 +55,9 @@ public final class WeeklyChallengeRewards {
 	}
 
 	String description() {
-		final String materialsDescription = "Losujesz też pakiet materiałów.";
+		final String materialsDescription = "Dostaniesz też losowy pakiet materiałów.";
 		final String stoneDescription = stoneChance == 0 ? ""
-				: " Szansa na kamień przemiany zamiast materiałów: " + stoneChance + "%.";
+				: " Masz " + stoneChance + "% szans na kamień przemiany zamiast materiałów.";
 		return "Premia za pierwsze zwycięstwo w tej edycji: " + xp
 				+ " PD. Fragmenty glifu: " + fragments + ". " + materialsDescription + stoneDescription;
 	}

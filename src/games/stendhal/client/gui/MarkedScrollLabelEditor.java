@@ -50,7 +50,7 @@ final class MarkedScrollLabelEditor extends JPanel {
 			final String raw = labelField.getText();
 			if (!MarkedScrollLabel.isValid(raw)) {
 				labelField.setToolTipText(ClientLanguage.getText(
-						"Nazwa może mieć najwyżej 32 znaki i nie może zawierać znaczników ani znaków sterujących."));
+						"Limit nazwy to 32 znaki. Nazwa nie może zawierać < > # § ani znaków sterujących."));
 				labelField.setBorder(BorderFactory.createCompoundBorder(
 						BorderFactory.createLineBorder(new Color(210, 80, 80)), fieldBorder));
 				labelField.requestFocusInWindow();
