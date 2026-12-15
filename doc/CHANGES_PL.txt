@@ -16,7 +16,7 @@
 * Nazwy w podpowiedziach przedmiotów zaczynają się wielką literą. Poziom ulepszenia jest widoczny w osobnym wierszu opisu
 * Zmniejszono o połowę liczbę polan potrzebnych do ulepszania glifów na poziomy II i III
 * Odświeżono grafikę złotego rogu
-* Odświeżono grafiki zwykłego, stalowego, złotego i obsydianowego kilofa. Łatwiej je odróżnić po kształcie głowicy i kolorze materiału
+* Odświeżono grafiki zwykłego, stalowego, złotego i obsydianowego kilofa
 * Poprawiono wyświetlanie paneli i skórek klienta Java po kolejnych automatycznych aktualizacjach
 * Usunięto pustą przestrzeń, która mogła zostawać między okienkami po zmianie ich kolejności w kliencie Java
 * Skrócono komunikaty o otwieraniu i zamykaniu kompasu wędrowca
