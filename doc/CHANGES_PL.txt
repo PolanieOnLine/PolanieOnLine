@@ -30,7 +30,7 @@
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
 * Odblokowano wąskie przejścia przy stanowisku Smolisława
 * Złoża pokazują wymagany kilof po wybraniu opcji „Zobacz”. Wydobywanie złota i czarnego żelaza wymaga kilofa stalowego lub lepszego
-* Poprawiono dialogi Żoryka Runicznego o składnikach, odtwarzaniu glifów i korzystaniu ze stołu runicznego
+* Poprawiono dialogi Zoryka Runicznego o składnikach, odtwarzaniu glifów i korzystaniu ze stołu runicznego
 
 *tłumaczenia*
 ---
