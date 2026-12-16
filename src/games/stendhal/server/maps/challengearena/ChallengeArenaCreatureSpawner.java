@@ -132,7 +132,7 @@ public final class ChallengeArenaCreatureSpawner {
 	Creature spawn(final Player player, final ChallengeArenaInfo arenaInfo,
 			final int targetLevel, final boolean forceElite,
 			final boolean finalChampion, final ChallengeArenaTier tier,
-			final List<ChallengeArenaModifier> modifiers) {
+			final List<ChallengeArenaModifier> modifiers, final ChallengeArenaRules rules) {
 		final Creature template = calculateCreature(targetLevel);
 		if (template == null) {
 			return null;
@@ -157,6 +157,7 @@ public final class ChallengeArenaCreatureSpawner {
 				creature.setGuaranteedRareDrops(true);
 			}
 		}
+		rules.prepareCreature(creature);
 		creature.setTarget(player);
 
 		final StendhalRPZone zone = arenaInfo.getZone();

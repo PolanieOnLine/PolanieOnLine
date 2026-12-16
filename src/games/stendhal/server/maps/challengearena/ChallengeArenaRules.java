@@ -3,6 +3,7 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena;
 
+import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.player.Player;
 
 /** Optional combat rules for a single arena run. */
@@ -11,6 +12,17 @@ public interface ChallengeArenaRules {
 
 	default String description() {
 		return "";
+	}
+
+	default String description(final ChallengeArenaTier tier) {
+		return description();
+	}
+
+	default long timeLimitMillis(final ChallengeArenaTier tier) {
+		return 0L;
+	}
+
+	default void prepareCreature(final Creature creature) {
 	}
 
 	/** Zero waits for all living opponents to be defeated before starting another wave. */

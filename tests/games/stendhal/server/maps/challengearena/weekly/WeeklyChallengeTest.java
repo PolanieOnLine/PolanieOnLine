@@ -12,8 +12,10 @@ import java.time.LocalDate;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import games.stendhal.common.Translation;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.rule.rarity.ItemAffixRerollService;
+import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRules;
 import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
@@ -48,6 +50,38 @@ public class WeeklyChallengeTest {
 		assertTrue(schedule.ruleFor(nextRotation.plusWeeks(1)).get() instanceof PressureRules);
 		assertThrows(IllegalArgumentException.class, () -> schedule.addRotation(firstMonday, PressureRules::new));
 		assertThrows(IllegalArgumentException.class, () -> schedule.addRotation(nextRotation.plusDays(1), PressureRules::new));
+	}
+
+	@Test
+	public void productionRotationKeepsBothDecemberEditionsAndCyclesThroughFourRules() {
+		final LocalDate firstMonday = LocalDate.of(2026, 12, 14);
+		assertTrue(WeeklyChallenge.forWeek(firstMonday).createRules() instanceof ThreePotionsRules);
+		assertTrue(WeeklyChallenge.forWeek(firstMonday.plusWeeks(1)).createRules() instanceof PressureRules);
+		final ChallengeArenaRules timeTrial = WeeklyChallenge.forWeek(firstMonday.plusWeeks(2)).createRules();
+		assertTrue(timeTrial instanceof TimeTrialRules);
+		assertEquals(270_000L, timeTrial.timeLimitMillis(ChallengeArenaTier.TRIAL));
+		assertEquals(810_000L, timeTrial.timeLimitMillis(ChallengeArenaTier.LEGEND));
+		assertTrue(Translation.getText("en", timeTrial.description(ChallengeArenaTier.TRIAL))
+				.contains("270 seconds"));
+		assertTrue(WeeklyChallenge.forWeek(firstMonday.plusWeeks(3)).createRules() instanceof IronGuardRules);
+		assertTrue(WeeklyChallenge.forWeek(firstMonday.plusWeeks(4)).createRules() instanceof ThreePotionsRules);
+		assertTrue(WeeklyChallenge.forWeek(firstMonday.plusWeeks(5)).createRules() instanceof PressureRules);
+		assertTrue(WeeklyChallenge.forWeek(firstMonday.plusWeeks(6)).createRules() instanceof TimeTrialRules);
+	}
+
+	@Test
+	public void ironGuardGivesArmorToEveryCreatureWithoutReplacingExistingArmor() {
+		final ChallengeArenaRules guard = WeeklyChallenge.forWeek(LocalDate.of(2027, 1, 4)).createRules();
+		final Creature creature = SingletonRepository.getEntityManager().getCreature("szczur").getNewInstance();
+		creature.initHP(200);
+		for (final int existingArmor : new int[] {0, 60}) {
+			creature.initArmorHP(existingArmor);
+			guard.prepareCreature(creature);
+			assertEquals(existingArmor + 40, creature.getBaseArmorHP());
+			assertEquals(existingArmor + 40, creature.getArmorHP());
+			assertEquals(200, creature.getHP());
+		}
+		assertTrue(Translation.getText("es", guard.description()).contains("20% de sus PV máximos"));
 	}
 
 	@Test

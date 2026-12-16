@@ -524,6 +524,11 @@ To twoja prywatna arena. Aby się poddać, użyj południowej bramy. Podczas wal
 Witaj, wojowniku. Powiedz #arena, jeśli chcesz stanąć do walki, albo #tydzień, jeśli ciekawi cię wyzwanie tygodnia.=Welcome, warrior. Say #arena if you want to fight or #week to hear about the weekly challenge.
 Trzy eliksiry. Podczas całej walki możesz użyć tylko trzech eliksirów leczniczych.=Three Potions. You can only use three healing potions in the entire fight.
 Napór. Kolejna fala rusza po 25 sekundach, nawet jeśli poprzednia nadal walczy.=Onslaught. The next wave starts after 25 seconds, even if the previous wave is still fighting.
+Wyścig z czasem. Limit całej próby zależy od liczby fal. Na każdą przypada {number:0} sekund.=Race Against Time. The overall time limit depends on the number of waves. Allow {0} seconds for each wave.
+Wyścig z czasem. Masz {number:0} sekund na pokonanie wszystkich fal.=Race Against Time. You have {0} seconds to defeat every wave.
+Żelazna straż. Każdy przeciwnik dostaje dodatkowe opancerzenie równe {number:0}% jego maksymalnych PZ.=Iron Guard. Every opponent gains extra armor equal to {0}% of their maximum HP.
+Czas na ukończenie tej próby minął.=You ran out of time to finish this trial.
+Zostało 30 sekund na ukończenie próby.=You have 30 seconds left to finish the trial.
 {0} Wybierz poziom: #próba, #potyczka, #łowca, #weteran, #czempion albo #legenda.={item:0} Choose a tier: #trial, #skirmish, #hunter, #veteran, #champion or #legend.
 {0} Wpisowe wynosi {number:1} sztuk złota. Premia za pierwsze zwycięstwo w tej edycji: {number:2} PD. Fragmenty glifu: {number:3}. {4} Jeśli chcesz walczyć, powiedz #wejście.={item:0} The entry fee is {1} gold. First victory bonus for this edition: {2} XP. Glyph fragments: {3}. {item:4} If you want to fight, say #enter.
 {0} Wpisowe wynosi {number:1} sztuk złota. Premia za tę edycję została już odebrana. Jeśli chcesz walczyć, powiedz #wejście.={item:0} The entry fee is {1} gold. You have already earned the bonus for this edition. If you want to fight, say #enter.

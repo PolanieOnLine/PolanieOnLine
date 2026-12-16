@@ -87,7 +87,7 @@ public class ChallengeArenaCreatureSpawnerTest {
 			spawner.beginWave(633);
 			for (int enemy = 0; enemy < 30; enemy++) {
 				final Creature spawned = spawner.spawn(player, info, 633, false, false,
-						ChallengeArenaTier.TRIAL, Collections.<ChallengeArenaModifier>emptyList());
+						ChallengeArenaTier.TRIAL, Collections.emptyList(), ChallengeArenaRules.STANDARD);
 				assertNotNull(spawned);
 				assertEquals(633, spawned.getLevel());
 				assertTrue(Math.abs((spawned.getBaseHP() + spawned.getBaseArmorHP()) / hp - 1) <= 0.151);
@@ -127,7 +127,7 @@ public class ChallengeArenaCreatureSpawnerTest {
 		final ChallengeArenaInfo info = new ChallengeArenaInfo(new Area(zone,
 				new Rectangle2D.Double(1, 1, 38, 38)), zone, zone.getName(), 1, 1, 20, 20);
 		final Creature spawned = spawner.spawn(player, info, 633, false, false,
-				ChallengeArenaTier.TRIAL, Collections.<ChallengeArenaModifier>emptyList());
+				ChallengeArenaTier.TRIAL, Collections.emptyList(), ChallengeArenaRules.STANDARD);
 		assertNotNull(spawned);
 		assertEquals(633, spawned.getLevel());
 		assertTrue(spawned.getBaseHP() > originalHp);
@@ -153,7 +153,7 @@ public class ChallengeArenaCreatureSpawnerTest {
 		final ChallengeArenaInfo info = new ChallengeArenaInfo(new Area(zone,
 				new Rectangle2D.Double(1, 1, 38, 38)), zone, zone.getName(), 1, 1, 20, 20);
 		final Creature spawned = spawner.spawn(player, info, template.getLevel(), false,
-				false, ChallengeArenaTier.TRIAL, Collections.<ChallengeArenaModifier>emptyList());
+				false, ChallengeArenaTier.TRIAL, Collections.emptyList(), ChallengeArenaRules.STANDARD);
 		assertTrue(spawned instanceof ArenaCreature);
 		assertEquals(template.getLevel(), spawned.getLevel());
 		assertEquals(template.getBaseHP(), spawned.getBaseHP());

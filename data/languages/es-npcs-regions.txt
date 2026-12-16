@@ -984,6 +984,11 @@ To twoja prywatna arena. Aby się poddać, użyj południowej bramy. Podczas wal
 Witaj, wojowniku. Powiedz #arena, jeśli chcesz stanąć do walki, albo #tydzień, jeśli ciekawi cię wyzwanie tygodnia.=Bienvenido, guerrero. Di #arena si quieres luchar o #semana para conocer el desafío semanal.
 Trzy eliksiry. Podczas całej walki możesz użyć tylko trzech eliksirów leczniczych.=Tres pociones. Solo puedes usar tres pociones curativas en todo el combate.
 Napór. Kolejna fala rusza po 25 sekundach, nawet jeśli poprzednia nadal walczy.=Embestida. La siguiente oleada llega tras 25 segundos, aunque la anterior siga luchando.
+Wyścig z czasem. Limit całej próby zależy od liczby fal. Na każdą przypada {number:0} sekund.=Contrarreloj. El tiempo total depende del número de oleadas. Tienes {0} segundos por oleada.
+Wyścig z czasem. Masz {number:0} sekund na pokonanie wszystkich fal.=Contrarreloj. Tienes {0} segundos para derrotar a todas las oleadas.
+Żelazna straż. Każdy przeciwnik dostaje dodatkowe opancerzenie równe {number:0}% jego maksymalnych PZ.=Guardia de hierro. Cada enemigo gana armadura adicional equivalente al {0}% de sus PV máximos.
+Czas na ukończenie tej próby minął.=Se ha agotado el tiempo para completar la prueba.
+Zostało 30 sekund na ukończenie próby.=Te quedan 30 segundos para completar la prueba.
 {0} Wybierz poziom: #próba, #potyczka, #łowca, #weteran, #czempion albo #legenda.={item:0} Elige un nivel: #prueba, #escaramuza, #cazador, #veterano, #campeón o #leyenda.
 {0} Wpisowe wynosi {number:1} sztuk złota. Premia za pierwsze zwycięstwo w tej edycji: {number:2} PD. Fragmenty glifu: {number:3}. {4} Jeśli chcesz walczyć, powiedz #wejście.={item:0} La entrada cuesta {1} monedas de oro. Bonificación por la primera victoria de esta edición: {2} PX. Fragmentos de glifo: {3}. {item:4} Si quieres luchar, di #entrar.
 {0} Wpisowe wynosi {number:1} sztuk złota. Premia za tę edycję została już odebrana. Jeśli chcesz walczyć, powiedz #wejście.={item:0} La entrada cuesta {1} monedas de oro. Ya has recibido la bonificación de esta edición. Si quieres luchar, di #entrar.

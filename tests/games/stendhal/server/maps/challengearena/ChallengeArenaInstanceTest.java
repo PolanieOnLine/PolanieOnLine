@@ -162,6 +162,55 @@ public class ChallengeArenaInstanceTest {
 		}
 	}
 
+	@Test public void timeTrialStartsWithTheFirstWaveAndRejectsVictoryAtTheDeadline() {
+		final LocalDate week = LocalDate.of(2026, 12, 28);
+		for (final boolean withinLimit : new boolean[] {true, false}) {
+			final Player owner = player("WeeklyTimeTrial" + withinLimit);
+			final int initialXp = owner.getXP();
+			final ChallengeArenaInfo info = start(owner, week);
+			info.getEngine().stop();
+			final long[] now = {1000L};
+			final ChallengeArenaEngine engine = new ChallengeArenaEngine(owner, info,
+					() -> now[0], WeeklyChallenge.forWeek(week));
+			try {
+				now[0] += 5000;
+				engine.onTurnReached(1);
+				assertEquals(4, state(owner).getSpawnedCreatures());
+				for (final Entity enemy : info.getZone().getEntitiesOfClass(Creature.class)) {
+					((Creature) enemy).setHP(0);
+				}
+				owner.setQuest(ChallengeArenaState.QUEST_SLOT, state(owner)
+						.withSpawnedCreatures(ChallengeArenaTier.TRIAL.getCreatureCount()).serialize());
+				now[0] += withinLimit ? 269_999 : 270_000;
+				engine.onTurnReached(2);
+				assertEquals(withinLimit ? ChallengeArenaState.Lifecycle.DONE : ChallengeArenaState.Lifecycle.FAILED,
+						state(owner).getLifecycle());
+				assertEquals(withinLimit, owner.getXP() > initialXp);
+				assertEquals(!withinLimit, WeeklyChallenge.forWeek(week).isBonusAvailable(owner));
+				if (withinLimit) {
+					assertTrue(engine.forfeit(owner));
+				} else {
+					assertSame(lobby, owner.getZone());
+					assertEquals(ChallengeArenaTier.TRIAL.getEntryFee(), MoneyUtils.getTotalMoneyInCopper(owner));
+				}
+			} finally {
+				engine.stop();
+			}
+		}
+	}
+
+	@Test public void ironGuardAppliesArmorToOpponentsWhenTheySpawn() {
+		final Player owner = player("WeeklyIronGuardOwner");
+		final ChallengeArenaInfo info = start(owner, LocalDate.of(2027, 1, 4));
+		info.getEngine().onTurnReached(1);
+		final List<? extends Entity> wave = info.getZone().getEntitiesOfClass(Creature.class);
+		assertEquals(4, wave.size());
+		for (final Entity enemy : wave) {
+			final Creature creature = (Creature) enemy;
+			assertTrue(creature.getArmorHP() >= Math.max(1L, Math.round(creature.getBaseHP() * 0.20)));
+		}
+	}
+
 	@Test public void repeatVictoryOnlyGrantsOneWeeklyBonusAndDoesNotSetRank() {
 		final Player owner = player("WeeklyRewardOwner");
 		final LocalDate week = LocalDate.of(2026, 12, 14);

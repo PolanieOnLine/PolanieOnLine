@@ -20,7 +20,9 @@ public final class WeeklyChallenge {
 	private static final ZoneId TIME_ZONE = ZoneId.of("Europe/Warsaw");
 	// Append future rotations with addRotation(monday, ...); leave published dates intact.
 	private static final WeeklyChallengeSchedule SCHEDULE = new WeeklyChallengeSchedule(
-			LocalDate.of(2026, 12, 14), ThreePotionsRules::new, PressureRules::new);
+			LocalDate.of(2026, 12, 14), ThreePotionsRules::new, PressureRules::new)
+			.addRotation(LocalDate.of(2026, 12, 28), TimeTrialRules::new, IronGuardRules::new,
+					ThreePotionsRules::new, PressureRules::new);
 
 	private final String editionId;
 	private final Supplier<ChallengeArenaRules> ruleFactory;
@@ -69,7 +71,7 @@ public final class WeeklyChallenge {
 
 	public String describeEntry(final Player player, final ChallengeArenaTier tier) {
 		final WeeklyChallengeRewards bonus = bonusFor(player, tier);
-		return description() + " Wpisowe wynosi " + tier.getEntryFee() + " sztuk złota. "
+		return createRules().description(tier) + " Wpisowe wynosi " + tier.getEntryFee() + " sztuk złota. "
 				+ (bonus == null ? "Premia za tę edycję została już odebrana." : bonus.description())
 				+ " Jeśli chcesz walczyć, powiedz #wejście.";
 	}

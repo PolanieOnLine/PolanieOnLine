@@ -20,6 +20,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 	private static final long WAVE_DELAY_MILLIS = 2500L;
 	private static final long LOOT_PERIOD_MILLIS = 60000L;
 	private static final long BLOCKED_WAVE_TIMEOUT_MILLIS = 60000L;
+	private static final long TIME_TRIAL_WARNING_MILLIS = 30_000L;
 
 	private final Player player;
 	private final ChallengeArenaInfo arenaInfo;
@@ -29,12 +30,15 @@ public final class ChallengeArenaEngine implements TurnListener {
 	private final WeeklyChallenge weeklyChallenge;
 	private final ChallengeArenaRules rules;
 	private final long waveInterval;
+	private final long timeLimit;
 	private final int entryFee;
 
 	private boolean running = true;
 	private boolean finishing;
 	private long nextPlacementAt;
 	private long nextTimedWaveAt;
+	private long timeTrialEndsAt;
+	private boolean warnedOfTimeLimit;
 	private boolean waveBlocked;
 	private long lootUntil;
 	private long blockedWaveSince = -1L;
@@ -65,6 +69,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 		this.spawner = new ChallengeArenaCreatureSpawner();
 
 		final ChallengeArenaState state = getState();
+		timeLimit = state == null ? 0L : rules.timeLimitMillis(state.getTier());
 		final int modifierCount = state == null ? 0
 				: state.getTier().getModifierCount();
 		this.modifiers = ChallengeArenaModifier.randomModifiers(modifierCount);
@@ -97,32 +102,42 @@ public final class ChallengeArenaEngine implements TurnListener {
 			return;
 		}
 
+		final long now = clock.getAsLong();
 		final boolean allCreaturesDead = spawner.areAllCreaturesDead();
-		if (state.getSpawnedCreatures() >= state.getTier().getCreatureCount()
-				&& allCreaturesDead) {
-			completeRun(state);
-			return;
-		}
-
 		final ChallengeArenaTier tier = state.getTier();
 		final int waveNumber = tier.getNextWaveNumber(state.getSpawnedCreatures());
 		final int remainingInWave = tier.getRemainingWaveSize(state.getSpawnedCreatures());
 		final boolean partialWave = remainingInWave > 0
 				&& remainingInWave < tier.getWaveSizeForWave(waveNumber);
-		if ((partialWave || waveBlocked) && allCreaturesDead) {
+		final boolean waitingForPlacement = (partialWave || waveBlocked) && allCreaturesDead;
+		if (waitingForPlacement) {
 			if (blockedWaveSince < 0) {
-				blockedWaveSince = clock.getAsLong();
-			} else if (clock.getAsLong() - blockedWaveSince >= BLOCKED_WAVE_TIMEOUT_MILLIS) {
+				blockedWaveSince = now;
+			} else if (now - blockedWaveSince >= BLOCKED_WAVE_TIMEOUT_MILLIS) {
 				logger.warn("Challenge Arena partial wave remained blocked for " + player.getName());
 				failRun(state, true);
 				return;
 			}
 		} else {
-			// Combat may take arbitrarily long; only idle placement failures time out.
+			// Only track placement stalls when there is no opponent left to fight.
 			blockedWaveSince = -1L;
 		}
 
-		final long now = clock.getAsLong();
+		if (timeTrialEndsAt != 0 && now >= timeTrialEndsAt && !waitingForPlacement) {
+			player.sendPrivateText("Czas na ukończenie tej próby minął.");
+			failRun(state);
+			return;
+		}
+		if (state.getSpawnedCreatures() >= tier.getCreatureCount() && allCreaturesDead) {
+			completeRun(state);
+			return;
+		}
+		if (timeTrialEndsAt != 0 && !waitingForPlacement
+				&& timeTrialEndsAt - now <= TIME_TRIAL_WARNING_MILLIS && !warnedOfTimeLimit) {
+			warnedOfTimeLimit = true;
+			player.sendPrivateText("Zostało 30 sekund na ukończenie próby.");
+		}
+
 		final boolean waveDue = waveInterval > 0 ? now >= nextTimedWaveAt : allCreaturesDead;
 		if ((waveDue || partialWave) && now >= nextPlacementAt) {
 			spawnNextWave(state);
@@ -188,7 +203,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 			final boolean finalChampion = tier.isFinalChampion(creatureNumber);
 			final Creature creature = spawner.spawn(player, arenaInfo, targetLevel,
 					tier.shouldForceElite(creatureNumber), finalChampion, tier,
-					modifiers);
+					modifiers, rules);
 			if (creature == null) {
 				break;
 			}
@@ -214,11 +229,15 @@ public final class ChallengeArenaEngine implements TurnListener {
 		final ChallengeArenaState updated = state.withSpawnedCreatures(
 				alreadySpawned + spawnedNow);
 		player.setQuest(ChallengeArenaState.QUEST_SLOT, updated.serialize());
-		// Progress starts a fresh idle allowance even if the new enemy dies
-		// before the next engine turn can observe it alive.
+		final long now = clock.getAsLong();
+		if (alreadySpawned == 0 && timeLimit > 0) {
+			timeTrialEndsAt = now + timeLimit;
+		} else if (timeTrialEndsAt != 0 && blockedWaveSince >= 0) {
+			// A stalled placement does not use up the player's combat time.
+			timeTrialEndsAt += now - blockedWaveSince;
+		}
 		blockedWaveSince = -1L;
 		waveBlocked = false;
-		final long now = clock.getAsLong();
 		nextPlacementAt = now + WAVE_DELAY_MILLIS;
 
 		if (firstBatch) {
@@ -305,7 +324,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 				+ state.getTier().getCreatureCount() + " przeciwników w "
 				+ state.getTier().getWaveCount() + " falach.");
 		player.sendPrivateText("To twoja prywatna arena. Aby się poddać, użyj południowej bramy. Podczas walki wpisowe przepada.");
-		final String description = rules.description();
+		final String description = rules.description(state.getTier());
 		if (!description.isEmpty()) {
 			player.sendPrivateText(description);
 		}
