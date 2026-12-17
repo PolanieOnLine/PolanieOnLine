@@ -4,7 +4,7 @@
 *Arena Wyzwań*
 ---
 * U Mistrza Wyzwań w Tarnowie powiedz „tydzień”, aby wybrać wyzwanie tygodniowe. Wyzwania zmieniają się w poniedziałki. „Trzy eliksiry” ograniczają użycie eliksirów leczniczych do trzech na walkę, a w „Naporze” kolejne fale nadchodzą co 25 sekund
-* Od 28 grudnia do rotacji dołączą „Wyścig z czasem” i „Żelazna straż”. W „Wyścigu z czasem” wspólny limit na całą próbę to 90 sekund razy liczba fal. W „Żelaznej straży” przeciwnicy dostają dodatkowe opancerzenie równe 20% ich maksymalnych PZ
+* Od 28 grudnia do rotacji dołączą „Wyścig z czasem” i „Żelazna straż”. W „Wyścigu z czasem” wspólny limit na całą próbę to 90 sekund razy liczba fal. W „Żelaznej straży” przeciwnicy dostają dodatkowe opancerzenie równe 40% ich maksymalnych PZ
 * Pierwsze zwycięstwo postaci w danej edycji daje od 50 000 do 2 000 000 dodatkowych PD, od 1 do 4 fragmentów glifu i losowy pakiet materiałów. Od poziomu Weterana zamiast pakietu można trafić na kamień przemiany przypisany do postaci
 * Podstawowe nagrody za zwycięstwo są takie same w obu trybach. Do rankingu zaliczają się zwykłe próby
 * Obniżono o połowę wpisowe na wszystkich poziomach Areny Wyzwań w Tarnowie. Zwykłe i tygodniowe próby kosztują teraz od 50 000 do 2 500 000 sztuk złota za wejście

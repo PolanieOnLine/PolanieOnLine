@@ -207,7 +207,7 @@ public class ChallengeArenaInstanceTest {
 		assertEquals(4, wave.size());
 		for (final Entity enemy : wave) {
 			final Creature creature = (Creature) enemy;
-			assertTrue(creature.getArmorHP() >= Math.max(1L, Math.round(creature.getBaseHP() * 0.20)));
+			assertTrue(creature.getArmorHP() >= Math.max(1L, Math.round(creature.getBaseHP() * 0.40)));
 		}
 	}
 
