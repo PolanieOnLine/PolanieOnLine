@@ -175,14 +175,22 @@ public class ChallengeArenaInstanceTest {
 			try {
 				now[0] += 5000;
 				engine.onTurnReached(1);
-				assertEquals(4, state(owner).getSpawnedCreatures());
+				final long deadline = now[0] + 270_000L;
+				for (final int spawned : new int[] {4, 7}) {
+					assertEquals(spawned, state(owner).getSpawnedCreatures());
+					for (final Entity enemy : info.getZone().getEntitiesOfClass(Creature.class)) {
+						((Creature) enemy).setHP(0);
+					}
+					now[0] += 2500;
+					engine.onTurnReached(spawned);
+				}
+				assertEquals(10, state(owner).getSpawnedCreatures());
+				now[0] = withinLimit ? deadline - 1 : deadline;
 				for (final Entity enemy : info.getZone().getEntitiesOfClass(Creature.class)) {
 					((Creature) enemy).setHP(0);
 				}
-				owner.setQuest(ChallengeArenaState.QUEST_SLOT, state(owner)
-						.withSpawnedCreatures(ChallengeArenaTier.TRIAL.getCreatureCount()).serialize());
-				now[0] += withinLimit ? 269_999 : 270_000;
-				engine.onTurnReached(2);
+				now[0] = deadline + 200;
+				engine.onTurnReached(10);
 				assertEquals(withinLimit ? ChallengeArenaState.Lifecycle.DONE : ChallengeArenaState.Lifecycle.FAILED,
 						state(owner).getLifecycle());
 				assertEquals(withinLimit, owner.getXP() > initialXp);
@@ -207,8 +215,16 @@ public class ChallengeArenaInstanceTest {
 		assertEquals(4, wave.size());
 		for (final Entity enemy : wave) {
 			final Creature creature = (Creature) enemy;
+			assertEquals(creature.getBaseArmorHP(), creature.getArmorHP());
 			assertTrue(creature.getArmorHP() >= Math.max(1L, Math.round(creature.getBaseHP() * 0.60)));
 		}
+		final Creature creature = (Creature) wave.get(0);
+		final int fullArmor = creature.getArmorHP();
+		final int fullHealth = creature.getHP();
+		assertEquals(5, creature.receiveCombatDamage(owner, 5).getArmorDamage());
+		info.getEngine().onTurnReached(2);
+		assertEquals(fullArmor - 5, creature.getArmorHP());
+		assertEquals(fullHealth, creature.getHP());
 	}
 
 	@Test public void repeatVictoryOnlyGrantsOneWeeklyBonusAndDoesNotSetRank() {

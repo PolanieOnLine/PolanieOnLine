@@ -15,6 +15,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 import org.apache.log4j.Logger;
 
@@ -39,23 +40,30 @@ public final class ChallengeArenaCreatureSpawner {
 	};
 
 	private final List<Creature> sortedCreatures = new LinkedList<Creature>();
-	private final List<Creature> spawnedCreatures = new ArrayList<Creature>();
-	private final List<Creature> currentWaveCreatures = new ArrayList<Creature>();
+	private final List<Opponent> spawnedCreatures = new ArrayList<>();
+	private final List<Opponent> currentWaveCreatures = new ArrayList<>();
+	private final LongSupplier defeatClock;
 	private ChallengeArenaEncounterPool encounterPool;
 	private final boolean loadConfiguredPools;
 	private boolean endgameLoaded;
+	private long lastOpponentGoneAt;
 
 	public ChallengeArenaCreatureSpawner() {
-		this(new ArrayList<>(SingletonRepository.getEntityManager().getCreatures()), true);
+		this((LongSupplier) null);
+	}
+
+	ChallengeArenaCreatureSpawner(final LongSupplier defeatClock) {
+		this(new ArrayList<>(SingletonRepository.getEntityManager().getCreatures()), true, defeatClock);
 	}
 
 	ChallengeArenaCreatureSpawner(final Collection<Creature> creatures) {
-		this(creatures, false);
+		this(creatures, false, null);
 	}
 
 	private ChallengeArenaCreatureSpawner(final Collection<Creature> creatures,
-			final boolean loadConfiguredPools) {
+			final boolean loadConfiguredPools, final LongSupplier defeatClock) {
 		this.loadConfiguredPools = loadConfiguredPools;
+		this.defeatClock = defeatClock;
 		for (final Creature creature : creatures) {
 			if (isUsableTemplate(creature)) {
 				sortedCreatures.add(creature);
@@ -138,8 +146,8 @@ public final class ChallengeArenaCreatureSpawner {
 			return null;
 		}
 
-		final ArenaCreature creature = new ArenaCreature(template.getNewInstance(),
-				arenaInfo.getArena().getShape());
+		final Opponent creature = new Opponent(template.getNewInstance(),
+				arenaInfo.getArena().getShape(), defeatClock);
 		encounterPool.balance(creature, targetLevel, nearestCreatures(targetLevel));
 		if (forceElite || finalChampion) {
 			EliteCreatureService.promote(creature);
@@ -232,15 +240,24 @@ public final class ChallengeArenaCreatureSpawner {
 		return (((long) x) << 32) ^ (y & 0xffffffffL);
 	}
 
-	boolean areAllCreaturesDead() {
-		for (final Iterator<Creature> iterator = currentWaveCreatures.iterator();
+	boolean areAllCreaturesDead(final long now) {
+		for (final Iterator<Opponent> iterator = currentWaveCreatures.iterator();
 				iterator.hasNext();) {
-			final Creature creature = iterator.next();
+			final Opponent creature = iterator.next();
 			if (!isActiveArenaCreature(creature)) {
+				if (defeatClock != null) {
+					final long goneAt = creature.getHP() <= 0 && creature.defeatedAt >= 0
+							? creature.defeatedAt : now;
+					lastOpponentGoneAt = Math.max(lastOpponentGoneAt, goneAt);
+				}
 				iterator.remove();
 			}
 		}
 		return currentWaveCreatures.isEmpty();
+	}
+
+	long getLastOpponentGoneAt() {
+		return lastOpponentGoneAt;
 	}
 
 	/**
@@ -257,13 +274,10 @@ public final class ChallengeArenaCreatureSpawner {
 	}
 
 	void removeAllCreatures() {
-		for (final Creature creature : spawnedCreatures) {
-			if (creature instanceof ArenaCreature) {
-				final Corpse corpse =
-						((ArenaCreature) creature).getLootCorpse();
-				if (corpse != null && corpse.getZone() != null) {
-					corpse.getZone().remove(corpse);
-				}
+		for (final Opponent creature : spawnedCreatures) {
+			final Corpse corpse = creature.getLootCorpse();
+			if (corpse != null && corpse.getZone() != null) {
+				corpse.getZone().remove(corpse);
 			}
 			final StendhalRPZone zone = creature.getZone();
 			if (zone != null) {
@@ -272,5 +286,24 @@ public final class ChallengeArenaCreatureSpawner {
 		}
 		spawnedCreatures.clear();
 		currentWaveCreatures.clear();
+	}
+
+	private static final class Opponent extends ArenaCreature {
+		private final LongSupplier defeatClock;
+		private long defeatedAt = -1L;
+
+		private Opponent(final Creature copy, final Shape arena, final LongSupplier defeatClock) {
+			super(copy, arena);
+			this.defeatClock = defeatClock;
+		}
+
+		@Override
+		public void setHP(final int hp) {
+			// Combat can queue the death callback for later in the turn.
+			if (defeatClock != null && hp <= 0 && getHP() > 0) {
+				defeatedAt = defeatClock.getAsLong();
+			}
+			super.setHP(hp);
+		}
 	}
 }

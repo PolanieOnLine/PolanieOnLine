@@ -66,10 +66,10 @@ public final class ChallengeArenaEngine implements TurnListener {
 		this.rules = weeklyChallenge == null ? ChallengeArenaRules.STANDARD : weeklyChallenge.createRules();
 		this.waveInterval = rules.waveIntervalMillis();
 		this.entryFee = entryFee;
-		this.spawner = new ChallengeArenaCreatureSpawner();
 
 		final ChallengeArenaState state = getState();
 		timeLimit = state == null ? 0L : rules.timeLimitMillis(state.getTier());
+		this.spawner = new ChallengeArenaCreatureSpawner(timeLimit > 0 ? clock : null);
 		final int modifierCount = state == null ? 0
 				: state.getTier().getModifierCount();
 		this.modifiers = ChallengeArenaModifier.randomModifiers(modifierCount);
@@ -103,16 +103,30 @@ public final class ChallengeArenaEngine implements TurnListener {
 		}
 
 		final long now = clock.getAsLong();
-		final boolean allCreaturesDead = spawner.areAllCreaturesDead();
+		final boolean allCreaturesDead = spawner.areAllCreaturesDead(now);
 		final ChallengeArenaTier tier = state.getTier();
+		final boolean completed = allCreaturesDead && state.getSpawnedCreatures() >= tier.getCreatureCount();
 		final int waveNumber = tier.getNextWaveNumber(state.getSpawnedCreatures());
 		final int remainingInWave = tier.getRemainingWaveSize(state.getSpawnedCreatures());
 		final boolean partialWave = remainingInWave > 0
 				&& remainingInWave < tier.getWaveSizeForWave(waveNumber);
 		final boolean waitingForPlacement = (partialWave || waveBlocked) && allCreaturesDead;
+		// Use the last defeat time for a victory or a pause while waiting for reinforcements.
+		final long combatTime = timeTrialEndsAt != 0 && (completed || waitingForPlacement)
+				? spawner.getLastOpponentGoneAt() : now;
+		if (timeTrialEndsAt != 0 && combatTime >= timeTrialEndsAt) {
+			player.sendPrivateText("Czas na ukończenie tej próby minął.");
+			failRun(state);
+			return;
+		}
+		if (completed) {
+			completeRun(state);
+			return;
+		}
+
 		if (waitingForPlacement) {
 			if (blockedWaveSince < 0) {
-				blockedWaveSince = now;
+				blockedWaveSince = combatTime;
 			} else if (now - blockedWaveSince >= BLOCKED_WAVE_TIMEOUT_MILLIS) {
 				logger.warn("Challenge Arena partial wave remained blocked for " + player.getName());
 				failRun(state, true);
@@ -123,15 +137,6 @@ public final class ChallengeArenaEngine implements TurnListener {
 			blockedWaveSince = -1L;
 		}
 
-		if (timeTrialEndsAt != 0 && now >= timeTrialEndsAt && !waitingForPlacement) {
-			player.sendPrivateText("Czas na ukończenie tej próby minął.");
-			failRun(state);
-			return;
-		}
-		if (state.getSpawnedCreatures() >= tier.getCreatureCount() && allCreaturesDead) {
-			completeRun(state);
-			return;
-		}
 		if (timeTrialEndsAt != 0 && !waitingForPlacement
 				&& timeTrialEndsAt - now <= TIME_TRIAL_WARNING_MILLIS && !warnedOfTimeLimit) {
 			warnedOfTimeLimit = true;

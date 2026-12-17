@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.awt.geom.Rectangle2D;
 import java.lang.reflect.Field;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +35,7 @@ import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendlRPWorld;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 import games.stendhal.server.util.Area;
 import marauroa.common.game.RPEvent;
 import marauroa.common.game.RPObject;
@@ -67,9 +69,14 @@ public class ChallengeArenaEngineTest {
 				.withSpawnedCreatures(spawned).serialize());
 	}
 
-	@SuppressWarnings("unchecked")
 	private void startPartialWave() throws ReflectiveOperationException {
-		startRun("arena-partial-wave", "PartialWavePlayer", ChallengeArenaTier.LEGEND, 5);
+		startPartialWave(5, null);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void startPartialWave(final int alreadySpawned, final WeeklyChallenge weekly)
+			throws ReflectiveOperationException {
+		startRun("arena-partial-wave", "PartialWavePlayer", ChallengeArenaTier.LEGEND, alreadySpawned);
 		for (int y = 0; y < 40; y++) {
 			for (int x = 0; x < 40; x++) {
 				if (y != 20 || x < 20 || x > 28) {
@@ -83,7 +90,7 @@ public class ChallengeArenaEngineTest {
 				new Rectangle2D.Double(20, 20, 9, 1)), zone,
 				zone.getName(), 20, 20, 20, 20);
 		ChallengeArenaRewardService.recordEntry(player, ENTRY_FEE);
-		engine = new ChallengeArenaEngine(player, info, () -> now[0], null, ENTRY_FEE);
+		engine = new ChallengeArenaEngine(player, info, () -> now[0], weekly, ENTRY_FEE);
 		// Keep real placement, collision, tracking and engine behavior. Only
 		// constrain the random template catalogue to a single one-tile creature.
 		Field field = ChallengeArenaEngine.class.getDeclaredField("spawner");
@@ -114,7 +121,7 @@ public class ChallengeArenaEngineTest {
 		engine.onTurnReached(1);
 		assertEquals(9, state().getSpawnedCreatures());
 		assertEquals(4, activeCreatures().size());
-		assertFalse(spawner.areAllCreaturesDead());
+		assertFalse(spawner.areAllCreaturesDead(now[0]));
 		zone.remove(blocker);
 		now[0] += 2500;
 		engine.onTurnReached(2);
@@ -209,6 +216,55 @@ public class ChallengeArenaEngineTest {
 		now[0] += 2500;
 		engine.onTurnReached(3);
 		assertEquals(10, state().getSpawnedCreatures());
+	}
+
+	@Test
+	public void timeTrialPausesOnlyIfAPlacementStallStartsBeforeTheDeadline() throws ReflectiveOperationException {
+		final WeeklyChallenge weekly = WeeklyChallenge.forWeek(LocalDate.of(2026, 12, 28));
+		startPartialWave(0, weekly);
+		engine.onTurnReached(1);
+		assertEquals(4, state().getSpawnedCreatures());
+		final long deadline = now[0] + 810_000L;
+
+		now[0] = deadline - 1000;
+		for (final Creature enemy : activeCreatures()) {
+			enemy.setHP(0);
+			zone.remove(enemy);
+		}
+		for (int x = 24; x <= 27; x++) {
+			addBlocker(x);
+		}
+		now[0] = deadline + 500;
+		engine.onTurnReached(2);
+		assertEquals(ChallengeArenaState.Lifecycle.ACTIVE, state().getLifecycle());
+		assertEquals(4, state().getSpawnedCreatures());
+
+		zone.remove(blocker);
+		now[0] += 2500;
+		engine.onTurnReached(3);
+		assertEquals(5, state().getSpawnedCreatures());
+		now[0] += 999;
+		engine.onTurnReached(4);
+		assertEquals(ChallengeArenaState.Lifecycle.ACTIVE, state().getLifecycle());
+		now[0]++;
+		engine.onTurnReached(5);
+		assertEquals(ChallengeArenaState.Lifecycle.FAILED, state().getLifecycle());
+		assertEquals(0, MoneyUtils.getTotalMoneyInCopper(player));
+	}
+
+	@Test
+	public void clearingAPartialWaveAtTheDeadlineDoesNotExtendTheTimeTrial() throws ReflectiveOperationException {
+		startPartialWave(0, WeeklyChallenge.forWeek(LocalDate.of(2026, 12, 28)));
+		engine.onTurnReached(1);
+		assertEquals(4, state().getSpawnedCreatures());
+		now[0] += 810_000L;
+		for (final Creature enemy : activeCreatures()) {
+			enemy.setHP(0);
+			zone.remove(enemy);
+		}
+		engine.onTurnReached(2);
+		assertEquals(ChallengeArenaState.Lifecycle.FAILED, state().getLifecycle());
+		assertEquals(0, MoneyUtils.getTotalMoneyInCopper(player));
 	}
 
 	@Test
