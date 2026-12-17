@@ -7,7 +7,7 @@ import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRules;
 
 final class IronGuardRules implements ChallengeArenaRules {
-	private static final int ARMOR_PERCENT = 40;
+	private static final int ARMOR_PERCENT = 60;
 
 	@Override
 	public String description() {

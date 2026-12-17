@@ -77,11 +77,11 @@ public class WeeklyChallengeTest {
 		for (final int existingArmor : new int[] {0, 60}) {
 			creature.initArmorHP(existingArmor);
 			guard.prepareCreature(creature);
-			assertEquals(existingArmor + 80, creature.getBaseArmorHP());
-			assertEquals(existingArmor + 80, creature.getArmorHP());
+			assertEquals(existingArmor + 120, creature.getBaseArmorHP());
+			assertEquals(existingArmor + 120, creature.getArmorHP());
 			assertEquals(200, creature.getHP());
 		}
-		assertTrue(Translation.getText("es", guard.description()).contains("40% de sus PV máximos"));
+		assertTrue(Translation.getText("es", guard.description()).contains("60% de sus PV máximos"));
 	}
 
 	@Test
