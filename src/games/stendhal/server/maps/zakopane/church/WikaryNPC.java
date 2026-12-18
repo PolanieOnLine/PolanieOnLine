@@ -36,6 +36,12 @@ import java.util.Map;
  * @author Legolas
  */
 public class WikaryNPC implements ZoneConfigurator {
+	private static final int MARK_REMOVAL_FEE = 100_000;
+	private static final String DONATION_OFFER =
+			"Za datek na organy dostaniesz gigantyczny eliksir. Powiedz #'datek 4000 money'.";
+	private static final String MARK_REMOVAL_OFFER =
+			"Mogę zdjąć z ciebie piętno zabójcy za 100 000 monet. Powiedz #'zdejmij 100000 money'.";
+
 	/**
 	 * Configure a zone.
 	 *
@@ -81,7 +87,9 @@ public class WikaryNPC implements ZoneConfigurator {
 				addGreeting(null, new ChatAction() {
 					@Override
 					public void fire(final Player player, final Sentence sentence, final EventRaiser raiser) {
-						if (player.isEquipped("gigantyczny eliksir")) {
+						if (player.isBadBoy()) {
+							raiser.say(MARK_REMOVAL_OFFER);
+						} else if (player.isEquipped("gigantyczny eliksir")) {
 							// give some money to get
 							// giant potion
 							if (Rand.throwCoin() == 1) {
@@ -97,9 +105,9 @@ public class WikaryNPC implements ZoneConfigurator {
 
 				addReply("nic", "Dobrze.");
 				addJob("Jestem wikarym w Zakopanem. Zbieram pieniądze na zakup organów do kaplicy, zapytaj mnie o #ofertę, aby dowiedzieć się jak mogę Cię wynagrodzić za ten gest.");
-				addHelp("Wspomóż zakup organów do kaplicy, mówiąc #datek #<ilość> #money lub zdejmij klątwę z siebie, mówiąc #zdejmij #<ilość> #money");
-				addQuest("Jedyną rzecz jaką potrzebuje to #datek na organy do kaplicy. Po za tym za nie wielką opłatą mogę #zdjąć z Ciebie piętno zabójcy.");
-				addOffer("Dam ci miksturę, która cię uleczy w zamian za drobny #datek na organy.");
+				addHelp("Na organy możesz dać #datek. Jeśli chcesz zdjąć piętno zabójcy, powiedz #'zdejmij 100000 money'.");
+				addQuest("Zbieram na organy do kaplicy. Jeśli chcesz pomóc, możesz złożyć #datek.");
+				addOffer("Za #datek na organy dam ci gigantyczny eliksir. Zdjęcie piętna zabójcy kosztuje 100 000 monet. Powiedz #'zdejmij 100000 money'.");
 
 				addReply("datek", null,
 					new BehaviourAction(new Behaviour("money"), Arrays.asList("charity", "datek"), "offer") {
@@ -114,7 +122,7 @@ public class WikaryNPC implements ZoneConfigurator {
 
 						if (sentence.getExpressions().size() == 1) {
 							// player only said 'datek'
-							raiser.say("Nie masz tyle pieniędzy, aby wesprzeć zakup organów. Przyjdź kiedy indziej.");
+							raiser.say(DONATION_OFFER);
 						} else {
 							if (amount < 4000) {
 								// Less than 4000 is not money for him
@@ -141,7 +149,7 @@ public class WikaryNPC implements ZoneConfigurator {
 							fireRequestOK(res, player, sentence, raiser);
 						} else {
 							// This bit is just in case the player says 'datek X potatoes', not money
-							raiser.say("Potrzebuję pieniędzy na zakup organów.");
+							raiser.say(DONATION_OFFER);
 						}
 					}
 				});
@@ -157,24 +165,16 @@ public class WikaryNPC implements ZoneConfigurator {
 						public void fireRequestOK(final ItemParserResult res, final Player player, final Sentence sentence, final EventRaiser raiser) {
 						final int amount = res.getAmount();
 
-						if (sentence.getExpressions().size() == 1) {
-							// player only said 'zdejmij'
-							raiser.say("Nie masz tyle pieniędzy, abym mógł zdjąć z Ciebie piętno zabójcy. Przyjdź kiedy indziej.");
+						if (!player.isBadBoy()) {
+							raiser.say("Nie masz piętna zabójcy.");
+						} else if (amount < MARK_REMOVAL_FEE) {
+							raiser.say(MARK_REMOVAL_OFFER);
+						} else if (!player.drop("money", amount)) {
+							raiser.say("Masz za mało monet, żebym mógł zdjąć piętno zabójcy.");
 						} else {
-							if (amount < 100000) {
-								// Less than 100000 is not money for him
-								raiser.say("Nie masz tyle pieniędzy, abym mógł zdjąć z Ciebie piętno zabójcy. Przyjdź kiedy indziej.");
-							} else {
-								if (player.isEquipped("money", amount)) {
-									player.drop("money", amount);
-									player.rehabilitate();
-									raiser.say("Zdjąłem z Ciebie piętno zabójcy. Uważaj na siebie!");
-								} else {
-									// player gave enough but doesn't have
-									// the cash
-									raiser.say("Nie masz " + amount + " money, abym mógł zdjąć z Ciebie piętno zabójcy.");
-								}
-							}
+							player.rehabilitate();
+							player.notifyWorldAboutChanges();
+							raiser.say("Zdjąłem z Ciebie piętno zabójcy. Uważaj na siebie!");
 						}
 					}
 
@@ -183,8 +183,7 @@ public class WikaryNPC implements ZoneConfigurator {
 						if (res.getChosenItemName() == null) {
 							fireRequestOK(res, player, sentence, raiser);
 						} else {
-							// This bit is just in case the player says 'datek X potatoes', not money
-							raiser.say("Potrzebuję pieniędzy na zakup organów.");
+							raiser.say(MARK_REMOVAL_OFFER);
 						}
 					}
 				});
