@@ -4,6 +4,8 @@ package games.stendhal.client;
 import java.awt.AlphaComposite;
 import java.awt.Composite;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 
 import games.stendhal.client.sprite.Sprite;
@@ -14,8 +16,8 @@ final class CharacterLightRenderer {
 	private BufferedImage lightBuffer;
 
 	void draw(final Graphics2D graphics, final Sprite sprite, final int x, final int y,
-			final int worldX, final int worldY, final TileRenderer ground, final TileRenderer roof,
-			final Composite blend) {
+			final int worldX, final int worldY, final int footY, final TileRenderer ground,
+			final TileRenderer roof, final Composite blend) {
 		final int width = sprite.getWidth();
 		final int height = sprite.getHeight();
 		if (width <= 0 || height <= 0) {
@@ -26,7 +28,8 @@ final class CharacterLightRenderer {
 		final int top = Math.max(0, Math.floorDiv(worldY, tileSize));
 		final int columns = Math.floorDiv(worldX + width - 1, tileSize) + 1 - left;
 		final int rows = Math.floorDiv(worldY + height - 1, tileSize) + 1 - top;
-		final boolean groundLit = ground != null && ground.hasTiles(left, top, columns, rows);
+		final int footRow = Math.floorDiv(footY, tileSize);
+		final boolean groundLit = ground != null && footRow >= 0 && ground.hasTiles(left, footRow, columns, 1);
 		final boolean roofLit = roof != null && roof.hasTiles(left, top, columns, rows);
 		if (!groundLit && !roofLit) {
 			sprite.draw(graphics, x, y);
@@ -45,21 +48,37 @@ final class CharacterLightRenderer {
 				lightBuffer = ensureSize(lightBuffer, width, height);
 				final Graphics2D light = clearBuffer(lightBuffer, width, height);
 				try {
+					drawGroundLight(light, ground, worldX, footY, footRow, left, columns, height);
 					light.translate(-worldX, -worldY);
-					ground.draw(light, left, top, columns, rows);
 					roof.draw(light, left, top, columns, rows);
 				} finally {
 					light.dispose();
 				}
 				scratch.drawImage(lightBuffer, 0, 0, width, height, 0, 0, width, height, null);
+			} else if (groundLit) {
+				drawGroundLight(scratch, ground, worldX, footY, footRow, left, columns, height);
 			} else {
 				scratch.translate(-worldX, -worldY);
-				(roofLit ? roof : ground).draw(scratch, left, top, columns, rows);
+				roof.draw(scratch, left, top, columns, rows);
 			}
 		} finally {
 			scratch.dispose();
 		}
 		graphics.drawImage(buffer, x, y, x + width, y + height, 0, 0, width, height, null);
+	}
+
+	private void drawGroundLight(final Graphics2D graphics, final TileRenderer ground,
+			final int worldX, final int footY, final int footRow, final int left,
+			final int columns, final int spriteHeight) {
+		final AffineTransform transform = graphics.getTransform();
+		// Project the row under the feet up the sprite, which extends above its footprint.
+		graphics.scale(1, spriteHeight);
+		graphics.translate(-worldX, -footY);
+		try {
+			ground.draw(graphics, left, footRow, columns, 1);
+		} finally {
+			graphics.setTransform(transform);
+		}
 	}
 
 	private BufferedImage ensureSize(final BufferedImage image, final int width, final int height) {
@@ -73,6 +92,8 @@ final class CharacterLightRenderer {
 
 	private Graphics2D clearBuffer(final BufferedImage image, final int width, final int height) {
 		final Graphics2D graphics = image.createGraphics();
+		graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+				RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 		graphics.setClip(0, 0, width, height);
 		graphics.setComposite(AlphaComposite.Clear);
 		graphics.fillRect(0, 0, width, height);

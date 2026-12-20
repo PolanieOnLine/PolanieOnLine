@@ -488,7 +488,9 @@ public abstract class Entity2DView<T extends IEntity> implements EntityView<T> {
 	protected void drawEntity(final Graphics2D g2d, final int x, final int y,
 			final int width, final int height) {
 		if (!isContained() && entity instanceof RPEntity) {
-			GameScreenSpriteHelper.drawCharacterSprite(g2d, getSprite(), x, y, renderOffsetX, renderOffsetY);
+			final int footY = (int) Math.round(getY() + renderOffsetY
+					+ entity.getHeight() * IGameScreen.SIZE_UNIT_PIXELS * 0.75);
+			GameScreenSpriteHelper.drawCharacterSprite(g2d, getSprite(), x, y, renderOffsetX, renderOffsetY, footY);
 		} else {
 			getSprite().draw(g2d, x, y);
 		}

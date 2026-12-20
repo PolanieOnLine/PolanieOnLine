@@ -37,12 +37,12 @@ public class CharacterLightRendererTest {
 			GameScreenSpriteHelper.beginFrame(new PixelArtViewport(g, 1, 0, 0),
 					Collections.emptyMap(), null, light, Blend.createBleach(NIGHT));
 			try {
-				GameScreenSpriteHelper.drawCharacterSprite(g, sprite, 30, 2, 0, 0);
-				GameScreenSpriteHelper.drawCharacterSprite(g, sprite, 30, 4, 1, 0);
+				GameScreenSpriteHelper.drawCharacterSprite(g, sprite, 30, 2, 0, 0, 3);
+				GameScreenSpriteHelper.drawCharacterSprite(g, sprite, 30, 4, 1, 0, 5);
 			} finally {
 				GameScreenSpriteHelper.endFrame();
 			}
-			GameScreenSpriteHelper.drawCharacterSprite(g, sprite, 30, 6, 0, 0);
+			GameScreenSpriteHelper.drawCharacterSprite(g, sprite, 30, 6, 0, 0, 7);
 		} finally {
 			g.dispose();
 		}
@@ -67,7 +67,7 @@ public class CharacterLightRendererTest {
 		final Graphics2D graphics = frame.createGraphics();
 		try {
 			new CharacterLightRenderer().draw(graphics, new ImageSprite(sprite),
-					0, 0, 0, 0, ground, roof, Blend.createBleach(NIGHT));
+					0, 0, 0, 0, 0, ground, roof, Blend.createBleach(NIGHT));
 		} finally {
 			graphics.dispose();
 		}
@@ -76,6 +76,29 @@ public class CharacterLightRendererTest {
 		assertEquals(BRIGHT, frame.getRGB(56, 0)); // Ground through the transparent roof
 		assertEquals(BRIGHT, frame.getRGB(74, 0)); // Roof only
 		assertEquals(DARK, frame.getRGB(98, 0));
+	}
+
+	@Test
+	public void groundUnderTheFeetLightsTheHeadEvenWhenItExtendsIntoTheTileAbove() {
+		final TileRenderer ground = layer(1, null, mask(32));
+		final BufferedImage body = new BufferedImage(12, 48, BufferedImage.TYPE_INT_ARGB);
+		body.setRGB(6, 2, DARK);
+		body.setRGB(6, 44, DARK);
+		final Sprite sprite = new ImageSprite(body);
+		final BufferedImage frame = new BufferedImage(32, 96, BufferedImage.TYPE_INT_ARGB);
+		final Graphics2D graphics = frame.createGraphics();
+		try {
+			final CharacterLightRenderer renderer = new CharacterLightRenderer();
+			renderer.draw(graphics, sprite, 10, 0, 10, 0, 45, ground, null, Blend.createBleach(NIGHT));
+			renderer.draw(graphics, sprite, 10, 48, 10, 0, 23, ground, null, Blend.createBleach(NIGHT));
+		} finally {
+			graphics.dispose();
+		}
+		assertEquals(BRIGHT, frame.getRGB(16, 2));
+		assertEquals(BRIGHT, frame.getRGB(16, 44));
+		assertEquals(0, frame.getRGB(15, 2));
+		assertEquals(DARK, frame.getRGB(16, 50));
+		assertEquals(DARK, frame.getRGB(16, 92));
 	}
 
 	private Sprite mask(final int litWidth) {
@@ -88,9 +111,13 @@ public class CharacterLightRendererTest {
 	}
 
 	private TileRenderer layer(final Sprite... tiles) {
+		return layer(tiles.length, tiles);
+	}
+
+	private TileRenderer layer(final int columns, final Sprite... tiles) {
 		final TileRenderer light = new TileRenderer();
-		light.width = tiles.length;
-		light.height = 1;
+		light.width = columns;
+		light.height = tiles.length / columns;
 		light.map = new int[tiles.length];
 		light.spriteMap = new Sprite[tiles.length];
 		for (int i = 0; i < tiles.length; i++) {

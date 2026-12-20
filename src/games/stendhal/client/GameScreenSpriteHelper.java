@@ -93,10 +93,10 @@ public class GameScreenSpriteHelper {
 	}
 
 	public static void drawCharacterSprite(final Graphics2D graphics, final Sprite sprite,
-			final int x, final int y, final double offsetX, final double offsetY) {
+			final int x, final int y, final double offsetX, final double offsetY, final int footY) {
 		if (frameActive && lightBlend != null && (groundLight != null || roofLight != null)) {
 			characterLightRenderer.draw(graphics, sprite, x, y, (int) Math.round(x + offsetX),
-					(int) Math.round(y + offsetY), groundLight, roofLight, lightBlend);
+					(int) Math.round(y + offsetY), footY, groundLight, roofLight, lightBlend);
 		} else {
 			sprite.draw(graphics, x, y);
 		}
