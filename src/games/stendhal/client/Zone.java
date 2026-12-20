@@ -52,7 +52,8 @@ public class Zone {
 	private String readableName;
 	/** Renderers for normal layers. */
 	private final Map<String, LayerRenderer> layers = new HashMap<String, LayerRenderer>();
-	/** Adjustment tiles also used for characters drawn below the roof. */
+	/** Adjustment tiles also used for lighting characters. */
+	private TileRenderer groundLight;
 	private TileRenderer roofLight;
 	/** Global current zone information. */
 	private final ZoneInfo zoneInfo = ZoneInfo.get();
@@ -190,7 +191,9 @@ public class Zone {
 			TileRenderer content = new TileRenderer();
 			content.setMapData(in);
 			layers.put(layer, content);
-			if ("blend_roof".equals(layer)) {
+			if ("blend_ground".equals(layer)) {
+				groundLight = content;
+			} else if ("blend_roof".equals(layer)) {
 				roofLight = content;
 			}
 		}
@@ -199,6 +202,10 @@ public class Zone {
 
 	TileRenderer getRoofLight() {
 		return isValid ? roofLight : null;
+	}
+
+	TileRenderer getGroundLight() {
+		return isValid ? groundLight : null;
 	}
 
 	/**

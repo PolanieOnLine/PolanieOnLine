@@ -40,9 +40,10 @@ public class GameScreenSpriteHelper {
 	private static int svy;
 	private static volatile PixelArtViewport renderedViewport;
 	private static Map<IEntity, EntityRenderPosition> renderedPositions = Collections.emptyMap();
-	private static final RoofLightRenderer roofLightRenderer = new RoofLightRenderer();
+	private static final CharacterLightRenderer characterLightRenderer = new CharacterLightRenderer();
+	private static TileRenderer groundLight;
 	private static TileRenderer roofLight;
-	private static Composite roofLightBlend;
+	private static Composite lightBlend;
 
 	private static double scale = 1.0;
 
@@ -75,26 +76,27 @@ public class GameScreenSpriteHelper {
 
 	static void beginFrame(final PixelArtViewport viewport,
 			final Map<IEntity, EntityRenderPosition> positions) {
-		beginFrame(viewport, positions, null, null);
+		beginFrame(viewport, positions, null, null, null);
 	}
 
 	static void beginFrame(final PixelArtViewport viewport,
-			final Map<IEntity, EntityRenderPosition> positions, final TileRenderer light,
-			final Composite lightBlend) {
+			final Map<IEntity, EntityRenderPosition> positions, final TileRenderer ground,
+			final TileRenderer roof, final Composite blend) {
 		renderedPositions = positions;
 		renderedViewport = viewport;
 		frameViewX = (int) Math.round(viewport.getCameraX());
 		frameViewY = (int) Math.round(viewport.getCameraY());
-		roofLight = light;
-		roofLightBlend = lightBlend;
+		groundLight = ground;
+		roofLight = roof;
+		lightBlend = blend;
 		frameActive = true;
 	}
 
 	public static void drawCharacterSprite(final Graphics2D graphics, final Sprite sprite,
 			final int x, final int y, final double offsetX, final double offsetY) {
-		if (frameActive && roofLight != null && roofLightBlend != null) {
-			roofLightRenderer.draw(graphics, sprite, x, y, (int) Math.round(x + offsetX),
-					(int) Math.round(y + offsetY), roofLight, roofLightBlend);
+		if (frameActive && lightBlend != null && (groundLight != null || roofLight != null)) {
+			characterLightRenderer.draw(graphics, sprite, x, y, (int) Math.round(x + offsetX),
+					(int) Math.round(y + offsetY), groundLight, roofLight, lightBlend);
 		} else {
 			sprite.draw(graphics, x, y);
 		}
@@ -136,8 +138,9 @@ public class GameScreenSpriteHelper {
 
 	static void endFrame() {
 		frameActive = false;
+		groundLight = null;
 		roofLight = null;
-		roofLightBlend = null;
+		lightBlend = null;
 	}
 
 	private static int getActiveViewX() {
