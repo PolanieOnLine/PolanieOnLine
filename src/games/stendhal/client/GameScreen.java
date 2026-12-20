@@ -511,7 +511,8 @@ public final class GameScreen extends JComponent implements IGameScreen, DropTar
 		}
 		final int viewX = (int) Math.round(viewport.getCameraX());
 		final int viewY = (int) Math.round(viewport.getCameraY());
-		GameScreenSpriteHelper.beginFrame(viewport, positions);
+		GameScreenSpriteHelper.beginFrame(viewport, positions, gameLayers.getRoofLight(),
+				ZoneInfo.get().getEffectBlend());
 		try {
 			Graphics2D graphics = viewport.createWorldGraphics(g2d);
 			try {

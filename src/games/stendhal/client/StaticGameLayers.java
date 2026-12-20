@@ -109,6 +109,10 @@ public class StaticGameLayers {
 		return area;
 	}
 
+	TileRenderer getRoofLight() {
+		return currentZone == null ? null : currentZone.getRoofLight();
+	}
+
 	/**
 	 * Get the user representable name of the current zone.
 	 *

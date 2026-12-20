@@ -14,6 +14,7 @@ package games.stendhal.client;
 import java.util.List;
 import java.util.Map;
 import java.util.Collections;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 
@@ -39,6 +40,9 @@ public class GameScreenSpriteHelper {
 	private static int svy;
 	private static volatile PixelArtViewport renderedViewport;
 	private static Map<IEntity, EntityRenderPosition> renderedPositions = Collections.emptyMap();
+	private static final RoofLightRenderer roofLightRenderer = new RoofLightRenderer();
+	private static TileRenderer roofLight;
+	private static Composite roofLightBlend;
 
 	private static double scale = 1.0;
 
@@ -71,11 +75,29 @@ public class GameScreenSpriteHelper {
 
 	static void beginFrame(final PixelArtViewport viewport,
 			final Map<IEntity, EntityRenderPosition> positions) {
+		beginFrame(viewport, positions, null, null);
+	}
+
+	static void beginFrame(final PixelArtViewport viewport,
+			final Map<IEntity, EntityRenderPosition> positions, final TileRenderer light,
+			final Composite lightBlend) {
 		renderedPositions = positions;
 		renderedViewport = viewport;
 		frameViewX = (int) Math.round(viewport.getCameraX());
 		frameViewY = (int) Math.round(viewport.getCameraY());
+		roofLight = light;
+		roofLightBlend = lightBlend;
 		frameActive = true;
+	}
+
+	public static void drawCharacterSprite(final Graphics2D graphics, final Sprite sprite,
+			final int x, final int y, final double offsetX, final double offsetY) {
+		if (frameActive && roofLight != null && roofLightBlend != null) {
+			roofLightRenderer.draw(graphics, sprite, x, y, (int) Math.round(x + offsetX),
+					(int) Math.round(y + offsetY), roofLight, roofLightBlend);
+		} else {
+			sprite.draw(graphics, x, y);
+		}
 	}
 
 	public static Graphics2D createEntityGraphics(final Graphics2D source, final IEntity entity,
@@ -114,6 +136,8 @@ public class GameScreenSpriteHelper {
 
 	static void endFrame() {
 		frameActive = false;
+		roofLight = null;
+		roofLightBlend = null;
 	}
 
 	private static int getActiveViewX() {

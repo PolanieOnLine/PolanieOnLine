@@ -95,6 +95,19 @@ class TileRenderer extends LayerRenderer {
 		return true;
 	}
 
+	boolean hasTiles(final int x, final int y, final int w, final int h) {
+		final int endX = Math.min(x + w, width);
+		final int endY = Math.min(y + h, height);
+		for (int row = y; row < endY; row++) {
+			for (int column = x; column < endX; column++) {
+				if (map[row * width + column] != 0) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public void draw(Graphics g, int x, int y, final int w, final int h) {
 		if (!initSpriteMap()) {
