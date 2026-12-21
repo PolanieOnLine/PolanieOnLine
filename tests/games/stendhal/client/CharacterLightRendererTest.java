@@ -56,14 +56,15 @@ public class CharacterLightRendererTest {
 	@Test
 	public void groundAndRoofCanLightTheSameSpriteWithoutDoublingTheLight() {
 		final Sprite glow = mask(32);
-		final TileRenderer ground = layer(glow, glow, null, null);
-		final TileRenderer roof = layer(null, mask(16), glow, null);
-		final BufferedImage sprite = new BufferedImage(100, 1, BufferedImage.TYPE_INT_ARGB);
+		final int width = 132;
+		final TileRenderer ground = layer(glow, glow, mask(32, Color.BLACK), null, null);
+		final TileRenderer roof = layer(mask(16), mask(16, Color.BLACK), glow, glow, null);
+		final BufferedImage sprite = new BufferedImage(width, 1, BufferedImage.TYPE_INT_ARGB);
 		for (int x = 0; x < sprite.getWidth(); x++) {
 			sprite.setRGB(x, 0, DARK);
 		}
 
-		final BufferedImage frame = new BufferedImage(100, 1, BufferedImage.TYPE_INT_ARGB);
+		final BufferedImage frame = new BufferedImage(width, 1, BufferedImage.TYPE_INT_ARGB);
 		final Graphics2D graphics = frame.createGraphics();
 		try {
 			new CharacterLightRenderer().draw(graphics, new ImageSprite(sprite),
@@ -71,11 +72,12 @@ public class CharacterLightRendererTest {
 		} finally {
 			graphics.dispose();
 		}
-		assertEquals(BRIGHT, frame.getRGB(10, 0)); // Ground only
-		assertEquals(BRIGHT, frame.getRGB(40, 0)); // Both masks
+		assertEquals(BRIGHT, frame.getRGB(10, 0)); // Both masks are bright
+		assertEquals(BRIGHT, frame.getRGB(40, 0)); // Dim roof over bright ground
 		assertEquals(BRIGHT, frame.getRGB(56, 0)); // Ground through the transparent roof
-		assertEquals(BRIGHT, frame.getRGB(74, 0)); // Roof only
-		assertEquals(DARK, frame.getRGB(98, 0));
+		assertEquals(BRIGHT, frame.getRGB(74, 0)); // Bright roof over dim ground
+		assertEquals(BRIGHT, frame.getRGB(98, 0)); // Roof only
+		assertEquals(DARK, frame.getRGB(130, 0));
 	}
 
 	@Test
@@ -102,9 +104,13 @@ public class CharacterLightRendererTest {
 	}
 
 	private Sprite mask(final int litWidth) {
+		return mask(litWidth, NIGHT);
+	}
+
+	private Sprite mask(final int litWidth, final Color color) {
 		final BufferedImage glow = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);
 		final Graphics2D mask = glow.createGraphics();
-		mask.setColor(NIGHT);
+		mask.setColor(color);
 		mask.fillRect(0, 0, litWidth, glow.getHeight());
 		mask.dispose();
 		return new ImageSprite(glow);

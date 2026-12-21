@@ -7,13 +7,15 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 
 import games.stendhal.client.sprite.Sprite;
 
 /** Applies local map lighting to the visible pixels of a character. */
 final class CharacterLightRenderer {
 	private BufferedImage buffer;
-	private BufferedImage lightBuffer;
+	private BufferedImage groundMask;
+	private BufferedImage roofMask;
 
 	void draw(final Graphics2D graphics, final Sprite sprite, final int x, final int y,
 			final int worldX, final int worldY, final int footY, final TileRenderer ground,
@@ -43,18 +45,23 @@ final class CharacterLightRenderer {
 			// The map blend preserves the sprite's alpha, including empty pixels.
 			scratch.setComposite(blend);
 			if (groundLit && roofLit) {
-				// Merge the masks first so each pixel is lit once. The roof mask
-				// sits above the ground mask, as it does on the map.
-				lightBuffer = ensureSize(lightBuffer, width, height);
-				final Graphics2D light = clearBuffer(lightBuffer, width, height);
+				groundMask = ensureSize(groundMask, width, height);
+				roofMask = ensureSize(roofMask, width, height);
+				final Graphics2D floorLight = clearBuffer(groundMask, width, height);
 				try {
-					drawGroundLight(light, ground, worldX, footY, footRow, left, columns, height);
-					light.translate(-worldX, -worldY);
-					roof.draw(light, left, top, columns, rows);
+					drawGroundLight(floorLight, ground, worldX, footY, footRow, left, columns, height);
 				} finally {
-					light.dispose();
+					floorLight.dispose();
 				}
-				scratch.drawImage(lightBuffer, 0, 0, width, height, 0, 0, width, height, null);
+				final Graphics2D upperLight = clearBuffer(roofMask, width, height);
+				try {
+					upperLight.translate(-worldX, -worldY);
+					roof.draw(upperLight, left, top, columns, rows);
+				} finally {
+					upperLight.dispose();
+				}
+				mergeLightMasks(width, height);
+				scratch.drawImage(groundMask, 0, 0, width, height, 0, 0, width, height, null);
 			} else if (groundLit) {
 				drawGroundLight(scratch, ground, worldX, footY, footRow, left, columns, height);
 			} else {
@@ -65,6 +72,25 @@ final class CharacterLightRenderer {
 			scratch.dispose();
 		}
 		graphics.drawImage(buffer, x, y, x + width, y + height, 0, 0, width, height, null);
+	}
+
+	private void mergeLightMasks(final int width, final int height) {
+		final int[] ground = ((DataBufferInt) groundMask.getRaster().getDataBuffer()).getData();
+		final int[] roof = ((DataBufferInt) roofMask.getRaster().getDataBuffer()).getData();
+		// Dark edges in either mask must not hide another light. Take the
+		// maximum in each channel, then apply the map blend once.
+		for (int y = 0; y < height; y++) {
+			final int groundRow = y * groundMask.getWidth();
+			final int roofRow = y * roofMask.getWidth();
+			for (int x = 0; x < width; x++) {
+				final int below = ground[groundRow + x];
+				final int above = roof[roofRow + x];
+				ground[groundRow + x] = Math.max(below >>> 24, above >>> 24) << 24
+						| Math.max(below & 0x00ff0000, above & 0x00ff0000)
+						| Math.max(below & 0x0000ff00, above & 0x0000ff00)
+						| Math.max(below & 0x000000ff, above & 0x000000ff);
+			}
+		}
 	}
 
 	private void drawGroundLight(final Graphics2D graphics, final TileRenderer ground,
