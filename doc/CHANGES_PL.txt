@@ -21,6 +21,7 @@
 * Filtr „Mam składniki” przy stole runicznym pokazuje glify, które można teraz stworzyć lub ulepszyć
 * Odświeżono grafikę złotego rogu
 * Odświeżono grafiki zwykłego, stalowego, złotego i obsydianowego kilofa
+* W kliencie Java latarnie oświetlają teraz także graczy, NPC i potwory
 * Poprawiono wyświetlanie paneli i skórek klienta Java po kolejnych automatycznych aktualizacjach
 * Usunięto pustą przestrzeń, która mogła zostawać między okienkami po zmianie ich kolejności w kliencie Java
 * Skrócono komunikaty o otwieraniu i zamykaniu kompasu wędrowca
