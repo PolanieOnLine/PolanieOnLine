@@ -94,20 +94,22 @@ public final class ItemAffixRerollService {
 			result.put("money", 80000 * multiplier);
 			break;
 		case EPIC:
-			result.put("sztabka złota", 64 * multiplier);
-			result.put("sztabka platyny", 32 * multiplier);
+			result.put("sztabka złota", 48 * multiplier);
+			result.put("sztabka platyny", 24 * multiplier);
 			result.put("pióro anioła", 24 * multiplier);
 			result.put("pióro archanioła", 16 * multiplier);
-			result.put("kieł smoka", 16 * multiplier);
+			result.put("kieł smoka", 8 * multiplier);
 			result.put("money", 200000 * multiplier);
 			break;
 		case LEGENDARY:
-			result.put("sztabka mithrilu", 48 * multiplier);
-			result.put("sztabka czarnego żelaza", 32 * multiplier);
-			result.put("pióro serafina", 24 * multiplier);
-			result.put("pióro cherubina", 16 * multiplier);
-			result.put("pióro lilith", 16 * multiplier);
-			result.put("kieł złotej kostuchy", 1);
+			result.put("sztabka mithrilu", 32 * multiplier);
+			result.put("sztabka czarnego żelaza", 24 * multiplier);
+			result.put("pióro serafina", Math.round(24 * multiplier * 0.4f));
+			result.put("pióro cherubina", Math.round(16 * multiplier * 0.2f));
+			result.put("pióro lilith", Math.round(16 * multiplier * 0.2f));
+			if (multiplier == 3) {
+				result.put("kieł złotej kostuchy", 1);
+			}
 			result.put("money", 400000 * multiplier);
 			break;
 		default:

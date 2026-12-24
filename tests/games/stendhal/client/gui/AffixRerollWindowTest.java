@@ -228,7 +228,7 @@ public class AffixRerollWindowTest {
 			event.put("new_label", "Przełamanie: zadajesz o 15% więcej obrażeń przez 6 s.");
 			event.put("offer_token", "paid"); event.put("payment_mode", "materials");
 			event.put("cost_names", Arrays.asList("sztabka mithrilu", "sztabka czarnego żelaza", "pióro serafina", "pióro cherubina", "pióro lilith", "kieł złotej kostuchy", "monety"));
-			event.put("cost_amounts", Arrays.asList("144", "96", "72", "48", "48", "1", "1200000"));
+			event.put("cost_amounts", Arrays.asList("96", "72", "29", "10", "10", "1", "1200000"));
 			event.put("cost_owned", Arrays.asList("400", "300", "200", "100", "100", "100", "97689300"));
 			event.put("cost_classes", Arrays.asList("resource", "resource", "resource", "resource", "resource", "resource", "money"));
 			event.put("cost_subclasses", Arrays.asList("mithril_bar", "shadow_bar", "pioro_serafina", "pioro_cherubina", "pioro_lilith", "kiel_zlotej_kostuchy", "money"));
