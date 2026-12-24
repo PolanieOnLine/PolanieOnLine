@@ -320,6 +320,7 @@
 	<!-- gdansk_forest -->
 	<zone name="0_gdansk_forest" level="0" x="513184" y="17152" file="Level 0/gdansk/forest.tmx">
 		<configurator class-name="games.stendhal.server.maps.gdansk.city.SheepSellerNPC"/>
+		<configurator class-name="games.stendhal.server.maps.gdansk.forest.ForestNPCs"/>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
@@ -331,6 +332,7 @@
 
 	<!-- gdansk_forest_e -->
 	<zone name="0_gdansk_forest_e" level="0" x="513312" y="17152" file="Level 0/gdansk/forest_e.tmx">
+		<configurator class-name="games.stendhal.server.maps.gdansk.forest.ForestNPCs"/>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>

@@ -45,9 +45,8 @@ public class MieszkaniecGdanska2NPC implements ZoneConfigurator {
 
 			@Override
 			protected void createDialog() {
-				addGreeting("Witam, nie jesteś stąd prawda?");
-				addJob("Nie mam dla Ciebie żadnego zadania.");
-				addHelp("Nie potrzebuję Twojej pomocy.");
+				addGreeting("Dzień dobry. Szukasz kogoś?");
+				addJob("Zajmuję się domem i opiekuję się Jagodą.");
 				addOffer("Nie mam nic Tobie do zaoferowania... Możesz się przejść do naszej karczmy w Gdańsku, która się znajduje w centrum naszego miasta, tam może znajdziesz coś dla siebie.");
 				addReply("Jagoda",
 						"Jagoda jest moją małą córeczką, nie pozwalam jej się zadawać z obcymi...");
@@ -55,7 +54,7 @@ public class MieszkaniecGdanska2NPC implements ZoneConfigurator {
 			}
 		};
 
-		npc.setDescription("Oto Adela, mama Jagody. Nie wygląda na taką osobę aby chciała chwilę porozmawiać.");
+		npc.setDescription("Oto Adela, mama Jagody.");
 		npc.setEntityClass("woman_003_npc");
 		npc.setGender("F");
 		npc.setPosition(111, 103);

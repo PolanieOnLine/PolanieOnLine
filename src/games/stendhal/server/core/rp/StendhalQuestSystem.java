@@ -32,6 +32,7 @@ import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.quests.*;
 import games.stendhal.server.maps.quests.antivenom_ring.AntivenomRing;
 import games.stendhal.server.maps.quests.compass.WanderersCompassQuest;
+import games.stendhal.server.maps.quests.gdansk.GdanskForestErrand;
 import games.stendhal.server.maps.quests.challenges.*;
 import games.stendhal.server.maps.quests.socialstatusrings.*;
 import games.stendhal.server.maps.quests.trail.DebtToZakopaneQuest;
@@ -356,6 +357,9 @@ public class StendhalQuestSystem {
 		loadQuest(new BilliardGame());
 		loadQuest(new SkorySmokow());
 		loadQuest(new DailyItemGdanskQuest());
+		loadQuest(GdanskForestErrand.mushroomPicker());
+		loadQuest(GdanskForestErrand.foresterMessage());
+		loadQuest(new GdanskForestBears());
 		loadQuest(new DzikiiWilki());
 		loadQuest(new Pizza());
 		loadQuest(new ProsbyWiedzmy());

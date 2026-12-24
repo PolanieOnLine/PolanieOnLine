@@ -40,7 +40,6 @@ public class GroceryNPC implements ZoneConfigurator {
 				addJob("Prowadzę sklepik spożywczy na tym rynku!");
 				addHelp("Możesz mi pomóc kupując ode mnie rzeczy!");
 				addOffer("Spójrz na tablicę, by zobaczyć co sprzedaję. Dla ciebie mam specjalną ofertę!");
-				addQuest("Nie mam zadania dla Ciebie.");
 				addGoodbye();
 			}
 		};

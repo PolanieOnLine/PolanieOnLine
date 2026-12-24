@@ -11,6 +11,7 @@
  ***************************************************************************/
 package games.stendhal.server.entity.npc.quest;
 
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -25,6 +26,7 @@ import games.stendhal.server.entity.npc.action.SetQuestAction;
 import games.stendhal.server.entity.npc.action.SetQuestToTimeStampAction;
 import games.stendhal.server.entity.npc.condition.AndCondition;
 import games.stendhal.server.entity.npc.condition.GreetingMatchesNameCondition;
+import games.stendhal.server.entity.npc.condition.NotCondition;
 import games.stendhal.server.entity.npc.condition.QuestActiveCondition;
 
 /**
@@ -36,6 +38,9 @@ public class SimpleQuestCompleteBuilder extends QuestCompleteBuilder {
 	private String greet = "Dziękuję.";
 	private String respondToReject = null;
 	private String respondToAccept = null;
+	private List<String> reportTopics;
+	private String incompleteReport;
+	private String reportPrompt;
 	private List<ChatAction> rewardWith = new LinkedList<>();
 
 	// hide constructor
@@ -45,6 +50,15 @@ public class SimpleQuestCompleteBuilder extends QuestCompleteBuilder {
 
 	public SimpleQuestCompleteBuilder greet(String greet) {
 		this.greet = greet;
+		return this;
+	}
+
+	/** Complete the quest when a player reports back during the conversation. */
+	public SimpleQuestCompleteBuilder reportOn(String prompt, String reply, String incompleteReply, String... topics) {
+		this.greet = reply;
+		this.reportPrompt = prompt;
+		this.incompleteReport = incompleteReply;
+		this.reportTopics = Arrays.asList(topics);
 		return this;
 	}
 
@@ -66,9 +80,12 @@ public class SimpleQuestCompleteBuilder extends QuestCompleteBuilder {
 	@Override
 	void simulate(String npc, QuestSimulator simulator) {
 		simulator.playerSays("hi");
+		if (reportTopics != null) {
+			simulator.playerSays(reportTopics.get(0));
+		}
 		simulator.npcSays(npc, greet);
 
-		if (respondToReject != null || respondToAccept != null) {
+		if (reportTopics == null && (respondToReject != null || respondToAccept != null)) {
 			simulator.playerSays("no");
 			simulator.npcSays(npc, respondToReject);
 			simulator.playerSays("bye");
@@ -87,12 +104,6 @@ public class SimpleQuestCompleteBuilder extends QuestCompleteBuilder {
 
 	@Override
 	void build(SpeakerNPC npc, String questSlot, ChatCondition questCompletedCondition, ChatAction questCompleteAction) {
-		ChatCondition mayCompleteCondition = new AndCondition(
-				new GreetingMatchesNameCondition(npc.getName()),
-				new QuestActiveCondition(questSlot),
-				questCompletedCondition);
-		npc.registerPrioritizedGreetingTransition(mayCompleteCondition, this);
-
 		List<ChatAction> actions = new LinkedList<ChatAction>();
 		if (questCompleteAction != null) {
 			actions.add(questCompleteAction);
@@ -101,6 +112,23 @@ public class SimpleQuestCompleteBuilder extends QuestCompleteBuilder {
 		actions.add(new SetQuestToTimeStampAction(questSlot, 1));
 		actions.add(new IncrementQuestAction(questSlot, 2, 1));
 		actions.addAll(rewardWith);
+
+		final QuestActiveCondition active = new QuestActiveCondition(questSlot);
+		if (reportTopics != null) {
+			final ChatCondition ready = new AndCondition(active, questCompletedCondition);
+			npc.add(ConversationStates.ATTENDING, ConversationPhrases.QUEST_MESSAGES, ready,
+					ConversationStates.ATTENDING, reportPrompt, null);
+			npc.add(ConversationStates.ATTENDING, reportTopics, ready,
+					ConversationStates.ATTENDING, greet, new MultipleActions(actions));
+			npc.add(ConversationStates.ATTENDING, reportTopics,
+					new AndCondition(active, new NotCondition(questCompletedCondition)),
+					ConversationStates.ATTENDING, incompleteReport, null);
+			return;
+		}
+
+		final ChatCondition mayCompleteCondition = new AndCondition(
+				new GreetingMatchesNameCondition(npc.getName()), active, questCompletedCondition);
+		npc.registerPrioritizedGreetingTransition(mayCompleteCondition, this);
 
 		if (respondToAccept != null || respondToReject != null) {
 			buildWithConfirmation(npc, mayCompleteCondition, actions);
