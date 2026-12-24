@@ -18,6 +18,8 @@
 * Dodano opcję „Wyczyść wszystkie” na zwoju czyszczącym. Czyści cały stos zapisanych zwojów trzymany w drugiej dłoni
 * Nazwy w podpowiedziach przedmiotów zaczynają się wielką literą. Poziom ulepszenia jest widoczny w osobnym wierszu opisu
 * Zmniejszono o połowę liczbę polan potrzebnych do ulepszania glifów na poziomy II i III
+* Przemir wymaga mniej sztabek i kłów smoka przy kolejnych losowaniach afiksów na epickim wyposażeniu
+* Na legendarnym wyposażeniu kolejne losowania wymagają mniej sztabek i piór. Kieł złotej kostuchy jest potrzebny tylko do zmiany legendarnego afiksu
 * Filtr „Mam składniki” przy stole runicznym pokazuje glify, które można teraz stworzyć lub ulepszyć
 * Odświeżono grafikę złotego rogu
 * Odświeżono grafiki zwykłego, stalowego, złotego i obsydianowego kilofa
