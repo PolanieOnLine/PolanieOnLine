@@ -155,3 +155,24 @@ Wiesz coś o #Jarku?=¿Sabes algo de #Jarek?
 Masz jakieś wieści od #Miłowana?=¿Traes noticias de #Miłowan?
 Wracasz z lasu? Jak tam #niedźwiedzie?=¿Vuelves del bosque? ¿Cómo te ha ido con los #osos?
 Dzień dobry. Szukasz kogoś?=Hola. ¿Buscas a alguien?
+
+# Tarnów and Warsaw side quests
+Kamieniarz Radosz=Radosz el Cantero
+O, dzień dobry.=Ah, buenos días.
+Obrabiam kamień. Zajmuję się też tym pomnikiem, odkąd pamiętam.=Soy cantero. Cuido de este monumento desde que tengo memoria.
+Oto kamieniarz Radosz. Opiekuje się pomnikiem na południe od Tarnowa.=Este es Radosz, el cantero que cuida del monumento al sur de Tarnów.
+Ławka przy pomniku=Un banco junto al monumento
+Pomóż Radoszowi postawić ławkę przy pomniku na południe od Tarnowa.=Ayuda a Radosz a construir un banco junto al monumento al sur de Tarnów.
+Radosz opiekuje się pomnikiem na południowej równinie pod Tarnowem.=Radosz cuida del monumento en la llanura al sur de Tarnów.
+Radosz nadal potrzebuje materiałów na ławkę.=Radosz sigue necesitando materiales para el banco.
+Zdobądź trzy polana i jedną sztabkę żelaza na ławkę i jej okucia.=Consigue tres troncos y un lingote de hierro para el banco y sus herrajes.
+Wróć do Radosza przy pomniku i powiedz mu, że masz materiały na ławkę.=Vuelve con Radosz junto al monumento y dile que tienes los materiales para el banco.
+Radosz dostał drewno i żelazo. Może zabrać się za ławkę.=Radosz ya tiene madera y hierro. Puede ponerse a trabajar en el banco.
+Ludzie przystają przy pomniku, a nawet nie ma tu gdzie usiąść. Kamienie na podpory już mam. Pomożesz mi zrobić ławkę?=La gente se para junto al monumento, pero no hay dónde sentarse. Ya tengo las piedras para los soportes. ¿Me ayudas a hacer un banco?
+Przynieś trzy polana i jedną sztabkę żelaza na okucia. Jak wrócisz, zagadaj o #ławce.=Tráeme tres troncos y un lingote de hierro para los herrajes. Cuando vuelvas, pregúntame por el #banco.
+Jasne. Jak zmienisz zdanie, będę przy pomniku.=De acuerdo. Si cambias de idea, estaré junto al monumento.
+Drewno i żelazo już mam. Resztą zajmę się sam.=Ya tengo la madera y el hierro. Del resto me encargo yo.
+Na #ławkę potrzebuję trzech polan i jednej sztabki żelaza.=Para el #banco necesito tres troncos y un lingote de hierro.
+Masz materiały na #ławkę?=¿Tienes los materiales para el #banco?
+Drewno jest, żelazo też. Dzięki. Póki jasno, zdążę jeszcze przyciąć deski.=Aquí están la madera y el hierro. Gracias. Todavía me da tiempo a cortar las tablas antes de que oscurezca.
+Na razie je zatrzymaj. Będą mi potrzebne trzy polana i jedna sztabka żelaza naraz.=Quédate por ahora con lo que tengas. Necesito los tres troncos y el lingote de hierro juntos.

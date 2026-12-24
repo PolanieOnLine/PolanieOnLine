@@ -368,6 +368,7 @@ public class StendhalQuestSystem {
 		 *         TARNÓW        *
 		\**                     **/
 		loadQuest(new ForgeNewArms());
+		loadQuest(new TarnowMonumentBench());
 		/**                     **\
 		 *          INNE         *
 		\**                     **/

@@ -158,3 +158,24 @@ Wiesz coś o #Jarku?=Have you heard anything about #Jarek?
 Masz jakieś wieści od #Miłowana?=Any news from #Miłowan?
 Wracasz z lasu? Jak tam #niedźwiedzie?=Back from the forest? How did it go with those #bears?
 Dzień dobry. Szukasz kogoś?=Hello. Are you looking for someone?
+
+# Tarnów and Warsaw side quests
+Kamieniarz Radosz=Radosz the Stonemason
+O, dzień dobry.=Oh, hello.
+Obrabiam kamień. Zajmuję się też tym pomnikiem, odkąd pamiętam.=I'm a stonemason. I've looked after this monument for as long as I can remember.
+Oto kamieniarz Radosz. Opiekuje się pomnikiem na południe od Tarnowa.=This is Radosz the stonemason. He looks after the monument south of Tarnów.
+Ławka przy pomniku=A Bench by the Monument
+Pomóż Radoszowi postawić ławkę przy pomniku na południe od Tarnowa.=Help Radosz build a bench by the monument south of Tarnów.
+Radosz opiekuje się pomnikiem na południowej równinie pod Tarnowem.=Radosz looks after the monument on the plains south of Tarnów.
+Radosz nadal potrzebuje materiałów na ławkę.=Radosz still needs materials for the bench.
+Zdobądź trzy polana i jedną sztabkę żelaza na ławkę i jej okucia.=Get three logs and one iron bar for the bench and its fittings.
+Wróć do Radosza przy pomniku i powiedz mu, że masz materiały na ławkę.=Return to Radosz by the monument and tell him you have the materials for the bench.
+Radosz dostał drewno i żelazo. Może zabrać się za ławkę.=Radosz has the wood and iron. He can start work on the bench.
+Ludzie przystają przy pomniku, a nawet nie ma tu gdzie usiąść. Kamienie na podpory już mam. Pomożesz mi zrobić ławkę?=People stop by the monument, but there's nowhere to sit. I've got stones for the supports. Will you help me make a bench?
+Przynieś trzy polana i jedną sztabkę żelaza na okucia. Jak wrócisz, zagadaj o #ławce.=Bring three logs and one iron bar for the fittings. When you get back, ask me about the #bench.
+Jasne. Jak zmienisz zdanie, będę przy pomniku.=All right. If you change your mind, I'll be by the monument.
+Drewno i żelazo już mam. Resztą zajmę się sam.=I've got the wood and iron now. I'll take care of the rest.
+Na #ławkę potrzebuję trzech polan i jednej sztabki żelaza.=I need three logs and one iron bar for the #bench.
+Masz materiały na #ławkę?=Have you got the materials for the #bench?
+Drewno jest, żelazo też. Dzięki. Póki jasno, zdążę jeszcze przyciąć deski.=That's the wood and the iron. Thanks. I've still got enough daylight to cut the boards.
+Na razie je zatrzymaj. Będą mi potrzebne trzy polana i jedna sztabka żelaza naraz.=Keep what you have for now. I need three logs and one iron bar together.

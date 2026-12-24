@@ -305,6 +305,7 @@ Przemiana właściwości wyposażenia</attribute>
 	</zone>
 
 	<zone name="0_tarnow_plains_s" level="0" x="514080" y="18144" file="Level 0/tarnow/plains_s.tmx">
+		<configurator class-name="games.stendhal.server.maps.tarnow.plains.StonemasonNPC"/>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
