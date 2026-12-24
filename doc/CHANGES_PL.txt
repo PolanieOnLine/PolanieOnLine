@@ -1,6 +1,6 @@
 ## Changelog
 ---------
-1.44.2
+1.45
 *Arena Wyzwań*
 ---
 * Dodano cztery tygodniowe wyzwania na arenie w Tarnowie. Co poniedziałek zmienia się dostępne wyzwanie. Aby wziąć w nim udział, powiedz Mistrzowi Wyzwań „tydzień”
@@ -29,6 +29,9 @@
 
 *świat i rozgrywka*
 ---
+* Dodano trzy zadania w Gdańsku i okolicznym lesie: „Grzybiarz z gdańskiego lasu”, „Niedźwiedzie przy drodze” i „Wiadomość dla leśniczego”
+* Dodano zadania „Ławka przy pomniku” na południe od Tarnowa oraz „Zbójnicy na trakcie” na południowy zachód od Warszawy
+* Grzybiarz Jarek odwiedza środkową, wschodnią i zachodnią część Lasu Gdańskiego. Na każdym postoju można z nim porozmawiać
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
 * Odblokowano wąskie przejścia przy stanowisku Smolisława
