@@ -323,6 +323,7 @@ public class StendhalQuestSystem {
 		\**                     **/
 		loadQuest(new KillMadGuards());
 		loadQuest(new PrinceSupply());
+		loadQuest(new WarsawRoadBandits());
 		/**                     **\
 		 *       WIELICZKA       *
 		\**                     **/

@@ -169,6 +169,7 @@
 
 	<!-- warszawa_sw -->
 	<zone name="0_warszawa_sw" level="0" x="513312" y="17536" file="Level 0/warszawa/sw.tmx">
+		<configurator class-name="games.stendhal.server.maps.warszawa.forest.ForestWatchmanNPC"/>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
