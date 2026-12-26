@@ -396,7 +396,7 @@ export class SlashActionRepo {
 		const unavailable: string[] = [];
 		for (const gname in help.grouping) {
 			// add spacing for clarity
-			help.info.push("&nbsp;");
+			help.info.push(" ");
 			help.info.push(gname + ":");
 			for (let t of help.grouping[gname]) {
 				// underscore command line
@@ -429,13 +429,13 @@ export class SlashActionRepo {
 					}
 					helpTemp.splice(0, 1);
 					for (const li of helpTemp) {
-						actionHelp.push("&nbsp;&nbsp;" + li);
+						actionHelp.push("  " + li);
 					}
 				} else {
 					unavailable.push(t);
 				}
 				if (action.aliases) {
-					actionHelp.push("&nbsp;&nbsp;Aliases: " + action.aliases.join(", "));
+					actionHelp.push("  Aliases: " + action.aliases.join(", "));
 				}
 				actionHelp[0] += "'";
 				help.info = [...help.info, ...actionHelp];
@@ -847,7 +847,7 @@ export class SlashActionRepo {
 		execute: (type: string, params: string[], remainder: string): boolean => {
 			const emojilist = singletons.getEmojiStore().getEmojiList().sort();
 			for (const idx in emojilist) {
-				emojilist[idx] = "&nbsp;&nbsp;- :" + emojilist[idx] + ":";
+				emojilist[idx] = "  - :" + emojilist[idx] + ":";
 			}
 			emojilist.splice(0, 0, emojilist.length + " emotikon dostępnych:");
 			Chat.log("client", emojilist);
@@ -903,8 +903,8 @@ export class SlashActionRepo {
 				desc.push("Uczyń #gracza liderem grupy.");
 			} else if (sparams === "lootmode single|shared") {
 				desc.push("Ustaw tryb zdobywania łupów dla grupy.");
-				desc.push("&nbsp;&nbsp;single: Tylko lider grupy może zbierać łupy.");
-				desc.push("&nbsp;&nbsp;shared: Każdy członek grupy może zbierać łupy.");
+				desc.push("  single: Tylko lider grupy może zbierać łupy.");
+				desc.push("  shared: Każdy członek grupy może zbierać łupy.");
 			} else if (sparams === "kick <gracz>") {
 				desc.push("Wyrzuć #gracza z grupy.");
 			} else if (sparams === "part") {
@@ -1219,7 +1219,7 @@ export class SlashActionRepo {
 				Chat.log("client", GameLanguage.getText("<wartość> to liczba z zakresu od 0 do 100."));
 				Chat.log("client", GameLanguage.getText("Aktualne poziomy głośności:"));
 				for (const l of layers) {
-					Chat.log("client", "&nbsp;&nbsp;- " + l + " -> " + stendhal.sound.getVolume(l) * 100);
+					Chat.log("client", "  - " + l + " -> " + stendhal.sound.getVolume(l) * 100);
 				}
 			} else if (typeof(vol) !== "undefined") {
 				if (!/^\d+$/.test(vol)) {
