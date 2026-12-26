@@ -75,11 +75,10 @@ export class OutfitDialog extends DialogContentComponent {
 			outfit = marauroa.me["outfit_ext"];
 		}
 
-		let entries = outfit.split(",");
-		let currentOutfit: any = {};
-		for (let i = 0; i < entries.length; i++) {
-			let entry = entries[i].split("=");
-			currentOutfit[entry[0]] = entry[1];
+		const currentOutfit: Record<string, number> = {};
+		for (const entry of outfit.split(",")) {
+			const [part, index] = entry.split("=");
+			currentOutfit[part] = Number.parseInt(index, 10);
 		}
 
 		this.hatSelector = this.makeSelector("hat", currentOutfit["hat"]);
@@ -184,12 +183,9 @@ export class OutfitDialog extends DialogContentComponent {
 	}
 
 	makeSelector(part: string, index: number): OutfitPartSelector {
-		// FIXME: selector should be showing a default if index is less than 0
-		if (index < 0 || index === undefined) {
-			index = 0;
-		}
-
-		const selector = new OutfitPartSelector(part, index, stendhal.data.outfit.count[part] - 1, () => {
+		const minIndex = part === "dress" && stendhal.config.getBoolean("effect.no-nude") ? 1 : 0;
+		const maxIndex = stendhal.data.outfit.count[part] - 1;
+		const selector = new OutfitPartSelector(part, index, minIndex, maxIndex, () => {
 			this.drawComposite();
 		});
 

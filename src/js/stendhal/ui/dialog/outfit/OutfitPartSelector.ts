@@ -20,18 +20,20 @@ export class OutfitPartSelector {
 	private _part: string;
 	private _onPartChanged: Function;
 	private _index: number;
-	private _maxindex: number;
+	private readonly minIndex: number;
+	private readonly maxIndex: number;
 	private _ctx: RenderingContext2D;
 	private _width: number;
 	private _height: number;
 	private _color?: any;
 	private _image?: Promise<CanvasImageSource>;
 
-	constructor(part: string, initialIndex: any, maxindex: number, onPartChanged: Function) {
+	constructor(part: string, initialIndex: number, minIndex: number, maxIndex: number, onPartChanged: Function) {
 		this._part = part;
 		this._onPartChanged = onPartChanged;
-		this._index = parseInt(initialIndex, 10);
-		this._maxindex = maxindex;
+		this.minIndex = minIndex;
+		this.maxIndex = maxIndex;
+		this._index = this.clampIndex(initialIndex);
 
 		const canvas = document.getElementById('setoutfit' + part + 'canvas') as HTMLCanvasElement;
 		canvas.style.margin = "5px";
@@ -75,8 +77,12 @@ export class OutfitPartSelector {
 		return this.indexString(this._index);
 	}
 
-	set index(newIndex: any) {
-		this._index = parseInt(newIndex, 10);
+	private clampIndex(index: number) {
+		return Number.isInteger(index) ? Math.min(this.maxIndex, Math.max(this.minIndex, index)) : this.minIndex;
+	}
+
+	set index(newIndex: string) {
+		this._index = this.clampIndex(parseInt(newIndex, 10));
 		this.draw();
 	}
 
@@ -86,17 +92,13 @@ export class OutfitPartSelector {
 	}
 
 	previous() {
-		const numOutfits = this._maxindex + 1;
-		this._index += this._maxindex;
-		this._index %= numOutfits;
+		this._index = this._index > this.minIndex ? this._index - 1 : this.maxIndex;
 		this.draw();
 		this._onPartChanged();
 	}
 
 	next() {
-		const numOutfits = this._maxindex + 1;
-		this._index++;
-		this._index %= numOutfits;
+		this._index = this._index < this.maxIndex ? this._index + 1 : this.minIndex;
 		this.draw();
 		this._onPartChanged();
 	}

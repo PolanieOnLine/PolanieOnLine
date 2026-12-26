@@ -63,6 +63,16 @@ function createStore({ bitmapSupported = true } = {}) {
 	return { store: new exports.SpriteStore(), operations, images };
 }
 
+test("sprite requests outside the asset directory use the fallback image", async () => {
+	const { store, images } = createStore();
+	const path = "/sprites/../other.png";
+	const fallback = store.get(path);
+	assert.equal(fallback.src, "/sprites/failsafe.png");
+	assert.equal(await store.getWithPromise(path), fallback);
+	assert.equal(store.getRotated(path, 90), fallback);
+	assert.equal(images.length, 1);
+});
+
 test("repeated reads and promise readers share one pending bitmap", async () => {
 	const { store, operations } = createStore();
 	const image = store.get("/sprites/items/animated.png");

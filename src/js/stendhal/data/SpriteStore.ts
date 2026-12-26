@@ -186,6 +186,9 @@ export class SpriteStore {
 		if (!filename) {
 			return {};
 		}
+		if (filename.includes("..")) {
+			return this.getFailsafeImage();
+		}
 		if (filename.indexOf("undefined") > -1) {
 			if (!this.knownBrokenUrls[filename]) {
 				console.log("Broken image path: ", filename, new Error());
@@ -207,6 +210,9 @@ export class SpriteStore {
 	}
 
 	getWithPromise(filename: string): any {
+		if (filename.includes("..")) {
+			return Promise.resolve(this.getFailsafeImage());
+		}
 		return new Promise((resolve) => {
 			if (typeof (this.images[filename]) != "undefined") {
 				const cached = this.images[filename];
@@ -265,7 +271,7 @@ export class SpriteStore {
 	 *   HTMLImageElement.
 	 */
 	getRotated(filename: string, angle: number): any {
-		if (angle == 0) {
+		if (angle == 0 || filename.includes("..")) {
 			return this.get(filename);
 		}
 		const id = filename + "-rot" + angle;
