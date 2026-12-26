@@ -11,9 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
@@ -31,6 +33,33 @@ import org.xml.sax.SAXException;
  * XML utility methods for DOM reading.
  */
 public class XMLUtil {
+	private static final String DISALLOW_DOCTYPE = "http://apache.org/xml/features/disallow-doctype-decl";
+	private static final String EXTERNAL_ENTITIES = "http://xml.org/sax/features/external-";
+
+	public static SAXParserFactory createSafeSAXParserFactory() throws ParserConfigurationException, SAXException {
+		final SAXParserFactory factory = SAXParserFactory.newInstance();
+		factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+		factory.setFeature(DISALLOW_DOCTYPE, true);
+		factory.setFeature(EXTERNAL_ENTITIES + "general-entities", false);
+		factory.setFeature(EXTERNAL_ENTITIES + "parameter-entities", false);
+		factory.setXIncludeAware(false);
+		return factory;
+	}
+
+	public static DocumentBuilderFactory createSafeDocumentBuilderFactory() throws ParserConfigurationException {
+		final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+		// Older TMX maps declare a DTD. Keep the declaration without loading it.
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+		factory.setFeature(EXTERNAL_ENTITIES + "general-entities", false);
+		factory.setFeature(EXTERNAL_ENTITIES + "parameter-entities", false);
+		factory.setXIncludeAware(false);
+		factory.setExpandEntityReferences(false);
+		return factory;
+	}
+
 	/**
 	 * Per-thread condition values used while preparing a detached runtime
 	 * configuration. They deliberately do not modify System properties.
@@ -228,7 +257,7 @@ public class XMLUtil {
 	public static Document parse(final InputSource is) throws SAXException,
 			IOException {
 		try {
-			final DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+			final DocumentBuilder builder = createSafeDocumentBuilderFactory().newDocumentBuilder();
 
 			return builder.parse(is);
 		} catch (final ParserConfigurationException ex) {

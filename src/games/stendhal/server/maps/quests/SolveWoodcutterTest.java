@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 
 import javax.xml.parsers.SAXParser;
-import javax.xml.parsers.SAXParserFactory;
 
 import org.apache.log4j.Logger;
 import org.xml.sax.Attributes;
@@ -32,6 +31,7 @@ import games.stendhal.common.Rand;
 import games.stendhal.common.parser.ConversationParser;
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.common.parser.SimilarExprMatcher;
+import games.stendhal.server.core.config.XMLUtil;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.rule.rarity.ItemCreationContext;
 import games.stendhal.server.entity.item.Item;
@@ -141,9 +141,8 @@ public class SolveWoodcutterTest extends AbstractQuest {
 				SAXParser parser;
 
 				// Use the default (non-validating) parser
-				final SAXParserFactory factory = SAXParserFactory.newInstance();
 				try {
-					parser = factory.newSAXParser();
+					parser = XMLUtil.createSafeSAXParserFactory().newSAXParser();
 					parser.parse(in, this);
 				} catch (final Exception e) {
 					logger.error(e);

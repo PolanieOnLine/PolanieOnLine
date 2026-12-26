@@ -21,7 +21,6 @@ import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
-import javax.xml.parsers.SAXParserFactory;
 
 import org.apache.log4j.Logger;
 import org.xml.sax.Attributes;
@@ -96,9 +95,8 @@ class GroupsXMLLoader extends DefaultHandler {
 		SAXParser saxParser;
 
 		// Use the default (non-validating) parser
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
-			saxParser = factory.newSAXParser();
+			saxParser = XMLUtil.createSafeSAXParserFactory().newSAXParser();
 		} catch (final ParserConfigurationException ex) {
 			throw new SAXException(ex);
 		}

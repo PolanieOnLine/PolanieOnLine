@@ -25,7 +25,6 @@ import java.util.Map;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
-import javax.xml.parsers.SAXParserFactory;
 
 import org.apache.log4j.Logger;
 import org.xml.sax.Attributes;
@@ -109,10 +108,9 @@ public final class CreaturesXMLLoader extends DefaultHandler {
 	public List<DefaultCreature> load(final URI ref) throws SAXException {
 		list = new LinkedList<DefaultCreature>();
 		// Use the default (non-validating) parser
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
 			// Parse the input
-			final SAXParser saxParser = factory.newSAXParser();
+			final SAXParser saxParser = XMLUtil.createSafeSAXParserFactory().newSAXParser();
 
 			InputStream is = CreaturesXMLLoader.class.getResourceAsStream(ref.getPath());
 

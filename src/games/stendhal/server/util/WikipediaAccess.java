@@ -12,13 +12,13 @@
 package games.stendhal.server.util;
 
 import javax.xml.parsers.SAXParser;
-import javax.xml.parsers.SAXParserFactory;
 
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 import games.stendhal.client.update.HttpClient;
+import games.stendhal.server.core.config.XMLUtil;
 
 /**
  * Gets the first text paragraph from the specified Wikipedia article using the
@@ -173,11 +173,10 @@ public class WikipediaAccess extends DefaultHandler implements Runnable {
 						"https://en.wikipedia.org/w/api.php?action=query&titles="
 								+ keyword.replace(' ', '_').replace("%", "%25")
 								+ "&prop=revisions&rvprop=content&format=xml");
-				final SAXParserFactory factory = SAXParserFactory.newInstance();
-				factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+
 
 				// Parse the input
-				final SAXParser saxParser = factory.newSAXParser();
+				final SAXParser saxParser = XMLUtil.createSafeSAXParserFactory().newSAXParser();
 				saxParser.parse(httpClient.getInputStream(), this);
 
 				final String response = getText();

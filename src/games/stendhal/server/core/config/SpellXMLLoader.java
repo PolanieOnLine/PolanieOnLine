@@ -24,7 +24,6 @@ import java.util.Map;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
-import javax.xml.parsers.SAXParserFactory;
 
 import org.apache.log4j.Logger;
 import org.xml.sax.Attributes;
@@ -52,10 +51,9 @@ public final class SpellXMLLoader extends DefaultHandler {
 	public Collection<DefaultSpell> load(URI uri) throws SAXException {
 		loadedSpells = new LinkedList<DefaultSpell>();
 		// Use the default (non-validating) parser
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
 			// Parse the input
-			final SAXParser saxParser = factory.newSAXParser();
+			final SAXParser saxParser = XMLUtil.createSafeSAXParserFactory().newSAXParser();
 
 			final InputStream is = SpellXMLLoader.class.getResourceAsStream(uri.getPath());
 

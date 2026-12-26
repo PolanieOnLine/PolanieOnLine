@@ -24,7 +24,6 @@ import java.util.Map;
 
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
-import javax.xml.parsers.SAXParserFactory;
 
 import org.apache.log4j.Logger;
 import org.xml.sax.Attributes;
@@ -132,9 +131,8 @@ public final class ItemsXMLLoader extends DefaultHandler {
 			throw new IllegalArgumentException("input stream must not be null");
 		}
 		list = new LinkedList<DefaultItem>();
-		final SAXParserFactory factory = SAXParserFactory.newInstance();
 		try {
-			final SAXParser saxParser = factory.newSAXParser();
+			final SAXParser saxParser = XMLUtil.createSafeSAXParserFactory().newSAXParser();
 			saxParser.parse(input, this);
 		} catch (final ParserConfigurationException e) {
 			throw new SAXException(e);
