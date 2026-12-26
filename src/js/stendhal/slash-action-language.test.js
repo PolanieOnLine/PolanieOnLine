@@ -76,7 +76,7 @@ test("the player help command translates descriptions before adding indentation"
  repo.help.execute("help",[],"");
  const missing=logs.map(line=>line.text).filter(text=>/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(text));
  assert.deepEqual(missing,[]);
- assert.ok(logs.some(line=>line.text==="&nbsp;&nbsp;Show the help message."));
+ assert.ok(logs.some(line=>line.text==="  Show the help message."));
 });
 test("the administrator help command also translates its inline descriptions",async()=>{
  const {repo,logs}=await harness();
@@ -102,7 +102,7 @@ test("volume help translates its instructions without renaming sound channels",a
  assert.ok(logs.some(line=>line.text==='<layer> is one of "master", "music", "Zamknij"'));
  assert.ok(logs.some(line=>line.text==='<value> is a number from 0 to 100.'));
  assert.ok(logs.some(line=>line.text==='Current volume levels:'));
- assert.ok(logs.some(line=>line.text==='&nbsp;&nbsp;- Zamknij -> 75'));
+ assert.ok(logs.some(line=>line.text==='  - Zamknij -> 75'));
  assert.equal(actions.length,0);
  language.synchronize("pl"); logs.length=0;
  repo.volume.execute("volume",[],"");
@@ -120,10 +120,10 @@ test("group help contains English descriptions for the actual advertised paramet
  const {repo,logs,language,actions}=await harness();
  repo.help.execute("help",[],"");
  for(const expected of ["Invite a player to your group.","Accept #player's group invitation.","Make #player the group leader.","Kick #player from the group."])
-  assert.ok(logs.some(line=>line.text==="&nbsp;&nbsp;"+expected),expected);
+  assert.ok(logs.some(line=>line.text==="  "+expected),expected);
  assert.ok(logs.some(line=>line.text.includes("group join <player>")));
  repo.group.execute("group",["invite"],"Zamknij");
  assert.equal(actions.at(-1).type,"group_management");assert.equal(actions.at(-1).action,"invite");assert.equal(actions.at(-1).params,"Zamknij");
  language.synchronize("pl");logs.length=0;repo.help.execute("help",[],"");
- assert.ok(logs.some(line=>line.text==="&nbsp;&nbsp;Zaproś gracza do swojej grupy."));
+ assert.ok(logs.some(line=>line.text==="  Zaproś gracza do swojej grupy."));
 });

@@ -903,8 +903,8 @@ export class SlashActionRepo {
 				desc.push("Uczyń #gracza liderem grupy.");
 			} else if (sparams === "lootmode single|shared") {
 				desc.push("Ustaw tryb zdobywania łupów dla grupy.");
-				desc.push("  single: Tylko lider grupy może zbierać łupy.");
-				desc.push("  shared: Każdy członek grupy może zbierać łupy.");
+				desc.push("single: Tylko lider grupy może zbierać łupy.");
+				desc.push("shared: Każdy członek grupy może zbierać łupy.");
 			} else if (sparams === "kick <gracz>") {
 				desc.push("Wyrzuć #gracza z grupy.");
 			} else if (sparams === "part") {
