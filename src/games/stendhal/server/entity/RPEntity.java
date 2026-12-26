@@ -2318,6 +2318,9 @@ public abstract class RPEntity extends CombatEntity {
 	}
 
 	protected boolean isEquipped(Predicate<Item> condition, int amount) {
+		if (amount <= 0) {
+			return false;
+		}
 		Iterable<Item> matching = getAllEquipped(condition)::iterator;
 		int count = 0;
 		for (Item item : matching) {

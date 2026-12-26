@@ -15,7 +15,8 @@ package games.stendhal.server.actions;
 import static games.stendhal.common.constants.Actions.OUTFIT;
 import static games.stendhal.common.constants.Actions.VALUE;
 
-import games.stendhal.common.MathHelper;
+import java.util.regex.Pattern;
+
 import games.stendhal.common.constants.SkinColor;
 import games.stendhal.server.core.engine.GameEvent;
 import games.stendhal.server.entity.Outfit;
@@ -26,7 +27,8 @@ import marauroa.common.game.RPAction;
  * Changes the outfit for the player
  */
 public class OutfitAction implements ActionListener {
-	private static String COLOR_MAP = "outfit_colors";
+	private static final String COLOR_MAP = "outfit_colors";
+	private static final Pattern COLOR_PATTERN = Pattern.compile("-?[0-9]{1,8}");
 
 	public static void register() {
 		CommandCenter.register(OUTFIT, new OutfitAction());
@@ -51,38 +53,10 @@ public class OutfitAction implements ActionListener {
 				player.setOutfitWithDetail(outfit, false);
 				//player.setOutfit(outfit, false);
 
-				// Players may change hair color
-				String color = action.get("hair");
-				if (color != null) {
-					player.put(COLOR_MAP, "hair", color);
-				} else {
-					player.remove(COLOR_MAP, "hair");
-				}
-
-				// Players may change eyes color
-				color = action.get("eyes");
-				if (color != null) {
-					player.put(COLOR_MAP, "eyes", color);
-				} else {
-					player.remove(COLOR_MAP, "eyes");
-				}
-
-				// Players may change dress color
-				color = action.get("dress");
-				if (color != null) {
-					player.put(COLOR_MAP, "dress", color);
-				} else {
-					player.remove(COLOR_MAP, "dress");
-				}
-
-				// Players may change skin color
-				color = action.get("skin");
-				// Only allow certain skin colors.
-				if (color != null && SkinColor.isValidColor(MathHelper.parseInt(color))) {
-					player.put(COLOR_MAP, "skin", color);
-				} else {
-					player.remove(COLOR_MAP, "skin");
-				}
+				setColor(player, "hair", action.get("hair"));
+				setColor(player, "eyes", action.get("eyes"));
+				setColor(player, "dress", action.get("dress"));
+				setColor(player, "skin", action.get("skin"));
 
 				if (player.getOutfit().isFemale()) {
 					player.setGender("F");
@@ -91,5 +65,18 @@ public class OutfitAction implements ActionListener {
 				}
 			}
 		}
+	}
+
+	private static void setColor(final Player player, final String layer, final String color) {
+		if (color != null && COLOR_PATTERN.matcher(color).matches()) {
+			final int value = Integer.parseInt(color);
+			// The Java client also sends opaque ARGB as a signed integer.
+			if (value >= -0x1000000 && value <= 0xFFFFFF
+					&& (!"skin".equals(layer) || SkinColor.isValidColor(value))) {
+				player.put(COLOR_MAP, layer, color);
+				return;
+			}
+		}
+		player.remove(COLOR_MAP, layer);
 	}
 }

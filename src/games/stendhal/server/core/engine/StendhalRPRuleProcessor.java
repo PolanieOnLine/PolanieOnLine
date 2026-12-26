@@ -18,11 +18,12 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -77,6 +78,8 @@ import marauroa.server.game.rp.RPServerManager;
  * @author hendrik
  */
 public class StendhalRPRuleProcessor implements IRPRuleProcessor {
+	private static final Set<String> PUBLIC_DATA_DIRECTORIES = new HashSet<>(Arrays.asList(
+			"font", "gui", "languages", "maps", "music", "sounds", "sprites"));
 	/** The logger instance. */
 	private static final Logger logger = Logger.getLogger(StendhalRPRuleProcessor.class);
 	/** The Singleton instance. */
@@ -817,18 +820,20 @@ public class StendhalRPRuleProcessor implements IRPRuleProcessor {
 
 	@Override
 	public InputStream getResource(String resource) {
-		// Configuration is server-only. Normalize Windows path aliases as well.
-		final String normalized = resource.replace('\\', '/').toLowerCase(Locale.ROOT)
-				.replaceAll("[. ]+(?=/|$)", "").replaceAll("/+", "/");
-		if (resource.contains("..") || resource.indexOf(':') >= 0 || normalized.startsWith("/data/conf/")) {
+		if (resource == null || resource.contains("..") || resource.indexOf(':') >= 0
+				|| resource.indexOf('\\') >= 0 || resource.contains("//")) {
 			return null;
 		}
-		if (resource.startsWith("/tiled") || resource.startsWith("/data")) {
-			return StendhalRPRuleProcessor.class.getClassLoader().getResourceAsStream(resource.substring(1));
+		if (resource.startsWith("/data/")) {
+			final int slash = resource.indexOf('/', 6);
+			if (slash < 0 || !PUBLIC_DATA_DIRECTORIES.contains(resource.substring(6, slash))) {
+				return null;
+			}
+		} else if (resource.startsWith("/tileset/")) {
+			resource = "/tiled" + resource;
+		} else if (!resource.startsWith("/tiled/")) {
+			return null;
 		}
-		if (resource.startsWith("/tileset")) {
-			return StendhalRPRuleProcessor.class.getClassLoader().getResourceAsStream("tiled" + resource);
-		}
-		return null;
+		return StendhalRPRuleProcessor.class.getClassLoader().getResourceAsStream(resource.substring(1));
 	}
 }

@@ -106,5 +106,14 @@ public class OutfitActionTest {
 		assertEquals("invalid hair color", 0xfeed, player.getInt("outfit_colors", "hair"));
 		assertEquals("invalid dress color", 0xf00d, player.getInt("outfit_colors", "dress"));
 		assertFalse("invalid attribute", player.has("outfit_colors", "detail"));
+
+		action.put("value", 1);
+		action.put("hair", "invalid");
+		action.put("dress", 0x1000000);
+		action.put("eyes", 0xff123456);
+		oa.onAction(player, action);
+		assertFalse(player.has("outfit_colors", "hair"));
+		assertFalse(player.has("outfit_colors", "dress"));
+		assertEquals(0xff123456, player.getInt("outfit_colors", "eyes"));
 	}
 }
