@@ -27,6 +27,10 @@
 * Poprawiono wyświetlanie paneli i skórek klienta Java po kolejnych automatycznych aktualizacjach
 * Usunięto pustą przestrzeń, która mogła zostawać między okienkami po zmianie ich kolejności w kliencie Java
 * Skrócono komunikaty o otwieraniu i zamykaniu kompasu wędrowca
+* W kliencie przeglądarkowym można obrócić postać w miejscu, przytrzymując Ctrl i naciskając klawisz kierunku
+* Przy włączonym ukrywaniu nagości wybór stroju w przeglądarce pomija wariant bez ubrania
+* Poprawiono wcięcia i tłumaczenia pomocy do poleceń czatu w przeglądarce
+* Okna w kliencie przeglądarkowym nie powinny już otwierać się poza górną lub lewą krawędzią ekranu
 * Poprawiono kopiowanie czatu w webkliencie. Znaki specjalne z wiadomości są kopiowane w postaci widocznej na czacie
 
 *świat i rozgrywka*
@@ -44,6 +48,11 @@
 ---
 * Przetłumaczono na angielski nazwy, opisy i kroki zadań głównej historii w dzienniku
 * Uzupełniono angielskie i hiszpańskie tłumaczenia przedmiotów, rozmów i interfejsu
+
+*silnik gry*
+---
+* Zaktualizowano silnik Marauroa do wersji 3.9.9. Poprawiono obsługę logowania, wyboru postaci i połączeń z klientem przeglądarkowym
+* Wzmocniono ochronę serwera przed nadmiarem wiadomości i błędnymi danymi przesyłanymi przez klientów
 
 *administracja i strona*
 ---
