@@ -35,9 +35,8 @@
 
 *świat i rozgrywka*
 ---
-* Dodano trzy zadania w Gdańsku i okolicznym lesie: „Grzybiarz z gdańskiego lasu”, „Niedźwiedzie przy drodze” i „Wiadomość dla leśniczego”
-* Dodano zadania „Ławka przy pomniku” na południe od Tarnowa oraz „Zbójnicy na trakcie” na południowy zachód od Warszawy
-* Grzybiarz Jarek odwiedza środkową, wschodnią i zachodnią część Lasu Gdańskiego. Na każdym postoju można z nim porozmawiać
+* Dodano pięć zadań pobocznych. W Gdańsku i okolicznym lesie czekają „Grzybiarz z gdańskiego lasu”, „Niedźwiedzie przy drodze” i „Wiadomość dla leśniczego”
+* Zadanie „Ławka przy pomniku” zleca Radosz na południe od Tarnowa, a „Zbójnicy na trakcie” Dargomir w lesie na południowy zachód od Warszawy
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
 * Odblokowano wąskie przejścia przy stanowisku Smolisława
