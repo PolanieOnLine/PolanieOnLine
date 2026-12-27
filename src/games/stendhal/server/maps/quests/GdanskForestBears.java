@@ -24,10 +24,10 @@ public class GdanskForestBears implements QuestManuscript {
 			.questGiverNpc(ForestNPCs.WOODCUTTER);
 
 		quest.history()
-			.whenNpcWasMet("Drwal Sambor wozi drewno do Gdańska.")
+			.whenNpcWasMet("Sambor wozi drewno do Gdańska.")
 			.whenQuestWasRejected("Sambor nadal szuka kogoś do pomocy przy leśnej drodze.")
 			.whenQuestWasAccepted("Do pokonania są trzy niedźwiedzie. Można je spotkać w Lesie Gdańskim.")
-			.whenTaskWasCompleted("Wróć do Sambora przy drodze w środkowej części Lasu Gdańskiego i opowiedz mu o niedźwiedziach.")
+			.whenTaskWasCompleted("Wróć do Sambora na północnym skraju Lasu Gdańskiego i opowiedz mu o niedźwiedziach.")
 			.whenQuestWasCompleted("Sambor wypłacił nagrodę za pomoc przy leśnej drodze.");
 
 		quest.offer()

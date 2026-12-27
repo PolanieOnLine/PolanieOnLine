@@ -13,11 +13,12 @@ import games.stendhal.server.core.pathfinder.Node;
 import games.stendhal.server.core.pathfinder.Path;
 import games.stendhal.server.core.rp.StendhalRPAction;
 import games.stendhal.server.entity.npc.SpeakerNPC;
+import games.stendhal.server.entity.npc.behaviour.impl.idle.RandomPatrolBehaviour;
 
 public class ForestNPCs implements ZoneConfigurator {
-	public static final String WOODCUTTER = "Drwal Sambor";
-	public static final String FORESTER = "Leśniczy Miłowan";
-	public static final String MUSHROOM_PICKER = "Grzybiarz Jarek";
+	public static final String WOODCUTTER = "Sambor";
+	public static final String FORESTER = "Miłowan";
+	public static final String MUSHROOM_PICKER = "Jarek";
 
 	private static final String FOREST = "0_gdansk_forest";
 	private static final String EAST = "0_gdansk_forest_e";
@@ -26,11 +27,13 @@ public class ForestNPCs implements ZoneConfigurator {
 	@Override
 	public void configureZone(final StendhalRPZone zone, final Map<String, String> attributes) {
 		if (EAST.equals(zone.getName())) {
-			place(zone, FORESTER, "man_005_npc", 44, 65,
+			final SpeakerNPC forester = place(zone, FORESTER, "man_005_npc", 44, 65,
 					"Oto leśniczy Miłowan. Pilnuje lasu pod Gdańskiem.",
 					"Dzień dobry. Idziesz dalej w las?");
+			forester.setBaseSpeed(0.5);
+			forester.setIdleBehaviour(new RandomPatrolBehaviour());
 		} else if (FOREST.equals(zone.getName())) {
-			place(zone, WOODCUTTER, "hoeingmannpc", 27, 15,
+			place(zone, WOODCUTTER, "hoeingmannpc", 29, 6,
 					"Oto drwal Sambor. Wozi drewno do Gdańska.",
 					"Cześć. Uważaj na drodze.");
 			final MushroomPicker picker = new MushroomPicker();
@@ -39,7 +42,7 @@ public class ForestNPCs implements ZoneConfigurator {
 		}
 	}
 
-	private void place(final StendhalRPZone zone, final String name, final String sprite,
+	private SpeakerNPC place(final StendhalRPZone zone, final String name, final String sprite,
 			final int x, final int y, final String description, final String greeting) {
 		final SpeakerNPC npc = new SpeakerNPC(name) {
 			@Override
@@ -52,11 +55,13 @@ public class ForestNPCs implements ZoneConfigurator {
 		npc.setEntityClass(sprite);
 		npc.setPosition(x, y);
 		zone.add(npc);
+		return npc;
 	}
 
 	private static final class MushroomPicker extends SpeakerNPC implements TurnListener {
 		private static final int STOP_SECONDS = 120;
-		private static final int RETRY_SECONDS = 10;
+		private static final int RETRY_SECONDS = 2;
+		private static final int STUCK_TURNS = 10;
 		private static final Waypoint CENTRAL_STOP = new Waypoint(FOREST, 47, 30, true);
 		private static final Waypoint CENTRAL_EAST_EDGE = new Waypoint(FOREST, 127, 34, false);
 		private static final Waypoint EAST_EDGE = new Waypoint(EAST, 0, 34, false);
@@ -70,13 +75,14 @@ public class ForestNPCs implements ZoneConfigurator {
 
 		private int next = 1;
 		private boolean readyToMove;
+		private int turnsWithoutMovement;
 
 		MushroomPicker() {
 			super(MUSHROOM_PICKER);
 			setDescription("Oto Jarek, brat Adeli. Wybrał się na grzyby do gdańskiego lasu.");
 			setEntityClass("manwithhatnpc");
 			setPosition(CENTRAL_STOP.x, CENTRAL_STOP.y);
-			setBaseSpeed(0.6);
+			setBaseSpeed(0.4);
 			setAllowToActAlone(true);
 		}
 
@@ -95,7 +101,13 @@ public class ForestNPCs implements ZoneConfigurator {
 		public void preLogic() {
 			// Let the NPC answer greetings queued during the last turn before moving.
 			super.preLogic();
-			if (!readyToMove || isTalking() || hasPath()) {
+			if (!readyToMove || isTalking()) {
+				return;
+			}
+			if (hasPath()) {
+				if (++turnsWithoutMovement >= STUCK_TURNS) {
+					waitFor(RETRY_SECONDS);
+				}
 				return;
 			}
 
@@ -125,6 +137,12 @@ public class ForestNPCs implements ZoneConfigurator {
 		}
 
 		@Override
+		protected void onMoved(final int oldX, final int oldY, final int newX, final int newY) {
+			super.onMoved(oldX, oldY, newX, newY);
+			turnsWithoutMovement = 0;
+		}
+
+		@Override
 		protected void handleObjectCollision() {
 			waitFor(RETRY_SECONDS);
 		}
@@ -137,6 +155,7 @@ public class ForestNPCs implements ZoneConfigurator {
 		private void waitFor(final int seconds) {
 			stop();
 			clearPath();
+			turnsWithoutMovement = 0;
 			readyToMove = false;
 			SingletonRepository.getTurnNotifier().notifyInSeconds(seconds, this);
 		}

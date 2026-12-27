@@ -5,9 +5,10 @@ import java.util.Map;
 import games.stendhal.server.core.config.ZoneConfigurator;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.npc.SpeakerNPC;
+import games.stendhal.server.entity.npc.behaviour.impl.idle.RandomPatrolBehaviour;
 
 public class ForestWatchmanNPC implements ZoneConfigurator {
-	public static final String NAME = "Wartownik Dargomir";
+	public static final String NAME = "Dargomir";
 
 	@Override
 	public void configureZone(final StendhalRPZone zone, final Map<String, String> attributes) {
@@ -19,10 +20,12 @@ public class ForestWatchmanNPC implements ZoneConfigurator {
 				addGoodbye();
 			}
 		};
-		npc.setDescription("Oto wartownik Dargomir. Pilnuje skraju lasu na południowy zachód od Warszawy.");
+		npc.setDescription("Oto wartownik Dargomir. Patroluje las na południowy zachód od Warszawy.");
 		npc.setGender("M");
 		npc.setEntityClass("royalguard2npc");
 		npc.setPosition(43, 59);
+		npc.setBaseSpeed(0.5);
+		npc.setIdleBehaviour(new RandomPatrolBehaviour());
 		zone.add(npc);
 	}
 }

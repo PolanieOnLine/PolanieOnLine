@@ -85,7 +85,7 @@ public final class GdanskForestErrand extends AbstractQuest {
 				ForestNPCs.FORESTER, Arrays.asList("zamówienie", "hermina", "herminy", "order", "pedido"),
 				Arrays.asList("miłowan", "miłowana", "miłowanie"),
 				"Miłowan zamówił u mnie zapasy. Już je spakowałam, ale dziś sama nie ruszę się z rynku. Możesz mu dać znać?",
-				"Miłowan pilnuje wschodniej części Lasu Gdańskiego. Powiedz mu, że jego #zamówienie jest gotowe do odbioru.",
+				"Miłowan obchodzi wschodnią część Lasu Gdańskiego. Powiedz mu, że jego #zamówienie jest gotowe do odbioru.",
 				"Znajdź Miłowana we wschodniej części Lasu Gdańskiego. Przywitaj się i powiedz mu o zamówieniu Herminy.",
 				"Już gotowe? To dobrze, bo kończą mi się zapasy. Powiedz Herminie, że wpadnę na rynek, jak skończę obchód.",
 				"Wróć do Herminy na rynek w północno-wschodniej części Gdańska i powiedz jej, co odpowiedział Miłowan.",

@@ -24,18 +24,18 @@ public class WarsawRoadBandits implements QuestManuscript {
 			.questGiverNpc(ForestWatchmanNPC.NAME);
 
 		quest.history()
-			.whenNpcWasMet("Dargomir stoi przy zachodnim skraju polany na południowy zachód od Warszawy.")
+			.whenNpcWasMet("Dargomir patroluje las na południowy zachód od Warszawy.")
 			.whenQuestWasRejected("Dargomir nadal szuka pomocy przy rozprawieniu się ze zbójnikami.")
-			.whenQuestWasAccepted("Na wschód od wartownika pokonaj dwóch zbójników leśnych i jednego starszego zbójnika leśnego.")
-			.whenTaskWasCompleted("Wróć do Dargomira na skraj polany i opowiedz mu o zbójnikach.")
+			.whenQuestWasAccepted("We wschodniej części lasu pokonaj dwóch zbójników leśnych i jednego starszego zbójnika leśnego.")
+			.whenTaskWasCompleted("Odszukaj Dargomira w lesie na południowy zachód od Warszawy i opowiedz mu o zbójnikach.")
 			.whenQuestWasCompleted("Dargomir wypłacił nagrodę za przepędzenie zbójników z traktu.");
 
 		quest.offer()
-			.respondToRequest("Zbójnicy wyszli wczoraj z lasu i zabrali kupcowi cały utarg. Sam nie mogę zejść z posterunku. Pomożesz mi ich przepędzić?")
-			.respondToAccept("Idź na wschód. Pokonaj dwóch zbójników leśnych i jednego starszego. Jak wrócisz, powiedz mi, co ze #zbójnikami.")
-			.respondToReject("Rozumiem. Zostanę tutaj i ostrzegę tych, którzy tędy idą.")
-			.respondToUnrepeatableRequest("Od twojego powrotu nikt nie zgłaszał napadu. Zostanę tu jeszcze na wszelki wypadek.")
-			.remind("Chodzi o dwóch zbójników leśnych i jednego starszego. Szukaj ich na wschód od polany.")
+			.respondToRequest("Wczoraj zbójnicy napadli na kupca i zabrali mu cały utarg. Sam ich nie przepędzę. Pomożesz mi?")
+			.respondToAccept("Szukaj ich we wschodniej części lasu. Pokonaj dwóch zbójników leśnych i jednego starszego. Jak wrócisz, powiedz mi, co ze #zbójnikami.")
+			.respondToReject("Rozumiem. Ostrzegę podróżnych, których spotkam po drodze.")
+			.respondToUnrepeatableRequest("Od twojego powrotu nikt nie zgłaszał napadu. Dla pewności jeszcze raz obejdę las.")
+			.remind("Chodzi o dwóch zbójników leśnych i jednego starszego. Szukaj ich we wschodniej części lasu.")
 			.rejectionKarmaPenalty(0);
 
 		quest.task().requestKill(2, "zbójnik leśny").requestKill(1, "zbójnik leśny starszy");

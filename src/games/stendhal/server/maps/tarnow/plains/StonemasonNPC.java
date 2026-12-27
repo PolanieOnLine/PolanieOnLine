@@ -7,7 +7,7 @@ import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.npc.SpeakerNPC;
 
 public class StonemasonNPC implements ZoneConfigurator {
-	public static final String NAME = "Kamieniarz Radosz";
+	public static final String NAME = "Radosz";
 
 	@Override
 	public void configureZone(final StendhalRPZone zone, final Map<String, String> attributes) {
@@ -22,7 +22,7 @@ public class StonemasonNPC implements ZoneConfigurator {
 		npc.setDescription("Oto kamieniarz Radosz. Opiekuje się pomnikiem na południe od Tarnowa.");
 		npc.setGender("M");
 		npc.setEntityClass("blacksmithnpc");
-		npc.setPosition(118, 12);
+		npc.setPosition(118, 14);
 		zone.add(npc);
 	}
 }

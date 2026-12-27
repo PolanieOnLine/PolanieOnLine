@@ -23,7 +23,7 @@ public class TarnowMonumentBench implements QuestManuscript {
 			.questGiverNpc(StonemasonNPC.NAME);
 
 		quest.history()
-			.whenNpcWasMet("Radosz opiekuje się pomnikiem na południowej równinie pod Tarnowem.")
+			.whenNpcWasMet("Radosza znajdziesz przy pomniku na południe od Tarnowa.")
 			.whenQuestWasRejected("Radosz nadal potrzebuje materiałów na ławkę.")
 			.whenQuestWasAccepted("Zdobądź trzy polana i jedną sztabkę żelaza na ławkę i jej okucia.")
 			.whenTaskWasCompleted("Wróć do Radosza przy pomniku i powiedz mu, że masz materiały na ławkę.")
