@@ -21,6 +21,26 @@
 		</equipable>
 	</item>
 
+	<item name="deski">
+		<type class="resource" subclass="boards" tileid="-1"/>
+		<description>Oto świeżo przycięte deski. Wciąż pachną żywicą.</description>
+		<implementation class-name="games.stendhal.server.entity.item.StackableItem"/>
+		<attributes>
+			<quantity value="1"/>
+			<max_quantity value="2147483647"/>
+		</attributes>
+		<weight value="1.0"/>
+		<value value="1"/>
+		<equipable>
+			<slot name="ground"/>
+			<slot name="content"/>
+			<slot name="lhand"/>
+			<slot name="rhand"/>
+			<slot name="bag"/>
+			<slot name="trade"/>
+		</equipable>
+	</item>
+
 	<item name="trzcina cukrowa">
 		<type class="resource" subclass="sugarcane" tileid="-1"/>
 		<description>Oto trzcina cukrowa. Można z niej wyrobić cukier.</description>

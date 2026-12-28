@@ -606,6 +606,7 @@ pierścień z czaszką=skull ring
 amulet=amulet
 złoty amulet=golden amulet
 polano=wood
+deski=boards
 trzcina cukrowa=sugar cane
 zboże=grain
 mąka=flour
@@ -1462,6 +1463,7 @@ Oto lodowy łuk, który został całkowicie wykonany z kawałka lodu. Dłonie a�
 Oto pierścień z czaszką.=You see a skull ring.
 Oto złoty amulet. Ma przed czymś chronić?=You see a golden amulet. Is it meant to protect against something?
 Oto polano z wyciętego w lesie drzewa.=You see a wood. It comes from a tree cut down in the forest.
+Oto świeżo przycięte deski. Wciąż pachną żywicą.=You see freshly cut boards. They still smell of resin.
 Oto trzcina cukrowa. Można z niej wyrobić cukier.=You see a sugar cane. It can be used to make sugar.
 Oto kłos zboża.=You see an ear of grain.
 Oto worek mąki. Można go stosować w przepisach na pizzę oraz w innych wypiekach.=You see a sack of flour. It can be used in pizza recipes and other baking.
