@@ -309,6 +309,11 @@ Południowy-Wschód: Kraków
 
 	<!-- krakow_wisla_nw -->
 	<zone name="0_krakow_wisla_nw" level="0" x="513312" y="18048" file="Level 0/krakow/wisla_nw.tmx">
+		<configurator class-name="games.stendhal.server.maps.river.VistulaFishing">
+			<parameter name="water">
+				113,105 112,106 111,107 110,108 109,109 108,110 107,111 106,112 105,113 104,114 104,115 103,116
+			</parameter>
+		</configurator>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
@@ -325,6 +330,12 @@ Południowy-Wschód: Kraków
 
 	<!-- krakow_wawel_w -->
 	<zone name="0_krakow_wawel_w" level="0" x="513440" y="18048" file="Level 0/krakow/wawel_w.tmx">
+		<configurator class-name="games.stendhal.server.maps.river.VistulaFishing">
+			<parameter name="water">
+				45,73 46,73 47,73 48,73 49,73 50,73 51,73 52,73 53,73 54,73 55,73 56,73 57,73 58,73 59,73 60,73 61,73 62,73 63,73
+				89,94 90,95 90,96 91,97 92,98 92,99 93,100 93,101 94,102 94,103 95,104 96,105 97,106 98,107 99,108
+			</parameter>
+		</configurator>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
@@ -431,7 +442,12 @@ Południowy-Wschód: Kraków
 	<!-- krakow_wisla_w -->
 	<zone name="0_krakow_wisla_w" level="0" x="513312" y="18176" file="Level 0/krakow/wisla_w.tmx">
 		<configurator class-name="games.stendhal.server.maps.krakow.planty.ThomasNPC"/>
-		<configurator class-name="games.stendhal.server.maps.krakow.planty.VistulaFishing"/>
+		<configurator class-name="games.stendhal.server.maps.river.VistulaFishing">
+			<parameter name="water">
+				89,44 89,45 88,46 88,47 87,48 86,49 85,50 84,51 84,52 83,53 82,54
+				60,72 59,73 57,74 58,74 56,75 55,76 53,77 54,77 52,78 50,79 51,79 49,80 47,81 48,81 46,82 45,83 42,84 43,84 44,84 40,85 41,85 39,86 37,87 38,87 36,88
+			</parameter>
+		</configurator>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
@@ -530,6 +546,12 @@ Południowy-Wschód: Kraków
 
 	<!-- krakow_wisla_e -->
 	<zone name="0_krakow_wisla_e" level="0" x="513568" y="18176" file="Level 0/krakow/wisla_e.tmx">
+		<configurator class-name="games.stendhal.server.maps.river.VistulaFishing">
+			<parameter name="water">
+				31,30 32,31 33,31 34,32 35,33 36,34 37,35 38,36 39,37 40,38 41,38 42,39 43,40 44,41 45,42 45,43
+				69,90 69,91 69,92 70,93 70,94 71,95 72,96 73,97 74,98 75,99 76,100 77,101 78,102 79,102 80,103 81,103
+			</parameter>
+		</configurator>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>

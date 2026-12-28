@@ -72,6 +72,12 @@
 
 	<!-- warszawa_c (ne - old) -->
 	<zone name="0_warszawa_c" level="0" x="513440" y="17408" file="Level 0/warszawa/c.tmx">
+		<configurator class-name="games.stendhal.server.maps.river.VistulaFishing">
+			<parameter name="water">
+				16,22 16,23 17,24 17,25 18,26 18,27 19,28 19,29 20,30 20,31 21,32 22,33 22,34 23,35 23,36 24,37 25,38
+				28,96 28,97 29,98 29,99 29,100 30,101 30,102 31,103 32,104 32,105 33,106 34,107 35,108 35,109 36,110
+			</parameter>
+		</configurator>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
@@ -159,6 +165,12 @@
 
 	<!-- warszawa_se -->
 	<zone name="0_warszawa_se" level="0" x="513568" y="17536" file="Level 0/warszawa/se.tmx">
+		<configurator class-name="games.stendhal.server.maps.river.VistulaFishing">
+			<parameter name="water">
+				24,87 25,87 26,87 27,87 28,87 29,87 30,87 31,87 32,87 33,87 43,87 44,87 34,88 35,88 36,88 37,88 38,88 39,88 40,88 41,88 42,88
+				86,76 87,76 82,77 83,77 84,77 85,77 79,78 80,78 81,78 77,79 78,79 74,80 75,80 76,80 69,81 70,81 71,81 72,81 73,81 67,82 68,82 65,83 66,83
+			</parameter>
+		</configurator>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>
