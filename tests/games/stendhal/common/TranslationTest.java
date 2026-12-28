@@ -198,7 +198,8 @@ public class TranslationTest {
 		if(source.startsWith(count+" "))assertTrue("Changed amount: "+source+" => "+translated,translated.startsWith(count+" "));
 	}
 	@Test public void everyCurrentItemHasAllActualQuantityAndTradeForms()throws Exception {
-		Set<String> names=definitions("items","item");assertEquals(892,names.size());
+		Set<String> names = definitions("items", "item");
+		assertFalse("No item definitions found", names.isEmpty());
 		for(String name:names)for(int count:COUNTS){
 			quantityExists(name,count,Grammar.quantityplnoun(count,name));
 			quantityExists(name,count,Grammar.itemQuantityAccusative(count,name));

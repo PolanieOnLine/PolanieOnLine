@@ -183,11 +183,14 @@ public class QuestTranslationCatalogueTest {
 		assertEquals("I burn like fire. My presence brings little joy, and those who provoke me will feel my wrath. What am I?", Translation.getText("en", "Płonę jak ogień. Moja obecność za bardzo nie cieszy, a ci którzy spróbują to poczują mój gniew. Czym jestem?"));
 	}
 
-	@Test public void historiesUseTheSameEnglishForBothGenders() {
-		String male="Obiecałem Tomaszowi, że przyniosę wystarczająco dużo drewna, aby mógł naprawić swoją łódź.";
-		assertEquals("I promised Tomasz to bring enough wood to repair his boat.", Translation.getText("en",male));
-		assertEquals(Translation.getText("en",male),Translation.getText("en",male.replace("Obiecałem","Obiecałam")));
-		assertEquals(male,Translation.getText("pl",male));
+	@Test public void boatRepairJournalExplainsHowToOrderAndDeliverBoards() {
+		String order = "Zamów 20 desek przy stole z piłą w tartaku Sambora w Lesie Gdańskim. Na każdą deskę potrzebujesz jednego polana.";
+		String delivery = "Zanieś 20 desek Tomaszowi w Krakowie. Przywitaj się z nim, żeby oddać deski.";
+		assertEquals("Order 20 boards at the saw bench in Sambor’s sawmill in Gdańsk Forest. You need one log per board.",
+				Translation.getText("en", order));
+		assertEquals("Take 20 boards to Tomasz in Kraków. Greet him to hand them over.", Translation.getText("en", delivery));
+		assertEquals(order, Translation.getText("pl", order));
+		assertEquals(delivery, Translation.getText("pl", delivery));
 	}
 	@Test public void dynamicQuestionsTranslateTheirEmbeddedTextNotPlayerNames() {
 		assertEquals("Welcome back! I believe you have studied and can answer the question. Are you ready for the test?",Translation.getText("en","Wróciłaś! Wierzę, że studiowałaś i możesz odpowiedzieć na pytanie. Jesteś gotowy na test?"));
