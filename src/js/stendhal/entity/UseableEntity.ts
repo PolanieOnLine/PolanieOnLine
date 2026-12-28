@@ -10,6 +10,7 @@
  ***************************************************************************/
 
 import { stendhal } from "../stendhal";
+import { RenderingContext2D } from "util/Types";
 
 import { Entity } from "./Entity";
 import { MenuItem } from "../action/MenuItem";
@@ -48,6 +49,12 @@ export class UseableEntity extends Entity {
             this.sprite.height = Number(this["height"] || 1) * 32;
             this.sprite.offsetY = Number(this["state"] || 0) * this.sprite.height;
         }
+	}
+
+	override draw(ctx: RenderingContext2D) {
+		if (this["class"] !== "map_worksite") {
+			super.draw(ctx);
+		}
 	}
 
 	override isVisibleToAction(_filter: boolean) {

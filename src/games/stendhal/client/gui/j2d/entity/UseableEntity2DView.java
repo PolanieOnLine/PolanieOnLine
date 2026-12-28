@@ -14,11 +14,13 @@ package games.stendhal.client.gui.j2d.entity;
 
 import java.util.List;
 
+import games.stendhal.client.IGameScreen;
 import games.stendhal.client.entity.ActionType;
 import games.stendhal.client.entity.IEntity;
 import games.stendhal.client.entity.StatefulEntity;
 import games.stendhal.client.gui.ItemUpgradeWindow;
 import games.stendhal.client.gui.ProductionWindow;
+import games.stendhal.client.sprite.SpriteStore;
 
 /**
  * The 2D view of a useable entity
@@ -34,6 +36,17 @@ class UseableEntity2DView<T extends StatefulEntity> extends VariableSpriteEntity
 	 */
 	public UseableEntity2DView() {
 		this.action = ActionType.USE;
+	}
+
+	@Override
+	protected void buildRepresentation(final T entity) {
+		if ("map_worksite".equals(entity.getEntityClass())) {
+			setSprite(SpriteStore.get().getEmptySprite(
+					(int) entity.getWidth() * IGameScreen.SIZE_UNIT_PIXELS,
+					(int) entity.getHeight() * IGameScreen.SIZE_UNIT_PIXELS));
+		} else {
+			super.buildRepresentation(entity);
+		}
 	}
 
 	@Override

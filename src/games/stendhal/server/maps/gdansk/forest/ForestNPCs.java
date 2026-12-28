@@ -1,6 +1,8 @@
 package games.stendhal.server.maps.gdansk.forest;
 
 import java.awt.Rectangle;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -13,6 +15,8 @@ import games.stendhal.server.core.pathfinder.Node;
 import games.stendhal.server.core.pathfinder.Path;
 import games.stendhal.server.core.rp.StendhalRPAction;
 import games.stendhal.server.entity.npc.SpeakerNPC;
+import games.stendhal.server.entity.npc.behaviour.adder.ProducerAdder;
+import games.stendhal.server.entity.npc.behaviour.impl.ProducerBehaviour;
 import games.stendhal.server.entity.npc.behaviour.impl.idle.RandomPatrolBehaviour;
 
 public class ForestNPCs implements ZoneConfigurator {
@@ -33,9 +37,13 @@ public class ForestNPCs implements ZoneConfigurator {
 			forester.setBaseSpeed(0.5);
 			forester.setIdleBehaviour(new RandomPatrolBehaviour());
 		} else if (FOREST.equals(zone.getName())) {
-			place(zone, WOODCUTTER, "hoeingmannpc", 29, 6,
+			final SpeakerNPC sambor = place(zone, WOODCUTTER, "hoeingmannpc", 29, 6,
 					"Oto drwal Sambor. Wozi drewno do Gdańska.",
-					"Cześć. Uważaj na drodze.");
+					"Cześć! Jeśli potrzebujesz desek, przynieś polana do tartaku.");
+			final ProducerBehaviour sawmill = new ProducerBehaviour("sambor_saw_boards",
+					Arrays.asList("przetnij", "saw", "sierra"), "deski", Collections.singletonMap("polano", 1), 10);
+			new ProducerAdder().addProducer(sambor, sawmill, null);
+
 			final MushroomPicker picker = new MushroomPicker();
 			zone.add(picker);
 			picker.waitFor(MushroomPicker.STOP_SECONDS);

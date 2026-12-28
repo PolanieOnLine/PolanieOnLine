@@ -37,7 +37,7 @@
 ---
 * Dodano pięć zadań pobocznych. W Gdańsku i okolicznym lesie czekają „Grzybiarz z gdańskiego lasu”, „Niedźwiedzie przy drodze” i „Wiadomość dla leśniczego”
 * Zadanie „Ławka przy pomniku” zleca Radosz na południe od Tarnowa, a „Zbójnicy na trakcie” Dargomir w lesie na południowy zachód od Warszawy
-* W północnej części Lasu Gdańskiego, obok Sambora, stanął tartak
+* W północnej części Lasu Gdańskiego, obok Sambora, stanął tartak. Przy stole z piłą można zamówić deski z polan i odebrać gotowe zamówienie
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
 * Odblokowano wąskie przejścia przy stanowisku Smolisława

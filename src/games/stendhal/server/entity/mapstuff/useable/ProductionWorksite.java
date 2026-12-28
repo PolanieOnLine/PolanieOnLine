@@ -10,6 +10,7 @@ import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.npc.SpeakerNPC;
 import games.stendhal.server.entity.npc.behaviour.ProductionRecipe;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.gdansk.forest.ForestNPCs;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayDeque;
@@ -47,6 +48,18 @@ public final class ProductionWorksite extends UseableEntity {
     }
 
     public static ProductionWorksite placeFor(SpeakerNPC npc) {
+        if (ForestNPCs.WOODCUTTER.equals(npc.getName()) && "0_gdansk_forest".equals(npc.getZone().getName())) {
+            // The map already supplies the table artwork and collision on both rows.
+            ProductionWorksite table = new ProductionWorksite(npc, "sawmill", 4);
+            table.setEntityClass("map_worksite");
+            table.setSize(4, 2);
+            table.setResistance(0);
+            table.setPosition(34, 6);
+            table.put("title", "Tartak Sambora");
+            table.setDescription("Oto stół w tartaku Sambora. Użyj go, aby zamówić deski lub odebrać gotowe zamówienie.");
+            npc.getZone().add(table);
+            return table;
+        }
         BitSet customerArea = customerArea(npc.getZone());
 		if ("Gaździna Jadźka".equals(npc.getName()) && "int_zakopane_hospital".equals(npc.getZone().getName())) {
 			ProductionWorksite worksite = new ProductionWorksite(npc, "herbal_hospital", 2);
