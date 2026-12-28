@@ -51,7 +51,7 @@ public class RybakNPC implements ZoneConfigurator {
 				addGreeting("Ciii, nie spłosz ryb.");
 				addJob("Kupię chętnie ryby od ciebie, nie chcę wracać do domu bez ryb. Możesz mi coś #zaoferować.");
 				addHelp("Kupię każdą rybę, jeżeli coś masz to #zaoferuj mi to.");
-				addOffer("Za płotkę dam 7 monet, za okonia 8, za pstrąga 9, za leszcza 14, za szczupaka 27, za karpia 32, a za karpia lustrzenia 44. Skupuję też ryby morskie.");
+				addOffer("Za płotkę dam 7 monet, za okonia 8, za pstrąga 16, za leszcza 12, za szczupaka 36, za karpia 22, a za karpia lustrzenia 44. Skupuję też ryby morskie.");
 				addQuest("Nie mogę nic złowić a do domu nie wrócę z pustymi rękoma, #pomóż mi.");
 				addGoodbye("Do widzenia.");
 			}

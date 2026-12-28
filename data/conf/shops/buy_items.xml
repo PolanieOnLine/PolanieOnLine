@@ -732,12 +732,12 @@
 		<item name="makrela" price="8" />
 		<item name="okoń" price="8" />
 		<item name="pokolec" price="9" />
-		<item name="pstrąg" price="9" />
+		<item name="pstrąg" price="16" />
 		<item name="błazenek" price="10" />
 
-		<item name="leszcz" price="14" />
-		<item name="szczupak" price="27" />
-		<item name="karp" price="32" />
+		<item name="leszcz" price="12" />
+		<item name="szczupak" price="36" />
+		<item name="karp" price="22" />
 		<item name="karp lustrzeń" price="44" />
 
 		<merchant name="Rybak" flags="configure,noOffer"/>
@@ -836,9 +836,9 @@
 	<!-- Joachim kupuje: -->
 	<shop name="skupryb" type="buy">
 		<item name="tuńczyk" price="3"/>
-		<item name="leszcz" price="14"/>
-		<item name="szczupak" price="27"/>
-		<item name="karp" price="32"/>
+		<item name="leszcz" price="12"/>
+		<item name="szczupak" price="36"/>
+		<item name="karp" price="22"/>
 		<item name="karp lustrzeń" price="44"/>
 
 		<merchant name="Joachim" flags="configure,noOffer"/>
