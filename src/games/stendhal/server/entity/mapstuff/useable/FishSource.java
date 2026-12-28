@@ -11,7 +11,10 @@
  ***************************************************************************/
 package games.stendhal.server.entity.mapstuff.useable;
 
+import java.util.function.Supplier;
+
 import games.stendhal.common.MathHelper;
+import games.stendhal.common.grammar.Grammar;
 import games.stendhal.common.Rand;
 import games.stendhal.common.constants.SoundLayer;
 import games.stendhal.server.core.engine.SingletonRepository;
@@ -21,31 +24,14 @@ import games.stendhal.server.events.ImageEffectEvent;
 import games.stendhal.server.events.SoundEvent;
 import marauroa.common.game.RPClass;
 
-/**
- * A fish source is a spot where a player can fish. He needs a fishing rod, time
- * and luck. Before he catches fish he needs to make a license.
- *
- * Fishing takes 5-9 seconds; during this time, the player keep standing next to
- * the fish source. In fact, the player only has to be there when the
- * prospecting action has finished. Therefore, make sure that two fish sources
- * are always at least 8 sec of walking away from each other, so that the player
- * can't fish at several sites simultaneously.
- *
- * Completion of the Fishermans Collector quest increases the chance of catching fish.
- * Some karma is used to decide the outcome.
- *
- * @author dine
- */
+/** A fishing spot with a fixed species or a catch chosen after a successful cast. */
 public class FishSource extends PlayerActivityEntity {
 	/**
 	 * The equipment needed.
 	 */
 	private static final String NEEDED_EQUIPMENT = "wędka";
 
-	/**
-	 * The name of the item to be caught.
-	 */
-	private final String itemName;
+	private final Supplier<String> catchSelector;
 
 	/**
 	 * Sound effects
@@ -62,7 +48,11 @@ public class FishSource extends PlayerActivityEntity {
 	 *            The name of the item to be caught.
 	 */
 	public FishSource(final String itemName) {
-		this.itemName = itemName;
+		this(() -> itemName);
+	}
+
+	public FishSource(final Supplier<String> catchSelector) {
+		this.catchSelector = catchSelector;
 		put("class", "source");
 		put("name", "fish_source");
 		setMenu("Łowienie|Użyj");
@@ -75,6 +65,11 @@ public class FishSource extends PlayerActivityEntity {
 	@Override
 	public String getName() {
 		return("ryb");
+	}
+
+	@Override
+	protected Object getActivityGroup() {
+		return FishSource.class;
 	}
 
 	public static void generateRPClass() {
@@ -151,8 +146,8 @@ public class FishSource extends PlayerActivityEntity {
 	@Override
 	protected void onFinished(final Player player, final boolean successful) {
 		if (successful) {
-			final Item item = SingletonRepository.getEntityManager().getItem(
-					itemName);
+			final String itemName = catchSelector.get();
+			final Item item = SingletonRepository.getEntityManager().getItem(itemName);
 
 			// TODO: find a sound for success
 			//this.addEvent(new SoundEvent(successSound, SOUND_RADIUS, 100, SoundLayer.AMBIENT_SOUND));
@@ -160,7 +155,8 @@ public class FishSource extends PlayerActivityEntity {
 
 			player.equipOrPutOnGround(item);
 			player.incHarvestedForItem(itemName, 1);
-			player.sendPrivateText("Złapałeś rybę.");
+			final String verb = "F".equals(player.getGender()) ? "Złowiłaś " : "Złowiłeś ";
+			player.sendPrivateText(verb + Grammar.itemQuantityAccusative(1, itemName) + ".");
 		} else {
 		    // TODO: find a sound for failure
             //this.addEvent(new SoundEvent(failSound, SOUND_RADIUS, 100, SoundLayer.AMBIENT_SOUND));

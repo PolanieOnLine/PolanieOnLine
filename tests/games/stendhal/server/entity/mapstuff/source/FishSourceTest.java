@@ -63,6 +63,10 @@ public class FishSourceTest {
 		player.clearEvents();
 		fs.onUsed(player);
 		assertFalse(player.has("private_text"));
+		// Moving the cast to another tile must not start a second attempt.
+		final FishSource other = new FishSource("otherfish");
+		other.onUsed(player);
+		assertTrue(player.events().isEmpty());
 		final Player player2 = PlayerTestHelper.createPlayer("bob");
 
 		player2.getSlot("bag").add(fishingRod);

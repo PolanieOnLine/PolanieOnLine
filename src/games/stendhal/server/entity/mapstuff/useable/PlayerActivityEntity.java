@@ -170,6 +170,11 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 	}
 
 
+	/** Sources sharing a group allow only one active attempt per player. */
+	protected Object getActivityGroup() {
+		return this;
+	}
+
 	/**
 	 * An occurrence of activity.
 	 */
@@ -242,7 +247,7 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 				/*
 				 * Equal in context of same parent entity
 				 */
-				if (getEntity() != activity.getEntity()) {
+				if (getActivityGroup() != activity.getEntity().getActivityGroup()) {
 					return false;
 				}
 
@@ -257,7 +262,7 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 			final Object player = getPlayer();
 
 			if (player != null) {
-				return player.hashCode();
+				return 31 * System.identityHashCode(getActivityGroup()) + player.hashCode();
 			} else {
 				return 0;
 			}

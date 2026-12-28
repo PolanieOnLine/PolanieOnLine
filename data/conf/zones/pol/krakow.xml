@@ -431,6 +431,7 @@ Południowy-Wschód: Kraków
 	<!-- krakow_wisla_w -->
 	<zone name="0_krakow_wisla_w" level="0" x="513312" y="18176" file="Level 0/krakow/wisla_w.tmx">
 		<configurator class-name="games.stendhal.server.maps.krakow.planty.ThomasNPC"/>
+		<configurator class-name="games.stendhal.server.maps.krakow.planty.VistulaFishing"/>
 		<attributes>
 			<parameter name="color_method">time</parameter>
 			<parameter name="weather">varying</parameter>

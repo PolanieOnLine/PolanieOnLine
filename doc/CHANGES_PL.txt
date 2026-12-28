@@ -41,6 +41,7 @@
 * W zadaniu „Naprawa Łodzi” Tomasz prosi teraz o 20 desek zamiast 20 polan
 * Wśród dziennych zadań w Ados i Zakopanem pojawiły się dostawy desek. Burmistrz Ados może poprosić o 10 desek, a Gazda Wojtek o 5
 * Po naprawie łodzi można zamówić u Tomasza w Krakowie zapasową wędkę za deskę i linę
+* Nad Wisłą w Krakowie, przy łodzi Tomasza, można teraz łowić płotki, okonie, karpie i szczupaki z całego odcinka brzegu
 * Kowal Wincenty w Wieliczce robi teraz 20 bełtów z dwóch desek i sztabki żelaza
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
