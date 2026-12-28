@@ -236,7 +236,7 @@ Ortiv poprosił mnie o składniki do jego mikstury, która pomoże mu trzymać z
 Zupa Grzybowa=Sopa de setas
 Gospodyni Alina robi pożywną i smaczną zupę grzybową...=Gospodyni Alina prepara una sopa de setas nutritiva y deliciosa...
 Naprawa Łodzi=Reparar la barca
-Krakowski rybak potrzebuje pomocy w sprawie naprawienia łodzi.=El pescador de Kraków necesita ayuda para reparar su barca.
+Pomóż Tomaszowi w Krakowie naprawić łódź. Potrzebuje 20 desek.=Ayuda a Tomasz a reparar su barca en Cracovia. Necesita 20 tablas.
 Wiadomości od Hackima=Mensajes de Hackim
 Hackim Easso asystent kowala w Semos potrzebuje pomocy w przekazaniu wiadomości do kogoś. Muszę mu pomóc.=Hackim Easso, el ayudante del herrero de Semos, necesita ayuda para entregar un mensaje a alguien. Tengo que ayudarlo.
 Obsydianowy Saks=Seax de obsidiana

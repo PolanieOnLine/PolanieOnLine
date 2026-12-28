@@ -237,7 +237,7 @@ Ortiv poprosił mnie o składniki do jego mikstury, która pomoże mu trzymać z
 Zupa Grzybowa=Mushroom Soup
 Gospodyni Alina robi pożywną i smaczną zupę grzybową...=Gospodyni Alina makes a nourishing, delicious mushroom soup...
 Naprawa Łodzi=Repairing the Boat
-Krakowski rybak potrzebuje pomocy w sprawie naprawienia łodzi.=The angler in Kraków needs help repairing his boat.
+Pomóż Tomaszowi w Krakowie naprawić łódź. Potrzebuje 20 desek.=Help Tomasz in Kraków repair his boat. He needs 20 boards.
 Wiadomości od Hackima=News from Hackim
 Hackim Easso asystent kowala w Semos potrzebuje pomocy w przekazaniu wiadomości do kogoś. Muszę mu pomóc.=Hackim Easso, the blacksmith's assistant in Semos, needs help delivering a message. I must help him.
 Obsydianowy Saks=Obsidian Seax

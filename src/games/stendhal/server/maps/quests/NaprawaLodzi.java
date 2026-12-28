@@ -41,7 +41,8 @@ public class NaprawaLodzi extends AbstractQuest {
 	private static final String QUEST_SLOT = "naprawa_lodzi";
 	private final SpeakerNPC npc = npcs.get("Tomasz");
 
-	private static final int ILOSC_DREWNA = 20;
+	private static final int ILOSC_DESEK = 20;
+	private static final String DESKI = "deski";
 	private static final int ILOSC_RYB = 3;
 
 	private void step_1() {
@@ -49,14 +50,14 @@ public class NaprawaLodzi extends AbstractQuest {
 			ConversationPhrases.QUEST_MESSAGES, 
 			new QuestCompletedCondition(QUEST_SLOT),
 			ConversationStates.ATTENDING, 
-			"Mam nadzieje, że moja łódź się kolejny raz nie zepsuje.",
+			"Łódź już nie przecieka. Dziękuję za pomoc!",
 			null);
 
 		npc.add(ConversationStates.ATTENDING,
 			ConversationPhrases.QUEST_MESSAGES, 
 			new QuestNotStartedCondition(QUEST_SLOT),
 			ConversationStates.QUEST_OFFERED,
-			"Potrzebuję pomocy w naprawie mojej łodzi, gdyż jestem rybakiem, a bez mojej łodzi nie mam jak wypłynąć w głębokie wody. Pomógłbyś mi?",
+			"Wczoraj na rzece uderzyłem łodzią o kamień. Teraz nabiera wody. Pomożesz mi ją naprawić?",
 			null);
 
 		npc.add(
@@ -64,20 +65,24 @@ public class NaprawaLodzi extends AbstractQuest {
 			ConversationPhrases.YES_MESSAGES,
 			null,
 			ConversationStates.ATTENDING,
-			"Wspaniale! Przynieś mi bardzo dużo drewna, gdyż nie potrafię obliczyć ile będzie potrzebne do załatania wszystkich dziur.",
+			"Muszę wymienić część poszycia. Przynieś mi 20 desek. Zamówisz je u Sambora w Lesie Gdańskim.",
 			new SetQuestAndModifyKarmaAction(QUEST_SLOT,"start", 5.0));
 
-		npc.add(ConversationStates.QUEST_OFFERED, 
+		npc.add(ConversationStates.ATTENDING, ConversationPhrases.QUEST_MESSAGES,
+			new QuestInStateCondition(QUEST_SLOT, "start"), ConversationStates.ATTENDING,
+			"Do naprawy łodzi potrzebuję 20 desek. Sambor przytnie je dla ciebie w tartaku w Lesie Gdańskim.", null);
+
+		npc.add(ConversationStates.QUEST_OFFERED,
 			ConversationPhrases.NO_MESSAGES, null,
 			ConversationStates.ATTENDING,
-			"Trudno... może inny rycerz mi pomoże.",
+			"Rozumiem. Jeśli zmienisz zdanie, znajdziesz mnie tutaj.",
 			new SetQuestAndModifyKarmaAction(QUEST_SLOT, "rejected", -5.0));
 	}
 
 	private void step_2() {
 		/** Complete the quest */
 		final List<ChatAction> reward = new LinkedList<ChatAction>();
-		reward.add(new DropItemAction("polano", ILOSC_DREWNA));
+		reward.add(new DropItemAction(DESKI, ILOSC_DESEK));
 		reward.add(new EquipItemAction("błazenek", ILOSC_RYB, true));
 		reward.add(new EquipItemAction("skrzydlica", ILOSC_RYB, true));
 		reward.add(new EquipItemAction("pokolec", ILOSC_RYB, true));
@@ -92,19 +97,19 @@ public class NaprawaLodzi extends AbstractQuest {
 		reward.add(new IncreaseKarmaAction(15));
 
 		npc.add(ConversationStates.IDLE, ConversationPhrases.GREETING_MESSAGES,
-			new AndCondition(new GreetingMatchesNameCondition(getName()),
+			new AndCondition(new GreetingMatchesNameCondition(npc.getName()),
 				new QuestInStateCondition(QUEST_SLOT, "start"),
-				new PlayerHasItemWithHimCondition("polano", ILOSC_DREWNA)),
+				new PlayerHasItemWithHimCondition(DESKI, ILOSC_DESEK)),
 			ConversationStates.ATTENDING,
-			"Przyniosłeś drewno! Dziękuję. Teraz zajmę się naprawianiem łodzi, a oto twoja nagroda, przyjmij te egzotyczne ryby ode mnie.",
+			"Dzięki za deski! Zabieram się do naprawy. Weź te ryby w podzięce za pomoc.",
 			new MultipleActions(reward));
 
 		npc.add(ConversationStates.IDLE, ConversationPhrases.GREETING_MESSAGES,
-			new AndCondition(new GreetingMatchesNameCondition(getName()),
+			new AndCondition(new GreetingMatchesNameCondition(npc.getName()),
 				new QuestInStateCondition(QUEST_SLOT, "start"),
-				new NotCondition(new PlayerHasItemWithHimCondition("polano", ILOSC_DREWNA))),
+				new NotCondition(new PlayerHasItemWithHimCondition(DESKI, ILOSC_DESEK))),
 			ConversationStates.ATTENDING,
-			"Hej! Miałeś przynieść mi dużo, dużo więcej tego drewna!",
+			"Do naprawy łodzi potrzebuję 20 desek. Sambor przytnie je dla ciebie w tartaku w Lesie Gdańskim.",
 			null);
 	}
 
@@ -130,7 +135,7 @@ public class NaprawaLodzi extends AbstractQuest {
 	public void addToWorld() {
 		fillQuestInfo(
 				"Naprawa Łodzi",
-				"Krakowski rybak potrzebuje pomocy w sprawie naprawienia łodzi.",
+				"Pomóż Tomaszowi w Krakowie naprawić łódź. Potrzebuje 20 desek.",
 				false);
 		step_1();
 		step_2();
@@ -143,25 +148,18 @@ public class NaprawaLodzi extends AbstractQuest {
 		if (!player.hasQuest(QUEST_SLOT)) {
 			return res;
 		}
-		res.add(player.getGenderVerb("Spotkałem") + " pewnego rybaka o imieniu Tomasz, który chciałby wypłynąć w głębokie wody, ale nie może, ponieważ ma zepsutą łódź.");
+		res.add("Łódź Tomasza przecieka. Rybak potrzebuje pomocy przy wymianie poszycia.");
 		final String questState = player.getQuest(QUEST_SLOT);
-		if (questState.equals("rejected")) {
+		if ("rejected".equals(questState)) {
 			res.add("Nie chcę pomagać rybakowi.");
-		}
-		if (player.isQuestInState(QUEST_SLOT, "start", "done")) {
-			res.add(player.getGenderVerb("Obiecałem") + " Tomaszowi, że przyniosę wystarczająco dużo drewna, aby mógł naprawić swoją łódź.");
-		}
-		if (questState.equals("start") && player.isEquipped("polano",
-				ILOSC_DREWNA)
-				|| questState.equals("done")) {
-			res.add("Mam już wystarczająco dużo drewna. Teraz muszę dostarczyć do Tomasza.");
-		}
-		if (questState.equals("start")
-				&& !player.isEquipped("polano", ILOSC_DREWNA)) {
-			res.add("Jeszcze nie " + player.getGenderVerb("zdobyłem") + " wystarczająco dużo drewna dla rybaka.");
-		}
-		if (questState.equals("done")) {
-			res.add(player.getGenderVerb("Zaniosłem") + " drewno rybakowi i w nagrodę od niego " + player.getGenderVerb("otrzymałem") + " rzadkie ryby!");
+		} else if ("start".equals(questState)) {
+			if (player.isSubmittableEquipped(DESKI, ILOSC_DESEK)) {
+				res.add("Zanieś 20 desek Tomaszowi w Krakowie. Przywitaj się z nim, żeby oddać deski.");
+			} else {
+				res.add("Zamów 20 desek przy stole z piłą w tartaku Sambora w Lesie Gdańskim. Na każdą deskę potrzebujesz jednego polana.");
+			}
+		} else if ("done".equals(questState)) {
+			res.add("Tomasz dostał deski na naprawę łodzi. W podzięce podarował mi ryby.");
 		}
 		return res;
 	}

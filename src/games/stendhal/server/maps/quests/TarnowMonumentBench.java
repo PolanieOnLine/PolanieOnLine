@@ -25,23 +25,23 @@ public class TarnowMonumentBench implements QuestManuscript {
 		quest.history()
 			.whenNpcWasMet("Radosza znajdziesz przy pomniku na południe od Tarnowa.")
 			.whenQuestWasRejected("Radosz nadal potrzebuje materiałów na ławkę.")
-			.whenQuestWasAccepted("Zdobądź trzy polana i jedną sztabkę żelaza na ławkę i jej okucia.")
+			.whenQuestWasAccepted("Zdobądź trzy deski na siedzisko i jedną sztabkę żelaza na okucia. Deski zamówisz u Sambora w Lesie Gdańskim.")
 			.whenTaskWasCompleted("Wróć do Radosza przy pomniku i powiedz mu, że masz materiały na ławkę.")
-			.whenQuestWasCompleted("Radosz dostał drewno i żelazo. Może zabrać się za ławkę.");
+			.whenQuestWasCompleted("Radosz ma już deski i żelazo. Może zabrać się za ławkę.");
 
 		quest.offer()
 			.respondToRequest("Ludzie przystają przy pomniku, a nawet nie ma tu gdzie usiąść. Kamienie na podpory już mam. Pomożesz mi zrobić ławkę?")
-			.respondToAccept("Przynieś trzy polana i jedną sztabkę żelaza na okucia. Jak wrócisz, zagadaj o #ławce.")
+			.respondToAccept("Przynieś mi trzy deski i sztabkę żelaza na okucia. Deski zamówisz w tartaku Sambora w Lesie Gdańskim. Jak wrócisz, zapytaj o #ławkę.")
 			.respondToReject("Jasne. Jak zmienisz zdanie, będę przy pomniku.")
-			.respondToUnrepeatableRequest("Drewno i żelazo już mam. Resztą zajmę się sam.")
-			.remind("Na #ławkę potrzebuję trzech polan i jednej sztabki żelaza.")
+			.respondToUnrepeatableRequest("Deski i żelazo już mam. Resztą zajmę się sam.")
+			.remind("Na #ławkę potrzebuję trzech desek i jednej sztabki żelaza.")
 			.rejectionKarmaPenalty(0);
 
-		quest.task().requestItem(3, "polano").requestItem(1, "sztabka żelaza");
+		quest.task().requestItem(3, "deski").requestItem(1, "sztabka żelaza");
 		quest.complete()
 			.reportOn("Masz materiały na #ławkę?",
-					"Drewno jest, żelazo też. Dzięki. Póki jasno, zdążę jeszcze przyciąć deski.",
-					"Na razie je zatrzymaj. Będą mi potrzebne trzy polana i jedna sztabka żelaza naraz.",
+					"Dzięki! Jeszcze dziś przymocuję deski do podpór. Jutro będzie już gdzie usiąść.",
+					"Przynieś wszystko naraz. Potrzebuję trzech desek i jednej sztabki żelaza.",
 					"ławka", "ławce", "ławkę", "ławki", "materiały", "bench", "banco")
 			.rewardWith(new IncreaseXPAction(REWARD_XP))
 			.rewardWith(new EquipItemAction("money", REWARD_COINS));
