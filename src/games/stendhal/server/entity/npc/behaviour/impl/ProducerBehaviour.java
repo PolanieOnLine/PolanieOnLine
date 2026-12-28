@@ -23,6 +23,7 @@ import games.stendhal.common.grammar.ItemParserResult;
 import games.stendhal.common.parser.ExpressionType;
 import games.stendhal.common.parser.WordList;
 import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.player.Player;
@@ -533,10 +534,12 @@ public class ProducerBehaviour extends TransactionBehaviour {
 				npc.say("Witaj z powrotem! " + stillWorking);
 			}
 		} else {
-			final StackableItem products = (StackableItem) SingletonRepository.getEntityManager().getItem(
-					getProductName());
-
-			products.setQuantity(numberOfProductItems);
+			final Item products = SingletonRepository.getEntityManager().getItem(getProductName());
+			if (products instanceof StackableItem) {
+				((StackableItem) products).setQuantity(numberOfProductItems);
+			} else if (numberOfProductItems != 1) {
+				return;
+			}
 
 			if (isProductBound()) {
 				products.setBoundTo(player.getName());

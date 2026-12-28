@@ -119,7 +119,7 @@ public class NaprawaLodzi extends AbstractQuest {
 			ConversationPhrases.OFFER_MESSAGES,
 			new QuestCompletedCondition(QUEST_SLOT),
 			ConversationStates.ATTENDING,
-			"Sprzedaję tuńczyk 5.",
+			"Sprzedaję tuńczyka po 5 monet. Jeśli potrzebujesz nowej wędki, przynieś mi deskę i linę. Powiedz #'zrób wędkę'.",
 			null);
 
 		// player returns when the quest is in progress and says offer

@@ -142,6 +142,7 @@ public class ItemParser {
 		return TRANSLATED_ITEM_ALIASES.computeIfAbsent(name, canonical -> {
 			Set<String> result = new HashSet<String>();
 			result.addAll(ItemNameAliases.legacyNames(canonical));
+			result.add(Grammar.quantityplnoun(1, canonical));
 			String singular = Translation.getText("en", canonical);
 			if (!singular.equals(canonical)) result.add(singular);
 			// A displayed plural or mass noun, such as "pieces of wood", is still the same ware.

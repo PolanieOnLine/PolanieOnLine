@@ -301,7 +301,7 @@ Muszę wymienić część poszycia. Przynieś mi 20 desek. Zamówisz je u Sambor
 Rozumiem. Jeśli zmienisz zdanie, znajdziesz mnie tutaj.=I understand. If you change your mind, you’ll find me here.
 Dzięki za deski! Zabieram się do naprawy. Weź te ryby w podzięce za pomoc.=Thanks for the boards! I’ll get to work on the boat. Take these fish as a thank-you.
 Do naprawy łodzi potrzebuję 20 desek. Sambor przytnie je dla ciebie w tartaku w Lesie Gdańskim.=I need 20 boards to repair my boat. Sambor can cut them for you at the sawmill in Gdańsk Forest.
-Sprzedaję tuńczyk 5.=I sell tuna for 5.
+Sprzedaję tuńczyka po 5 monet. Jeśli potrzebujesz nowej wędki, przynieś mi deskę i linę. Powiedz #'zrób wędkę'.=I sell tuna for 5 coins each. If you need a new fishing rod, bring me a board and a rope. Say #'make fishing rod'.
 Łódź Tomasza przecieka. Rybak potrzebuje pomocy przy wymianie poszycia.=Tomasz’s boat is leaking. The fisherman needs help replacing part of the hull.
 Nie chcę pomagać rybakowi.=I do not want to help the fisherman.
 Zamów 20 desek przy stole z piłą w tartaku Sambora w Lesie Gdańskim. Na każdą deskę potrzebujesz jednego polana.=Order 20 boards at the saw bench in Sambor’s sawmill in Gdańsk Forest. You need one log per board.

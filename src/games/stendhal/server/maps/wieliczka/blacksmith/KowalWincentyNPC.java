@@ -52,11 +52,11 @@ public class KowalWincentyNPC implements ZoneConfigurator {
 			protected void createDialog() {
 				addJob("Jestem tutejszym kowalem.");
 				addHelp("Produkuję bełty do kuszy, a mój znajomy zajmuje się produkcją strzał z mithrilu.");
-				addOffer("Mogę wyprodukować Tobie bełty do kuszy, powiedz tylko #'zrób bełt'. Będę potrzebował 2 #polano oraz #żelazo.");
+				addOffer("Na 20 bełtów potrzebuję dwóch desek i sztabki żelaza. Powiedz #'zrób 20 bełtów'.");
 				addGoodbye();
 
-				addReply(Arrays.asList("polano", "drewno"),
-						"Polano znajdziesz na obrzeżach lasów. Potrzebne mi są do podtrzymywania ognia czy wykonania rękojeści.");
+				addReply(Arrays.asList("deski", "desek", "deska", "polano", "drewno"),
+						"Deski zamówisz w tartaku Sambora w Lesie Gdańskim. Weź ze sobą polana.");
 				addReply(Arrays.asList("kowalem Andrzejem", "kowalem", "kowal", "andrzejem", "andrzej"),
 						"Zajmuje się odlewaniem żelaza, znajduje się w swojej kuźni w Zakopcu.");
 				addReply(Arrays.asList("bełt", "bełty"),

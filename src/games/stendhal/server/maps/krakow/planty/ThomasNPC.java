@@ -62,9 +62,7 @@ public class ThomasNPC implements ZoneConfigurator {
 			@Override
 			protected void createDialog() {
 				addGreeting();
-				addJob("Interesuje się ogólnie rybactwem, ale ostatnio mi się łódka popsuła i nie mam jak wypłynąć w szerokie wody.");
-				addOffer("Jeżeli pomożesz mi naprawić łódkę to będziesz mógł u mnie kupić tuńczyka!");
-				// tuńczyk - 5;
+				addJob("Łowię ryby na Wiśle. Do portu pływam po tuńczyka.");
 				new SellerAdder().addSeller(this, new QuestCompletedSellerBehaviour("naprawa_lodzi",
 						"Najpierw pomóż mi naprawić łódkę, a później będziesz mógł kupić ode mnie tuńczyka!",
 						shops.get("sellthomas", ShopType.ITEM_SELL)), false);

@@ -1,5 +1,6 @@
 # Misiones iniciales de Semos y Zakopane.
 Zbroja Dagoberta=Armadura para Dagobert
+Sprzedaję tuńczyka po 5 monet. Jeśli potrzebujesz nowej wędki, przynieś mi deskę i linę. Powiedz #'zrób wędkę'.=Vendo atún a 5 monedas la pieza. Si necesitas una caña de pescar nueva, tráeme una tabla y una cuerda. Di #'fabricar caña de pescar'.
 Dagobert, konsultant w banku Semos, potrzebuje ochrony.=Dagobert, el asesor del banco de Semos, necesita protección.
 W banku napotkany został Dagobert. Jest konsultantem w banku w Semos.=Conocí a Dagobert en el banco. Es asesor del banco de Semos.
 Poprosił mnie o znalezienie skórzanego kirysu, ale nie zamierzam pomagać z jego prośbą.=Me pidió que encontrara una coraza de cuero, pero no pienso ayudarlo.

@@ -250,10 +250,20 @@
 			message="Cześć! Pomagam tutejszemu kowalowi i odlewam sztabki czarnego żelaza. Jeśli potrzebujesz sztabek, powiedz #odlej."/>
 	</production>
 
+	<!-- Tomasz (Kraków) -->
+	<production name="tomasz_make_fishing_rod" type="item" complete="naprawa_lodzi">
+		<item name="wędka" minutes="1" pertime="1">
+			<resource name="deski"/>
+			<resource name="lina"/>
+		</item>
+
+		<producer name="Tomasz" activities="make,zrób"/>
+	</production>
+
 	<!-- Kowal Wincenty (Wieliczka) -->
 	<production name="wincenty_make_belt" type="item">
 		<item name="bełt" quantity="20" minutes="1">
-			<resource name="polano" amount="2"/>
+			<resource name="deski" amount="2"/>
 			<resource name="sztabka żelaza"/>
 		</item>
 
