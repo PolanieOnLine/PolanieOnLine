@@ -735,6 +735,11 @@
 		<item name="pstrąg" price="9" />
 		<item name="błazenek" price="10" />
 
+		<item name="leszcz" price="14" />
+		<item name="szczupak" price="27" />
+		<item name="karp" price="32" />
+		<item name="karp lustrzeń" price="44" />
+
 		<merchant name="Rybak" flags="configure,noOffer"/>
 		<merchant name="Rybak Miłorad" flags="configure,noOffer"/>
 	</shop>

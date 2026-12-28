@@ -42,6 +42,7 @@
 * Wśród dziennych zadań w Ados i Zakopanem pojawiły się dostawy desek. Burmistrz Ados może poprosić o 10 desek, a Gazda Wojtek o 5
 * Po naprawie łodzi można zamówić u Tomasza w Krakowie zapasową wędkę za deskę i linę
 * Nad Wisłą w Krakowie i Warszawie powstały łowiska. Z brzegu można złowić płotkę, okonia, leszcza, pstrąga, karpia, szczupaka lub karpia lustrzenia
+* Rybak nad Wisłą i Miłorad w krakowskich Sukiennicach skupują wszystkie ryby łowione w Wiśle
 * Kowal Wincenty w Wieliczce robi teraz 20 bełtów z dwóch desek i sztabki żelaza
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
