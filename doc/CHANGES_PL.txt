@@ -39,6 +39,7 @@
 * Zadanie „Ławka przy pomniku” zleca Radosz na południe od Tarnowa, a „Zbójnicy na trakcie” Dargomir w lesie na południowy zachód od Warszawy
 * W północnej części Lasu Gdańskiego, obok Sambora, stanął tartak. Przy stole z piłą można zamówić deski z polan i odebrać gotowe zamówienie
 * W zadaniu „Naprawa Łodzi” Tomasz prosi teraz o 20 desek zamiast 20 polan
+* Wśród dziennych zadań w Ados i Zakopanem pojawiły się dostawy desek. Burmistrz Ados może poprosić o 10 desek, a Gazda Wojtek o 5
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
 * Odblokowano wąskie przejścia przy stanowisku Smolisława

@@ -166,6 +166,7 @@ public class DailyItemZakopaneQuest extends AbstractQuest {
 		items.put("siarka",10);
 		items.put("węgiel drzewny",5);
 		items.put("węgiel",10);
+		items.put("deski", 5);
 		items.put("kryształ ametystu",10);
 		items.put("kryształ szmaragdu",10);
 		items.put("kryształ szafiru",10);

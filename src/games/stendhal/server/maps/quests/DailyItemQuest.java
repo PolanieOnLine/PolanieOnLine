@@ -278,6 +278,7 @@ public class DailyItemQuest extends AbstractQuest {
 		items.put("sztabka żelaza",5);
 		items.put("ruda żelaza",10);
 		items.put("polano",10);
+		items.put("deski", 10);
 
 		// shield
 		items.put("tarcza lazurowa",1);
