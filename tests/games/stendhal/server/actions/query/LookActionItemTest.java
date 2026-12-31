@@ -11,6 +11,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import games.stendhal.common.constants.ItemRarity;
+import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.mapstuff.useable.SourceEntity;
@@ -39,7 +40,10 @@ public class LookActionItemTest {
 			UseableEntity.generateRPClass();
 		}
 		for (final SourceEntity source : new SourceEntity[] {new SourceGold(), new SourceShadow()}) {
+			final StendhalRPZone zone = new StendhalRPZone("mine", 10, 10);
 			final Player player = PlayerTestHelper.createPlayer("Miner");
+			zone.add(source);
+			zone.add(player);
 			player.getSlot("bag").add(new Item("kilof", "tool", "pick", null));
 			assertTrue(LookAction.getLookDescription(source).endsWith("Wymagany kilof stalowy lub lepszy."));
 			assertTrue(LookAction.getLookDescription(source, "en").endsWith("Requires a steel pickaxe or better."));
