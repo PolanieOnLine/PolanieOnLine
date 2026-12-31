@@ -232,7 +232,7 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 		public void onTurnReached(final int currentTurn) {
 			final Player player = getPlayer();
 
-			if (player != null) {
+			if (player != null && !player.isDisconnected()) {
 				activityDone(player);
 			}
 		}
