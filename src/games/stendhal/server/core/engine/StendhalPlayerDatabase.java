@@ -20,6 +20,7 @@ import java.util.Map;
 import org.apache.log4j.Logger;
 
 import games.stendhal.common.Constants;
+import games.stendhal.common.Version;
 import games.stendhal.common.constants.Testing;
 import games.stendhal.server.core.engine.db.AchievementDAO;
 import games.stendhal.server.core.engine.db.PendingAchievementDAO;
@@ -77,9 +78,9 @@ public class StendhalPlayerDatabase {
 		registerStendhalDAOs();
 		// Persisted player RPObjects need their RPClass definitions while being
 		// deserialized. Database initialization runs before StendhalRPWorld, so
-		// make the definitions available before migrating the rune mirror.
+		// make the definitions available before backfilling profile statistics.
 		new RPClassGenerator().createRPClassesWithoutBaking();
-		backfillRuneStats();
+		backfillProfileStats();
 	}
 
 
@@ -294,6 +295,11 @@ public class StendhalPlayerDatabase {
 			transaction.execute("UPDATE character_stats SET mining = '10' WHERE mining IS NULL;", null);
 		}
 
+		if (StendhalWebsiteDAO.supportsRebornStats(Version.VERSION)
+				&& !transaction.doesColumnExist("character_stats", "reborns")) {
+			transaction.execute("ALTER TABLE character_stats ADD COLUMN (reborns INTEGER);", null);
+		}
+
 		// expose equipped runes in character_stats for direct database and website queries
 		for (final String runeColumn : Constants.RUNE_SLOTS) {
 			if (!transaction.doesColumnExist("character_stats", runeColumn)) {
@@ -340,21 +346,19 @@ public class StendhalPlayerDatabase {
 
 
 	/**
-	 * Populates the readable rune mirror for characters that predate the rune
-	 * columns. This runs after DAO registration because it loads raw RPObjects
-	 * through Marauroa's persistence DAO.
+	 * Fills missing profile statistics from saved characters after DAO registration.
 	 */
-	private void backfillRuneStats() {
+	private void backfillProfileStats() {
 		final DBTransaction transaction = TransactionPool.get().beginWork();
 		try {
 			final int updated = DAORegister.get().get(StendhalWebsiteDAO.class)
-					.backfillRuneStats(transaction);
+					.backfillProfileStats(transaction);
 			TransactionPool.get().commit(transaction);
 			if (updated > 0) {
-				logger.info("Backfilled rune statistics for " + updated + " characters.");
+				logger.info("Backfilled profile statistics for " + updated + " characters.");
 			}
 		} catch (final Exception e) {
-			logger.error("Could not backfill rune statistics", e);
+			logger.error("Could not backfill profile statistics", e);
 			TransactionPool.get().rollback(transaction);
 		}
 	}

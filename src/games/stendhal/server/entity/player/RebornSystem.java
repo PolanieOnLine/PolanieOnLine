@@ -3,6 +3,7 @@
  ***************************************************************************/
 package games.stendhal.server.entity.player;
 
+import games.stendhal.common.KeyedSlotUtil;
 import games.stendhal.common.Level;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.rp.achievement.AchievementNotifier;
@@ -53,6 +54,10 @@ public final class RebornSystem {
 	}
 
 	public static int getRebornCount(final Player player) {
+		return getStoredCount(player);
+	}
+
+	private static int getStoredCount(final RPObject player) {
 		if (player == null || !player.has(ATTR_REBORNS)) {
 			return 0;
 		}
@@ -193,9 +198,7 @@ public final class RebornSystem {
 			return;
 		}
 
-		final int reborns = player.has(ATTR_REBORNS)
-				? Math.max(0, player.getInt(ATTR_REBORNS))
-				: getLegacyRebornCount(player.getQuest(LEGACY_REBORN_SLOT));
+		final int reborns = getSavedRebornCount(player);
 		int rewards = player.has(ATTR_REWARDS)
 				? Math.max(0, player.getInt(ATTR_REWARDS)) : 0;
 
@@ -222,6 +225,14 @@ public final class RebornSystem {
 
 		player.put(ATTR_MIGRATION_VERSION, MIGRATION_VERSION);
 		RebornBadgeSynchronizer.sync(player);
+	}
+
+	/** Reads the saved count before the character has gone through login migration. */
+	public static int getSavedRebornCount(final RPObject player) {
+		if (player.has(ATTR_REBORNS) || !player.hasSlot("!quests") || player.getSlot("!quests").size() == 0) {
+			return getStoredCount(player);
+		}
+		return getLegacyRebornCount(KeyedSlotUtil.getKeyedSlot(player, "!quests", LEGACY_REBORN_SLOT));
 	}
 
 	static int getLegacyRebornCount(final String state) {

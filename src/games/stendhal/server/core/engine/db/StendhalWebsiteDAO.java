@@ -24,9 +24,11 @@ import org.apache.log4j.Logger;
 
 import games.stendhal.common.Constants;
 import games.stendhal.common.MathHelper;
+import games.stendhal.common.Version;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.entity.player.RebornSystem;
 import marauroa.common.game.RPObject;
 import marauroa.common.game.RPSlot;
 import marauroa.server.db.DBTransaction;
@@ -43,10 +45,26 @@ public class StendhalWebsiteDAO {
 
 	private static final String RUNE_STATS_COLUMNS = buildRuneStatsColumns();
 	private static final String RUNE_STATS_VALUES = buildRuneStatsValues();
-	private static final String RUNE_STATS_SET_CLAUSE = buildRuneStatsSetClause();
-	private static final String RUNE_STATS_UPDATE_QUERY =
-			"UPDATE character_stats SET " + RUNE_STATS_SET_CLAUSE + " WHERE name='[name]'";
-	private static final String INCOMPLETE_RUNE_STATS_QUERY = buildIncompleteRuneStatsQuery();
+	private static final String RUNE_STATS_SET_CLAUSE = buildRuneStatsSetClause(false);
+	private final boolean includeRebornStats;
+	private final String profileStatsUpdateQuery;
+	private final String incompleteProfileStatsQuery;
+
+	public StendhalWebsiteDAO() {
+		this(Version.VERSION);
+	}
+
+	StendhalWebsiteDAO(final String serverVersion) {
+		includeRebornStats = supportsRebornStats(serverVersion);
+		profileStatsUpdateQuery = "UPDATE character_stats SET "
+				+ (includeRebornStats ? "reborns=COALESCE(reborns, [reborns]), " : "")
+				+ buildRuneStatsSetClause(true) + " WHERE name='[name]'";
+		incompleteProfileStatsQuery = buildIncompleteProfileStatsQuery();
+	}
+
+	public static boolean supportsRebornStats(final String serverVersion) {
+		return Version.compare(serverVersion, "1.45") >= 0;
+	}
 
 	private static String buildRuneStatsColumns() {
 		final StringBuilder result = new StringBuilder();
@@ -70,29 +88,32 @@ public class StendhalWebsiteDAO {
 		return result.toString();
 	}
 
-	private static String buildRuneStatsSetClause() {
+	private static String buildRuneStatsSetClause(final boolean onlyMissing) {
 		final StringBuilder result = new StringBuilder();
 		for (final String slot : Constants.RUNE_SLOTS) {
 			if (result.length() > 0) {
 				result.append(", ");
 			}
-			result.append(slot).append("='[").append(slot).append("]'");
+			final String value = "'[" + slot + "]'";
+			result.append(slot).append("=").append(onlyMissing ? "COALESCE(" + slot + ", " + value + ")" : value);
 		}
 		return result.toString();
 	}
 
-	private static String buildIncompleteRuneStatsQuery() {
+	private String buildIncompleteProfileStatsQuery() {
 		final StringBuilder result = new StringBuilder(
 				"SELECT characters.object_id FROM character_stats, characters"
 				+ " WHERE character_stats.name=characters.charname AND (");
+		if (includeRebornStats) {
+			result.append("character_stats.reborns IS NULL OR ");
+		}
 		for (int i = 0; i < Constants.RUNE_SLOTS.length; i++) {
 			if (i > 0) {
 				result.append(" OR ");
 			}
 			result.append("character_stats.").append(Constants.RUNE_SLOTS[i]).append(" IS NULL");
 		}
-		result.append(")");
-		return result.toString();
+		return result.append(")").toString();
 	}
 
 	/**
@@ -184,6 +205,7 @@ public class StendhalWebsiteDAO {
 	protected int updateCharStats(final DBTransaction transaction, final Player player, Timestamp timestamp) throws SQLException {
 		final String query = "UPDATE character_stats SET "
 			+ " admin=[admin], sentence='[sentence]', age=[age], gender='[gender]', level=[level],"
+			+ (includeRebornStats ? " reborns=[reborns]," : "")
 			+ " outfit=[outfit], outfit_colors='[outfit_colors]', outfit_layers='[outfit_layers]', xp=[xp], money='[money]',"
 			+ " married='[married]', atk='[atk]', def='[def]', ratk='[ratk]', mining='[mining]', hp='[hp]', karma='[karma]',"
 			+ " neck='[neck]', head='[head]', armor='[armor]', lhand='[lhand]', rhand='[rhand]', pas='[pas]',"
@@ -213,6 +235,9 @@ public class StendhalWebsiteDAO {
 		params.put("age", player.getAge());
 		params.put("gender", player.getGender());
 		params.put("level", player.getLevel());
+		if (includeRebornStats) {
+			params.put("reborns", RebornSystem.getRebornCount(player));
+		}
 		params.put("outfit", player.getOutfit().getCode());
 		params.put("outfit_colors", getOutfitColors(player));
 		params.put("outfit_layers", player.getOutfit().getData(player.getOutfitColors()));
@@ -261,11 +286,13 @@ public class StendhalWebsiteDAO {
 	protected void insertIntoCharStats(final DBTransaction transaction, final Player player, Timestamp timestamp) throws SQLException {
 		final String query = "INSERT INTO character_stats"
 			+ " (name, admin, sentence, age, gender, level,"
+			+ (includeRebornStats ? " reborns," : "")
 			+ " outfit, outfit_colors, outfit_layers, xp, money, married, atk, def, ratk, mining, hp,"
 			+ " karma, neck, head, armor, lhand, rhand, pas,"
 			+ " legs, feet, cloak, glove, finger, fingerb, "
 			+ RUNE_STATS_COLUMNS + ", zone, lastseen)"
 			+ " VALUES ('[name]', '[admin]', '[sentence]', '[age]', '[gender]', '[level]',"
+			+ (includeRebornStats ? " '[reborns]'," : "")
 			+ " '[outfit]', '[outfit_colors]', '[outfit_layers]', '[xp]', '[money]', '[married]',"
 			+ " '[atk]', '[def]', '[ratk]', '[mining]', '[hp]', '[karma]', '[neck]', '[head]', '[armor]',"
 			+ " '[lhand]', '[rhand]', '[pas]', '[legs]', '[feet]', '[cloak]', '[glove]', '[finger]', '[fingerb]', "
@@ -277,37 +304,36 @@ public class StendhalWebsiteDAO {
 	}
 
 	/**
-	 * Updates only the rune mirror for a player object. This accepts a raw
-	 * persisted RPObject so it can also be used to migrate characters which
-	 * have not logged in since rune columns were added to character_stats.
+	 * Fills missing profile fields from a persisted player without requiring a login.
 	 *
 	 * @param transaction DBTransaction
 	 * @param player player object
 	 * @return number of updated rows
 	 * @throws SQLException in case of a database error
 	 */
-	protected int updateRuneStats(final DBTransaction transaction, final RPObject player) throws SQLException {
+	protected int updateMissingProfileStats(final DBTransaction transaction, final RPObject player) throws SQLException {
 		final Map<String, Object> params = new HashMap<String, Object>();
 		for (final String runeSlot : Constants.RUNE_SLOTS) {
 			params.put(runeSlot, extractRuneName(player, runeSlot));
 		}
 		params.put("name", player.get("name"));
-		return transaction.execute(RUNE_STATS_UPDATE_QUERY, params);
+		if (includeRebornStats) {
+			params.put("reborns", RebornSystem.getSavedRebornCount(player));
+		}
+		return transaction.execute(profileStatsUpdateQuery, params);
 	}
 
 	/**
-	 * Backfills rune columns which have never been populated. Empty rune slots
-	 * are stored as empty strings, so completed records are not scanned again
-	 * on subsequent server starts.
+	 * Backfills missing rebirth counts and rune names. Zero and empty slots are valid values.
 	 *
 	 * @param transaction DBTransaction
 	 * @return number of updated character_stats rows
 	 * @throws SQLException in case of a database error
 	 * @throws IOException in case a persisted RPObject cannot be loaded
 	 */
-	public int backfillRuneStats(final DBTransaction transaction) throws SQLException, IOException {
+	public int backfillProfileStats(final DBTransaction transaction) throws SQLException, IOException {
 		final List<Integer> objectIds = new ArrayList<Integer>();
-		final ResultSet result = transaction.query(INCOMPLETE_RUNE_STATS_QUERY, null);
+		final ResultSet result = transaction.query(incompleteProfileStatsQuery, null);
 		try {
 			while (result.next()) {
 				objectIds.add(Integer.valueOf(result.getInt("object_id")));
@@ -325,7 +351,7 @@ public class StendhalWebsiteDAO {
 		for (final Integer objectId : objectIds) {
 			final RPObject player = rpObjectDAO.loadRPObject(transaction, objectId.intValue(), false);
 			if (player != null && player.has("name")) {
-				updated += updateRuneStats(transaction, player);
+				updated += updateMissingProfileStats(transaction, player);
 			}
 		}
 		return updated;

@@ -7,6 +7,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 
 import org.junit.BeforeClass;
@@ -33,6 +34,16 @@ public class StendhalWebsiteDAOTest {
 		new DatabaseFactory().initializeDatabase();
 		PlayerTestHelper.generatePlayerRPClasses();
 		ItemTestHelper.generateRPClasses();
+		final DBTransaction transaction = TransactionPool.get().beginWork();
+		try {
+			if (!transaction.doesColumnExist("character_stats", "reborns")) {
+				transaction.execute("ALTER TABLE character_stats ADD COLUMN (reborns INTEGER);", null);
+			}
+			TransactionPool.get().commit(transaction);
+		} catch (final SQLException e) {
+			TransactionPool.get().rollback(transaction);
+			throw e;
+		}
 	}
 
 	@Test
@@ -45,14 +56,25 @@ public class StendhalWebsiteDAOTest {
 			player.getSlot("offensive_rune").add(new Item("test offensive rune", "rune", "test", null));
 			player.getSlot("utility_rune").add(new Item("test utility rune", "rune", "test", null));
 
-			final StendhalWebsiteDAO dao = new StendhalWebsiteDAO();
-			dao.insertIntoCharStats(transaction, player, new Timestamp(System.currentTimeMillis()));
+			final StendhalWebsiteDAO dao = new StendhalWebsiteDAO("1.45");
+			final Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+			final StendhalWebsiteDAO oldServer = new StendhalWebsiteDAO("1.44.1");
+			oldServer.insertIntoCharStats(transaction, player, timestamp);
+			oldServer.updateCharStats(transaction, player, timestamp);
+			try (ResultSet beforeUpgrade = transaction.query(
+					"SELECT reborns FROM character_stats WHERE name='rune_stats_player'", null)) {
+				assertTrue(beforeUpgrade.next());
+				assertTrue(beforeUpgrade.getObject("reborns") == null);
+			}
+			transaction.execute("DELETE FROM character_stats WHERE name='rune_stats_player'", null);
+			dao.insertIntoCharStats(transaction, player, timestamp);
 
 			ResultSet result = transaction.query(
-					"SELECT offensive_rune, defensive_rune, utility_rune"
+					"SELECT reborns, offensive_rune, defensive_rune, utility_rune"
 					+ " FROM character_stats WHERE name='rune_stats_player'", null);
 			try {
 				assertTrue(result.next());
+				assertEquals(0, result.getInt("reborns"));
 				assertEquals("test offensive rune", result.getString("offensive_rune"));
 				assertEquals("", result.getString("defensive_rune"));
 				assertEquals("test utility rune", result.getString("utility_rune"));
@@ -60,13 +82,15 @@ public class StendhalWebsiteDAOTest {
 				result.close();
 			}
 
+			player.put("reborns", 3);
 			player.getSlot("offensive_rune").clear();
 			dao.updateCharStats(transaction, player, new Timestamp(System.currentTimeMillis()));
 
 			result = transaction.query(
-					"SELECT offensive_rune FROM character_stats WHERE name='rune_stats_player'", null);
+					"SELECT reborns, offensive_rune FROM character_stats WHERE name='rune_stats_player'", null);
 			try {
 				assertTrue(result.next());
+				assertEquals(3, result.getInt("reborns"));
 				assertEquals("", result.getString("offensive_rune"));
 			} finally {
 				result.close();
@@ -80,7 +104,7 @@ public class StendhalWebsiteDAOTest {
 	}
 
 	@Test
-	public void testBackfillRuneStatsLoadsPersistedRPObject() throws Exception {
+	public void testBackfillProfileStatsLoadsPersistedRPObject() throws Exception {
 		final DBTransaction transaction = TransactionPool.get().beginWork();
 		try {
 			final String name = "legacy_backfill_rune_stats";
@@ -90,6 +114,10 @@ public class StendhalWebsiteDAOTest {
 			final RPObject player = new RPObject();
 			player.setRPClass("player");
 			player.put("name", name);
+			player.addSlot(new RPSlot("!quests"));
+			final RPObject quests = new RPObject();
+			quests.put("reset_level", "done;reborn_4");
+			player.getSlot("!quests").add(quests);
 			player.addSlot(new RPSlot("offensive_rune"));
 			player.getSlot("offensive_rune").add(
 					new Item("persisted offensive rune", "rune", "test", null));
@@ -104,14 +132,15 @@ public class StendhalWebsiteDAOTest {
 					+ " resistance_rune, utility_rune, healing_rune, control_rune, special_rune)"
 					+ " VALUES ('" + name + "', NULL, NULL, NULL, NULL, NULL, NULL, NULL)", null);
 
-			final StendhalWebsiteDAO dao = new StendhalWebsiteDAO();
-			assertEquals(1, dao.backfillRuneStats(transaction));
+			final StendhalWebsiteDAO dao = new StendhalWebsiteDAO("1.45");
+			assertEquals(1, dao.backfillProfileStats(transaction));
 
 			final ResultSet result = transaction.query(
-					"SELECT offensive_rune, defensive_rune FROM character_stats"
+					"SELECT reborns, offensive_rune, defensive_rune FROM character_stats"
 					+ " WHERE name='" + name + "'", null);
 			try {
 				assertTrue(result.next());
+				assertEquals(4, result.getInt("reborns"));
 				assertEquals("persisted offensive rune", result.getString("offensive_rune"));
 				assertEquals("", result.getString("defensive_rune"));
 			} finally {
@@ -126,29 +155,32 @@ public class StendhalWebsiteDAOTest {
 	}
 
 	@Test
-	public void testRuneStatsCanBeUpdatedFromRawRPObject() throws Exception {
+	public void testBackfillPreservesExistingRunes() throws Exception {
 		final DBTransaction transaction = TransactionPool.get().beginWork();
 		try {
 			transaction.execute("DELETE FROM character_stats WHERE name='legacy_rune_stats'", null);
-			transaction.execute("INSERT INTO character_stats (name) VALUES ('legacy_rune_stats')", null);
+			transaction.execute("INSERT INTO character_stats (name, offensive_rune, defensive_rune)"
+					+ " VALUES ('legacy_rune_stats', NULL, 'existing rune')", null);
 
 			final RPObject player = new RPObject();
 			player.put("name", "legacy_rune_stats");
+			player.put("reborns", 5);
 			player.addSlot(new RPSlot("offensive_rune"));
 			final RPObject rune = new RPObject();
 			rune.put("name", "legacy offensive rune");
 			player.getSlot("offensive_rune").add(rune);
 
-			final StendhalWebsiteDAO dao = new StendhalWebsiteDAO();
-			dao.updateRuneStats(transaction, player);
+			final StendhalWebsiteDAO dao = new StendhalWebsiteDAO("1.45");
+			dao.updateMissingProfileStats(transaction, player);
 
 			final ResultSet result = transaction.query(
-					"SELECT offensive_rune, defensive_rune"
+					"SELECT reborns, offensive_rune, defensive_rune"
 					+ " FROM character_stats WHERE name='legacy_rune_stats'", null);
 			try {
 				assertTrue(result.next());
+				assertEquals(5, result.getInt("reborns"));
 				assertEquals("legacy offensive rune", result.getString("offensive_rune"));
-				assertEquals("", result.getString("defensive_rune"));
+				assertEquals("existing rune", result.getString("defensive_rune"));
 			} finally {
 				result.close();
 			}
