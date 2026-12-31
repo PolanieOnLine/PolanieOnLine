@@ -96,6 +96,12 @@ public class WaterSpringSource extends PlayerActivityEntity {
 		return DURATION + Rand.rand(5);
 	}
 
+	@Override
+	protected boolean requiresEquipmentAtCompletion() {
+		// The empty bottle is consumed when filling starts.
+		return false;
+	}
+
 	/**
 	 * Decides if the activity can be done.
 	 *

@@ -104,6 +104,24 @@ public class FishSourceTest {
 		assertTrue(player.isEquipped("płotka"));
 	}
 
+	@Test
+	public void removingTheRodBeforeCompletionCancelsTheCatch() {
+		final StendhalRPZone bank = new StendhalRPZone("river", 10, 10);
+		final FishSource water = new FishSource("płotka");
+		bank.add(water);
+		final Player player = PlayerTestHelper.createPlayer("fisher");
+		bank.add(player);
+		player.setSkill("fishing", "1.0");
+		PlayerTestHelper.equipWithItem(player, "wędka");
+
+		assertTrue(water.onUsed(player));
+		assertTrue(player.drop("wędka"));
+		player.clearEvents();
+		finishFishing();
+		assertFalse(player.isEquipped("płotka"));
+		assertEquals("Potrzebujesz wędki do łowienia ryb.", player.events().get(0).get("text"));
+	}
+
 	private void finishFishing() {
 		final TurnNotifier timer = SingletonRepository.getTurnNotifier();
 		final int end = timer.getCurrentTurnForDebugging() + SingletonRepository.getRPWorld().getTurnsInSeconds(10);

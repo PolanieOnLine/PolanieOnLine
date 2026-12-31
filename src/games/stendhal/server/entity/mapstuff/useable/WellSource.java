@@ -92,6 +92,12 @@ public class WellSource extends PlayerActivityEntity {
 		return DURATION + Rand.rand(5);
 	}
 
+	@Override
+	protected boolean requiresEquipmentAtCompletion() {
+		// The coins are spent when the player makes a wish.
+		return false;
+	}
+
 	/**
 	 * Decides if the activity can be done.
 	 *

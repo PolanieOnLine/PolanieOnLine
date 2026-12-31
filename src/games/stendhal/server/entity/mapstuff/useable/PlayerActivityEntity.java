@@ -46,7 +46,7 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 	 *            The player that performed the activity.
 	 */
 	protected void activityDone(final Player player) {
-		if (!isWithinReach(player)) {
+		if (!isWithinReach(player) || (requiresEquipmentAtCompletion() && !isPrepared(player))) {
 			return;
 		}
 		onFinished(player, !isPenalized(player) && isSuccessful(player));
@@ -74,6 +74,11 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 	 * @return <code>true</code> if can be done
 	 */
 	protected abstract boolean isPrepared(final Player player);
+
+	/** Tools must still be available when the activity ends. Consumables used at the start are exempt. */
+	protected boolean requiresEquipmentAtCompletion() {
+		return true;
+	}
 
 	/**
 	 * Decides if the activity was successful.
