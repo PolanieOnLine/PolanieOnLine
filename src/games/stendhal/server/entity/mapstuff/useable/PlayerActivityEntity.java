@@ -46,18 +46,18 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 	 *            The player that performed the activity.
 	 */
 	protected void activityDone(final Player player) {
-		// Verify that the player is still standing next to this, else their
-		// activity fails.
-		if (nextTo(player)) {
-			if (isPenalized(player)) {
-				onFinished(player, false);
-			} else {
-				onFinished(player, isSuccessful(player));
-			}
-		} else {
-			player.sendPrivateText("Jesteś zbyt daleko od "+this.getName()+ ", spróbuj podejść bliżej.");
-			onFinished(player, false);
+		if (!isWithinReach(player)) {
+			return;
 		}
+		onFinished(player, !isPenalized(player) && isSuccessful(player));
+	}
+
+	private boolean isWithinReach(final Player player) {
+		if (getZone() != null && getZone() == player.getZone() && nextTo(player)) {
+			return true;
+		}
+		player.sendPrivateText("Jesteś zbyt daleko od " + getName() + ", spróbuj podejść bliżej.");
+		return false;
 	}
 
 	/**
@@ -144,10 +144,7 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 
 		final Player player = (Player) entity;
 
-		// The player must be next to the source to start to use it.
-		if (!player.nextTo(this)) {
-			player.sendPrivateText("Jesteś zbyt daleko od "+this.getName()+
-			   " spróbuj podejść bliżej.");
+		if (!isWithinReach(player)) {
 			return false;
 		}
 

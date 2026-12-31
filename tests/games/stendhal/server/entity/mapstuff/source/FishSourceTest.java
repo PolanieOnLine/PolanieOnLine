@@ -19,13 +19,14 @@ import static org.junit.Assert.assertTrue;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import games.stendhal.server.entity.item.StackableItem;
+import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.core.engine.StendhalRPZone;
+import games.stendhal.server.core.events.TurnNotifier;
 import games.stendhal.server.entity.mapstuff.useable.FishSource;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendhalRPRuleProcessor;
 import games.stendhal.server.maps.MockStendlRPWorld;
 import marauroa.common.Log4J;
-import marauroa.common.game.RPObject.ID;
 import utilities.PlayerTestHelper;
 import utilities.RPClass.FishSourceTestHelper;
 
@@ -36,7 +37,7 @@ public class FishSourceTest {
 		MockStendhalRPRuleProcessor.get();
 
 		MockStendlRPWorld.get();
-
+		FishSourceTestHelper.generateRPClasses();
 	}
 
 	/**
@@ -44,19 +45,17 @@ public class FishSourceTest {
 	 */
 	@Test
 	public void testOnUsed() {
-		FishSourceTestHelper.generateRPClasses();
-		final FishSource fs = new FishSource("somefish");
+		final StendhalRPZone zone = new StendhalRPZone("fishing", 10, 10);
+		final FishSource fs = new FishSource("płotka");
 		final Player player = PlayerTestHelper.createPlayer("bob");
+		zone.add(fs);
+		zone.add(player);
 
 		fs.onUsed(player);
 		assertEquals("Potrzebujesz wędki do łowienia ryb.",
 				player.events().get(0).get("text"));
 		player.clearEvents();
-		final StackableItem fishingRod = new StackableItem("wędka", "", "",
-				null);
-		fishingRod.setQuantity(1);
-		fishingRod.setID(new ID(2, "testzone"));
-		player.getSlot("bag").add(fishingRod);
+		PlayerTestHelper.equipWithItem(player, "wędka");
 		assertTrue(player.isEquipped("wędka"));
 		fs.onUsed(player);
 		assertEquals("Rozpocząłeś łowienie ryb.", player.events().get(0).get("text"));
@@ -64,14 +63,52 @@ public class FishSourceTest {
 		fs.onUsed(player);
 		assertFalse(player.has("private_text"));
 		// Moving the cast to another tile must not start a second attempt.
-		final FishSource other = new FishSource("otherfish");
+		final FishSource other = new FishSource("okoń");
+		zone.add(other);
 		other.onUsed(player);
 		assertTrue(player.events().isEmpty());
-		final Player player2 = PlayerTestHelper.createPlayer("bob");
+		final Player player2 = PlayerTestHelper.createPlayer("alice");
+		zone.add(player2);
 
-		player2.getSlot("bag").add(fishingRod);
+		PlayerTestHelper.equipWithItem(player2, "wędka");
 		fs.onUsed(player2);
 		assertEquals("Rozpocząłeś łowienie ryb.", player2.events().get(0).get("text"));
+		finishFishing();
 	}
 
+	@Test
+	public void changingMapsCancelsTheCatchEvenAtTheSameCoordinates() {
+		final StendhalRPZone bank = new StendhalRPZone("bank", 10, 10);
+		final StendhalRPZone other = new StendhalRPZone("other", 10, 10);
+		final FishSource water = new FishSource("płotka");
+		water.setPosition(4, 5);
+		bank.add(water);
+		final Player player = PlayerTestHelper.createPlayer("angler");
+		player.setPosition(4, 4);
+		bank.add(player);
+		PlayerTestHelper.equipWithItem(player, "wędka");
+		player.setSkill("fishing", "1.0");
+
+		assertTrue(water.onUsed(player));
+		bank.remove(player);
+		other.add(player);
+		player.setPosition(4, 4);
+		finishFishing();
+		assertFalse(player.isEquipped("płotka"));
+
+		other.remove(player);
+		bank.add(player);
+		player.setPosition(4, 4);
+		assertTrue(water.onUsed(player));
+		finishFishing();
+		assertTrue(player.isEquipped("płotka"));
+	}
+
+	private void finishFishing() {
+		final TurnNotifier timer = SingletonRepository.getTurnNotifier();
+		final int end = timer.getCurrentTurnForDebugging() + SingletonRepository.getRPWorld().getTurnsInSeconds(10);
+		while (timer.getCurrentTurnForDebugging() < end) {
+			timer.logic(timer.getCurrentTurnForDebugging() + 1);
+		}
+	}
 }
