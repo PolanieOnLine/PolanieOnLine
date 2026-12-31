@@ -59,7 +59,7 @@ public class GoldSource extends PlayerActivityEntity {
 	 * Create a gold source.
 	 */
 	public GoldSource() {
-		this("gold nugget");
+		this("bryłka złota");
 	}
 
 	/**

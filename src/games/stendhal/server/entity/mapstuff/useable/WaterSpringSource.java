@@ -31,10 +31,7 @@ import marauroa.common.game.RPClass;
  *
  */
 public class WaterSpringSource extends PlayerActivityEntity {
-	/**
-	 * The reward
-	 */
-	private static final String[] items = { "butelka woda" };
+	private static final String WATER_BOTTLE = "butelka wody";
 
 	/**
 	 * The chance that filling flask is successful.
@@ -157,26 +154,12 @@ public class WaterSpringSource extends PlayerActivityEntity {
 	@Override
 	protected void onFinished(final Player player, final boolean successful) {
 		if (successful) {
-			final String itemName = items[Rand.rand(items.length)];
-			final Item item = SingletonRepository.getEntityManager().getItem(itemName);
-			int amount = 1;
-			if (itemName.equals("butelka wody"))
-					 {
-				/*
-				 * Bound powerful items.
-				 */
-				item.setBoundTo(player.getName());
-
-			}
-
-            this.addEvent(new SoundEvent(successSound, SOUND_RADIUS, 100, SoundLayer.AMBIENT_SOUND));
-    		this.notifyWorldAboutChanges();
-
-
+			final Item item = SingletonRepository.getEntityManager().getItem(WATER_BOTTLE);
+			item.setBoundTo(player.getName());
+			addEvent(new SoundEvent(successSound, SOUND_RADIUS, 100, SoundLayer.AMBIENT_SOUND));
 			player.equipOrPutOnGround(item);
 			player.sendPrivateText("Miałeś szczęście i napełniłeś "
-					+ Grammar.quantityplnoun(amount, itemName)+ ".");
-
+					+ Grammar.quantityplnoun(1, WATER_BOTTLE) + ".");
 		} else {
             this.addEvent(new SoundEvent(failSound, SOUND_RADIUS, 100, SoundLayer.AMBIENT_SOUND));
     		this.notifyWorldAboutChanges();
