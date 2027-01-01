@@ -81,5 +81,7 @@ public enum Category {
 	/** fishing and daily fish orders */
 	FISHING,
 	/** creating, upgrading and equipping glyphs */
-	GLYPHS;
+	GLYPHS,
+	/** Tarnow Challenge Arena */
+	CHALLENGE_ARENA;
 }

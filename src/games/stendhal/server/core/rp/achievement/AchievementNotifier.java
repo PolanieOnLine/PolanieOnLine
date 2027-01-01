@@ -233,7 +233,7 @@ public final class AchievementNotifier {
 	}
 
 	public void onChallengeArenaVictory(final Player player) {
-		getAndCheckAchievementsInCategory(player, Category.FIGHTING);
+		getAndCheckAchievementsInCategory(player, Category.CHALLENGE_ARENA);
 	}
 
 	/**

@@ -49,7 +49,7 @@
 
 *osiągnięcia*
 ---
-* Dodano kategorie osiągnięć „Wędkarstwo” i „Glify”
+* Dodano kategorie osiągnięć „Wędkarstwo”, „Glify” i „Arena Wyzwań w Tarnowie”
 * Dodano nowe osiągnięcia
   - „Z Kartą w Kieszeni” – zdaj obie części egzaminu na kartę rybacką u Santiago
   - „Wędkarz znad Wisły” – złów po jednej rybie z każdego z siedmiu gatunków występujących w Wiśle

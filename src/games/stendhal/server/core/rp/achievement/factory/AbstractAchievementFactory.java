@@ -81,6 +81,7 @@ public abstract class AbstractAchievementFactory {
 			list.add(new ExperienceRATKAchievementFactory());
 		}
 		list.add(new FightingAchievementFactory());
+		list.add(new ChallengeArenaAchievementFactory());
 		list.add(new FriendAchievementFactory());
 		list.add(new InteriorZoneAchievementFactory());
 		list.add(new ItemAchievementFactory());

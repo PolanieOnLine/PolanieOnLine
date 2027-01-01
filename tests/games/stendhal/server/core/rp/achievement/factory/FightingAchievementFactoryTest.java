@@ -201,7 +201,7 @@ public class FightingAchievementFactoryTest extends AchievementTestHelper {
 
 	@Test
 	public void testArenaLegendRequiresRankedVictory() {
-		final String id = FightingAchievementFactory.ID_ARENA_LEGEND;
+		final String id = ChallengeArenaAchievementFactory.ID_ARENA_LEGEND;
 		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.CHAMPION, 1000);
 		assertFalse(achievementReached(player, id));
 		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.LEGEND, 2000);

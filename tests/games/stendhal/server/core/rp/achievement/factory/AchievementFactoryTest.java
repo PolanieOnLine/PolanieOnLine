@@ -29,6 +29,7 @@ import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.AchievementNotifier;
+import games.stendhal.server.core.rp.achievement.Category;
 import games.stendhal.server.core.rule.glyph.GlyphCraftingService;
 import games.stendhal.server.entity.Blood;
 import games.stendhal.server.entity.creature.Cat;
@@ -71,8 +72,13 @@ public class AchievementFactoryTest extends AchievementTestHelper {
 		final Player player = PlayerTestHelper.createPlayer("sawmill-and-arena");
 		final Achievement sawmill = new ProductionAchievementFactory().createAchievements().stream()
 				.filter(a -> ProductionAchievementFactory.ID_BOARDS.equals(a.getIdentifier())).findFirst().get();
-		final Achievement arena = new FightingAchievementFactory().createAchievements().stream()
-				.filter(a -> FightingAchievementFactory.ID_ARENA_LEGEND.equals(a.getIdentifier())).findFirst().get();
+		final ChallengeArenaAchievementFactory factory = new ChallengeArenaAchievementFactory();
+		assertEquals(9, factory.createAchievements().size());
+		for (final Achievement achievement : factory.createAchievements()) {
+			assertEquals(Category.CHALLENGE_ARENA, achievement.getCategory());
+		}
+		final Achievement arena = factory.createAchievements().stream()
+				.filter(a -> ChallengeArenaAchievementFactory.ID_ARENA_LEGEND.equals(a.getIdentifier())).findFirst().get();
 		player.incProducedForItem("deski", 99);
 		player.incBoughtForItem("deski", 1);
 		assertFalse(sawmill.isFulfilled(player));
