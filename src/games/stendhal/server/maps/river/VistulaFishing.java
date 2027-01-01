@@ -41,6 +41,14 @@ public class VistulaFishing implements ZoneConfigurator {
 		return CATCHES.values().toArray(new String[0]);
 	}
 
+	public static int totalCatches(final Player player) {
+		int total = 0;
+		for (final String fish : CATCHES.values()) {
+			total += player.getQuantityOfHarvestedItems(fish);
+		}
+		return total;
+	}
+
 	/** Use the character's existing harvest counters, including catches before the journal was added. */
 	public static String journal(final Player player) {
 		int caught = 0;

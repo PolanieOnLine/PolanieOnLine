@@ -4,6 +4,7 @@
 package games.stendhal.server.maps.challengearena;
 
 import games.stendhal.common.MathHelper;
+import games.stendhal.server.core.rp.achievement.AchievementNotifier;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
 import games.stendhal.server.maps.challengearena.weekly.WeeklyChallengeRewards;
@@ -111,6 +112,9 @@ public final class ChallengeArenaRewardService {
 		}
 
 		ChallengeArenaRankingService.updateRanking(player);
+		if (tier == ChallengeArenaTier.LEGEND) {
+			AchievementNotifier.get().onChallengeArenaVictory(player);
+		}
 	}
 
 	private static String formatFragmentReward(final int fragments) {

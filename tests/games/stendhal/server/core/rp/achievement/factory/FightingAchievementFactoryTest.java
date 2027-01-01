@@ -30,6 +30,8 @@ import org.junit.Test;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
+import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
 import utilities.AchievementTestHelper;
 
 public class FightingAchievementFactoryTest extends AchievementTestHelper {
@@ -194,6 +196,15 @@ public class FightingAchievementFactoryTest extends AchievementTestHelper {
 			// don't multiply remainder
 			rem = 0;
 		}
+		assertTrue(achievementReached(player, id));
+	}
+
+	@Test
+	public void testArenaLegendRequiresRankedVictory() {
+		final String id = FightingAchievementFactory.ID_ARENA_LEGEND;
+		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.CHAMPION, 1000);
+		assertFalse(achievementReached(player, id));
+		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.LEGEND, 2000);
 		assertTrue(achievementReached(player, id));
 	}
 

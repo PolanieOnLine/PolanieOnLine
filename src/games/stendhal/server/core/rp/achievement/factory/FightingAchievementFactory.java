@@ -27,12 +27,15 @@ import games.stendhal.server.entity.npc.ChatCondition;
 import games.stendhal.server.entity.npc.condition.AndCondition;
 import games.stendhal.server.entity.npc.condition.PlayerHasKilledNumberOfCreaturesCondition;
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
+import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
 /**
  * Factory for fighting achievements
  *
  * @author madmetzger
  */
 public class FightingAchievementFactory extends AbstractAchievementFactory {
+	public static final String ID_ARENA_LEGEND = "fight.arena.legend";
 	public static final String ID_RATS = "fight.general.rats";
 	public static final String ID_EXTERMINATOR = "fight.general.exterminator";
 	public static final String ID_DEER = "fight.general.deer";
@@ -187,6 +190,13 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 	@Override
 	public Collection<Achievement> createAchievements() {
 		final LinkedList<Achievement> achievements = new LinkedList<Achievement>();
+
+		achievements.add(createAchievement(
+				ID_ARENA_LEGEND, "Pogromca areny",
+				"Wygrano zwykłą próbę na poziomie Legenda na Arenie Wyzwań w Tarnowie",
+				Achievement.HARD_BASE_SCORE, true,
+				(player, sentence, npc) -> ChallengeArenaRewardService.getWins(player) > 0
+						&& ChallengeArenaRewardService.getBestTier(player) == ChallengeArenaTier.LEGEND));
 
 		achievements.add(createAchievement(
 				ID_RATS, "Łowca Szczurów",

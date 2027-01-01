@@ -13,6 +13,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import games.stendhal.common.Level;
+import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.entity.Blood;
@@ -51,6 +52,24 @@ public class AchievementFactoryTest extends AchievementTestHelper {
 		}
 		player.setKeyedSlot("!quests", "susi", "2026");
 	}
+	@Test
+	public void recognizesExistingSawmillAndArenaProgress() {
+		final Player player = PlayerTestHelper.createPlayer("sawmill-and-arena");
+		final Achievement sawmill = new ProductionAchievementFactory().createAchievements().stream()
+				.filter(a -> ProductionAchievementFactory.ID_BOARDS.equals(a.getIdentifier())).findFirst().get();
+		final Achievement arena = new FightingAchievementFactory().createAchievements().stream()
+				.filter(a -> FightingAchievementFactory.ID_ARENA_LEGEND.equals(a.getIdentifier())).findFirst().get();
+		player.incProducedForItem("deski", 99);
+		player.incBoughtForItem("deski", 1);
+		assertFalse(sawmill.isFulfilled(player));
+		player.incProducedForItem("deski", 1);
+		assertTrue(sawmill.isFulfilled(player));
+		player.setQuest("challenge_arena_weekly_reward", "2026-12-28");
+		assertFalse(arena.isFulfilled(player));
+		player.setQuest(ChallengeArenaRewardService.STATS_SLOT, "1;5000000;300000;5000000");
+		assertTrue(arena.isFulfilled(player));
+	}
+
 	@Test public void recognizesRealPlinkSlotAndExistingCompletionStates() {
 		Player player=PlayerTestHelper.createPlayer("child-friend-existing"); oneTimeQuests(player);
 		for (String[] quest : REPEATED) { player.setKeyedSlot("!quests", quest[0], quest[1]); }

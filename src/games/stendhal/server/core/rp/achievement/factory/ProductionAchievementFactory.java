@@ -34,6 +34,7 @@ import games.stendhal.server.entity.player.Player;
  * @author kymara
  */
 public class ProductionAchievementFactory extends AbstractAchievementFactory {
+	public static final String ID_BOARDS = "production.boards.100";
 	private static final String[] ITEMS_SNACKS = { "tarta", "tarta z marchewką", "tarta z rybnym nadzieniem", "pączek",
 			"jabłecznik", "ciasto z wiśniami" };
 	private static final String[] ITEMS_SMOKINGFOOD = { "mięso wędzone", "szynka wędzona", "wędzony dorsz",
@@ -98,6 +99,10 @@ public class ProductionAchievementFactory extends AbstractAchievementFactory {
 						return true;
 					}
 				}));
+
+		achievements.add(createAchievement(ID_BOARDS, "Tartacznik",
+				"Wyprodukowano 100 desek w tartaku Sambora", Achievement.EASY_BASE_SCORE, true,
+				new PlayerProducedNumberOfItemsCondition(100, "deski")));
 
 		achievements.add(createAchievement("production.potions.500", "Producent Eliksirów",
 				"Wyprodukowano 500 wielkich eliksirów", Achievement.MEDIUM_BASE_SCORE, true,

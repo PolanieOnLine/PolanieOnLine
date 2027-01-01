@@ -223,6 +223,10 @@ public final class AchievementNotifier {
 		getAndCheckAchievementsInCategory(player, Category.DEATHMATCH);
 	}
 
+	public void onChallengeArenaVictory(final Player player) {
+		getAndCheckAchievementsInCategory(player, Category.FIGHTING);
+	}
+
 	/**
 	 * check all achievements for a player that belong to the zone category
 	 *

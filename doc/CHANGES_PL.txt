@@ -41,6 +41,9 @@
 * U Tomasza w Krakowie możesz sprawdzić swój dziennik wędkarski. Zapytaj o „połowy”, żeby zobaczyć, ile ryb każdego gatunku udało ci się złowić
 * Miłorad w Sukiennicach codziennie zamawia inny zestaw ryb. Zapytaj o „zamówienie”, a gdy zbierzesz komplet, powiedz „oddaj ryby”. Za jedną dostawę dziennie płaci dwa razy tyle co przy zwykłym skupie
 * Dodano kategorię osiągnięć „Wędkarstwo”. Za złowienie wszystkich siedmiu gatunków ryb z Wisły zdobędziesz „Wędkarza znad Wisły”, a za siedem dostaw dla Miłorada „Stałego dostawcę”
+* „Pełną sieć” zdobędziesz za złowienie łącznie 100 ryb z gatunków występujących w Wiśle
+* Za wyprodukowanie 100 desek w tartaku Sambora zdobędziesz osiągnięcie „Tartacznik”
+* Za zwycięstwo w zwykłej próbie na poziomie Legenda na Arenie Wyzwań w Tarnowie zdobędziesz osiągnięcie „Pogromca areny”
 * Kowal Wincenty w Wieliczce robi teraz 20 bełtów z dwóch desek i sztabki żelaza
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk

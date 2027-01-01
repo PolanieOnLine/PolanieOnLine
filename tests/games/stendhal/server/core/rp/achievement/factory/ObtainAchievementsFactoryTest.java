@@ -69,6 +69,11 @@ public class ObtainAchievementsFactoryTest extends AchievementTestHelper {
 			angler.incHarvestedForItem(fish, 1);
 		}
 		assertTrue(achievementReached(angler, FishingAchievementFactory.ID_VISTULA_FISH));
+		angler.incHarvestedForItem("dorsz", 100);
+		angler.incHarvestedForItem("okoń", 92);
+		assertFalse(achievementReached(angler, FishingAchievementFactory.ID_FULL_NET));
+		angler.incHarvestedForItem("karp", 1);
+		assertTrue(achievementReached(angler, FishingAchievementFactory.ID_FULL_NET));
 	}
 
 	@Test

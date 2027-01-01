@@ -16,6 +16,7 @@ import games.stendhal.server.maps.river.VistulaFishing;
 
 public class FishingAchievementFactory extends AbstractAchievementFactory {
 	public static final String ID_VISTULA_FISH = "obtain.fish.vistula";
+	public static final String ID_FULL_NET = "obtain.fish.vistula.100";
 	public static final String ID_FISH_ORDERS = "sell.food.fishorders";
 	private static final String[] FISH_FOR_SALE = {
 			"okoń", "makrela", "płotka", "palia alpejska", "błazenek", "pokolec", "pstrąg",
@@ -35,6 +36,12 @@ public class FishingAchievementFactory extends AbstractAchievementFactory {
 				"Złowiono wszystkie siedem gatunków ryb występujących w Wiśle",
 				Achievement.EASY_BASE_SCORE, true,
 				new PlayerHasHarvestedNumberOfItemsCondition(1, VistulaFishing.species())));
+
+		achievements.add(createAchievement(
+				ID_FULL_NET, "Pełna sieć",
+				"Złowiono łącznie 100 ryb z gatunków występujących w Wiśle",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				(player, sentence, npc) -> VistulaFishing.totalCatches(player) >= 100));
 
 		achievements.add(createAchievement(
 				ID_FISH_ORDERS, "Stały dostawca",
