@@ -60,6 +60,7 @@
   - „Czarne Złoto” – wydobądź 100 sztuk węgla i wyprodukuj 100 sztuk węgla drzewnego
   - „Tartacznik” – wyprodukuj 100 desek w tartaku Sambora
   - „Od Pnia do Kuźni” – zdobądź 50 polan ze ścinania drzew, wyprodukuj 50 desek i odbierz 100 bełtów od Wincentego
+  - „Runiczny Warsztat” – wytwórz po jednym glifie z każdego z 21 przepisów na stole runicznym
   - „Runiczny Tryptyk” – wytwórz glify Peruna, Swaroga i Tytana
   - „Pierwsza Klasa” – ulepsz dowolny glif do poziomu III
   - „Pełny Ołtarz” – obsadź glifami wszystkie siedem miejsc na ołtarzu runicznym jednocześnie
@@ -68,6 +69,7 @@
   - „Weteran z Tarnowa” – wygraj 10 zwykłych prób, w tym przynajmniej jedną na poziomie Weteran lub wyższym
   - „Pogromca Areny” – wygraj zwykłą próbę na poziomie Legenda
   - „Błyskawiczna Próba” – wygraj zwykłą próbę na poziomie Łowca lub wyższym w mniej niż 7 minut
+  - „Z Jedną Ręką za Plecami” – wygraj zwykłą próbę na poziomie Weteran lub wyższym bez tarczy przez całą walkę
   - „Cztery Tygodnie Chwały” – wygraj każde z czterech wyzwań tygodniowych
   - „Bez Kropli” – wygraj „Trzy eliksiry” bez użycia eliksiru leczniczego
   - „Z Zapasem Czasu” – ukończ „Wyścig z czasem” przed upływem połowy wyznaczonego czasu
