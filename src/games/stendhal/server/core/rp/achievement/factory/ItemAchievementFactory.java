@@ -14,16 +14,13 @@ package games.stendhal.server.core.rp.achievement.factory;
 import java.util.Collection;
 import java.util.LinkedList;
 
-import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
 import games.stendhal.server.core.rp.achievement.condition.NamedScrollsCondition;
-import games.stendhal.server.entity.Entity;
-import games.stendhal.server.entity.npc.ChatCondition;
+import games.stendhal.server.core.rp.achievement.condition.TotalCountCondition;
 import games.stendhal.server.entity.npc.condition.AndCondition;
 import games.stendhal.server.entity.npc.condition.PlayerLootedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.QuestCompletedCondition;
-import games.stendhal.server.entity.player.Player;
 
 /**
  * Factory for item related achievements.
@@ -145,31 +142,13 @@ public class ItemAchievementFactory extends AbstractAchievementFactory {
 				"item.dragonclaws", "Smocza Wystawa",
 				"Zdobyto łącznie 10 różnych smoczych pazurów",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String dragonclaws: ITEMS_DRAGONCLAWS) {
-							items += player.getNumberOfLootsForItem(dragonclaws);
-						}
-						return items >= 10;
-					}
-				}));
+				TotalCountCondition.loot(10, ITEMS_DRAGONCLAWS)));
 
 		achievements.add(createAchievement(
 				"item.angelfeathers", "Anielskie Skrzydła",
 				"Zdobyto łącznie 1,000 różnych anielskich piór",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String angel: ITEMS_ANGELFEATHERS) {
-							items += player.getNumberOfLootsForItem(angel);
-						}
-						return items >= 1000;
-					}
-				}));
+				TotalCountCondition.loot(1000, ITEMS_ANGELFEATHERS)));
 
 		achievements.add(createAchievement(
 				"item.horns", "Rogaty Władca",

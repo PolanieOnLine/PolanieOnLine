@@ -15,18 +15,16 @@ package games.stendhal.server.core.rp.achievement.factory;
 import java.util.Collection;
 import java.util.LinkedList;
 
-import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.constants.KillType;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
+import games.stendhal.server.core.rp.achievement.condition.ArenaVictoryCondition;
 import games.stendhal.server.core.rp.achievement.condition.KilledRareCreatureCondition;
 import games.stendhal.server.core.rp.achievement.condition.KilledSharedAllCreaturesCondition;
 import games.stendhal.server.core.rp.achievement.condition.KilledSoloAllCreaturesCondition;
-import games.stendhal.server.entity.Entity;
-import games.stendhal.server.entity.npc.ChatCondition;
+import games.stendhal.server.core.rp.achievement.condition.TotalCountCondition;
 import games.stendhal.server.entity.npc.condition.AndCondition;
 import games.stendhal.server.entity.npc.condition.PlayerHasKilledNumberOfCreaturesCondition;
-import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
 import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
 import games.stendhal.server.maps.challengearena.weekly.WeeklyChallengeProgress;
@@ -188,11 +186,6 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 			"szarak gigant"
 	};
 
-	private static boolean reachedTier(final Player player, final ChallengeArenaTier minimum) {
-		final ChallengeArenaTier best = ChallengeArenaRewardService.getBestTier(player);
-		return ChallengeArenaRewardService.getWins(player) > 0 && best != null && best.compareTo(minimum) >= 0;
-	}
-
 	@Override
 	public Collection<Achievement> createAchievements() {
 		final LinkedList<Achievement> achievements = new LinkedList<Achievement>();
@@ -207,8 +200,7 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				"fight.arena.veteran", "Weteran z Tarnowa",
 				"Wygrano 10 zwykłych prób na arenie, w tym przynajmniej jedną na poziomie Weteran lub wyższym",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				(player, sentence, npc) -> ChallengeArenaRewardService.getWins(player) >= 10
-						&& reachedTier(player, ChallengeArenaTier.VETERAN)));
+				new ArenaVictoryCondition(10, ChallengeArenaTier.VETERAN)));
 
 		achievements.add(createAchievement(
 				"fight.arena.speed", "Błyskawiczna Próba",
@@ -250,8 +242,7 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				ID_ARENA_LEGEND, "Pogromca Areny",
 				"Wygrano zwykłą próbę na poziomie Legenda na Arenie Wyzwań w Tarnowie",
 				Achievement.HARD_BASE_SCORE, true,
-				(player, sentence, npc) -> ChallengeArenaRewardService.getWins(player) > 0
-						&& ChallengeArenaRewardService.getBestTier(player) == ChallengeArenaTier.LEGEND));
+				new ArenaVictoryCondition(1, ChallengeArenaTier.LEGEND)));
 
 		achievements.add(createAchievement(
 				ID_RATS, "Łowca Szczurów",
@@ -350,16 +341,7 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				ID_DRAGONSLAYER, "Pogromca Smoków",
 				"Pokonano łącznie 1,000 różnych smoków",
 				Achievement.HARD_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String dragon: ENEMIES_DRAGONSLAYER) {
-							kills += player.getSoloKill(dragon) + player.getSharedKill(dragon);
-						}
-						return kills >= 1000;
-					}
-				}
+				TotalCountCondition.kills(1000, ENEMIES_DRAGONSLAYER)
 		));
 
 		achievements.add(createAchievement(
@@ -396,18 +378,7 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				ID_MERMAIDS, "Serenada Syren",
 				"Pokonano łącznie 5,000 syren klejnotowych różnych rodzajów",
 				Achievement.HARD_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity npc) {
-						int kills = 0;
-
-						for (final String mermaid: ENEMIES_MERMAIDS) {
-							kills += player.getSoloKill(mermaid) + player.getSharedKill(mermaid);
-						}
-
-						return kills >= 5000;
-					}
-				}
+				TotalCountCondition.kills(5000, ENEMIES_MERMAIDS)
 		));
 
 		achievements.add(createAchievement(
@@ -420,16 +391,7 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				ID_ZOMBIES, "Apokalipsa Zombi",
 				"Pokonano łącznie 500 różnych zombi",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String zombie: ENEMIES_ZOMBIES) {
-							kills += player.getSoloKill(zombie) + player.getSharedKill(zombie);
-						}
-						return kills >= 500;
-					}
-				}
+				TotalCountCondition.kills(500, ENEMIES_ZOMBIES)
 		));
 
 		achievements.add(createAchievement(
@@ -454,48 +416,21 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				ID_KNIGHTS, "Król Artur",
 				"Pokonano łącznie 2,500 różnych rycerzy",
 				Achievement.HARD_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String knight: ENEMIES_KNIGHTS) {
-							kills += player.getSoloKill(knight) + player.getSharedKill(knight);
-						}
-						return kills >= 2500;
-					}
-				}
+				TotalCountCondition.kills(2500, ENEMIES_KNIGHTS)
 		));
 
 		achievements.add(createAchievement(
 				ID_GNOMES, "Gnominadia",
 				"Pokonano łącznie 1,000 różnych gnomów",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String gnomes: ENEMIES_GNOMES) {
-							kills += player.getSoloKill(gnomes) + player.getSharedKill(gnomes);
-						}
-						return kills >= 1000;
-					}
-				}
+				TotalCountCondition.kills(1000, ENEMIES_GNOMES)
 		));
 
 		achievements.add(createAchievement(
 				ID_GNOMES2, "Skośne Czapeczki",
 				"Pokonano łącznie 1,000 różnych skrzatów",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String gnomes: ENEMIES_GNOMES2) {
-							kills += player.getSoloKill(gnomes) + player.getSharedKill(gnomes);
-						}
-						return kills >= 1000;
-					}
-				}
+				TotalCountCondition.kills(1000, ENEMIES_GNOMES2)
 		));
 
 		achievements.add(createAchievement(
@@ -514,32 +449,14 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				ID_PIRATES, "Nowa Załoga",
 				"Pokonano łącznie 1,000 piratów z wysp",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String pirates: ENEMIES_PIRATES) {
-							kills += player.getSoloKill(pirates) + player.getSharedKill(pirates);
-						}
-						return kills >= 1000;
-					}
-				}
+				TotalCountCondition.kills(1000, ENEMIES_PIRATES)
 		));
 
 		achievements.add(createAchievement(
 				ID_MOUNTAINELVES, "Spiczasty Gatunek",
 				"Pokonano łącznie 1,500 elfów górskich",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String elves: ENEMIES_MOUNTAINELVES) {
-							kills += player.getSoloKill(elves) + player.getSharedKill(elves);
-						}
-						return kills >= 1500;
-					}
-				}
+				TotalCountCondition.kills(1500, ENEMIES_MOUNTAINELVES)
 		));
 
 		achievements.add(createAchievement(
@@ -564,48 +481,21 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				ID_LAWINY, "Bezpieczna Trasa",
 				"Pokonano łącznie 1,000 różnych lawin",
 				Achievement.HARD_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String lawiny: ENEMIES_LAWINY) {
-							kills += player.getSoloKill(lawiny) + player.getSharedKill(lawiny);
-						}
-						return kills >= 1000;
-					}
-				}
+				TotalCountCondition.kills(1000, ENEMIES_LAWINY)
 		));
 
 		achievements.add(createAchievement(
 				ID_ZBOJNICYLESNI, "Leśni Bandyci",
 				"Pokonano łącznie 400 zbójników leśnych",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String zbojnik: ENEMIES_ZBOJNICYLESNI) {
-							kills += player.getSoloKill(zbojnik) + player.getSharedKill(zbojnik);
-						}
-						return kills >= 400;
-					}
-				}
+				TotalCountCondition.kills(400, ENEMIES_ZBOJNICYLESNI)
 		));
 
 		achievements.add(createAchievement(
 				ID_ZBOJNICYGORSCY, "Gromadka Bandy",
 				"Pokonano łącznie 400 zbójników górskich",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int kills = 0;
-						for (final String zbojnik: ENEMIES_ZBOJNICYGORSCY) {
-							kills += player.getSoloKill(zbojnik) + player.getSharedKill(zbojnik);
-						}
-						return kills >= 400;
-					}
-				}
+				TotalCountCondition.kills(400, ENEMIES_ZBOJNICYGORSCY)
 		));
 
 		achievements.add(createAchievement(

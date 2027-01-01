@@ -26,9 +26,8 @@ import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
 import games.stendhal.server.core.rp.achievement.condition.BoughtNumberOfCondition;
 import games.stendhal.server.core.rp.achievement.condition.SoldNumberOfCondition;
-import games.stendhal.server.entity.Entity;
+import games.stendhal.server.core.rp.achievement.condition.TotalCountCondition;
 import games.stendhal.server.entity.npc.ChatAction;
-import games.stendhal.server.entity.npc.ChatCondition;
 import games.stendhal.server.entity.npc.ConversationStates;
 import games.stendhal.server.entity.npc.EventRaiser;
 import games.stendhal.server.entity.npc.NPCList;
@@ -170,31 +169,13 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 				ID_AID_KNOWLEDGE, "Pierwsza Pomoc",
 				"Zakupiono eliksir",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String potions: ITEMS_HEALTH_IMPORTANT) {
-							items += player.getQuantityOfBoughtItems(potions);
-						}
-						return items >= 1;
-					}
-				}));
+				TotalCountCondition.purchases(1, ITEMS_HEALTH_IMPORTANT)));
 
 		achievements.add(createAchievement(
 				ID_HEALTH_IMPORTANT, "Zdrowie Najważniejsze",
 				"Zakupiono łącznie 500 różnych eliksirów",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String potions: ITEMS_HEALTH_IMPORTANT) {
-							items += player.getQuantityOfBoughtItems(potions);
-						}
-						return items >= 500;
-					}
-				}));
+				TotalCountCondition.purchases(500, ITEMS_HEALTH_IMPORTANT)));
 
 		achievements.add(createAchievement(
 				ID_VANILLA_OR_CHOCOLATE, "Wanilia czy Czekolada",
@@ -214,31 +195,13 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 				ID_LOVE_HOTDOGS, "Miłośnik Hotdogów",
 				"Zakupiono łącznie 500 różnych hotdogów",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String hotdogs: ITEMS_LOVE_HOTDOGS) {
-							items += player.getQuantityOfBoughtItems(hotdogs);
-						}
-						return items >= 500;
-					}
-				}));
+				TotalCountCondition.purchases(500, ITEMS_LOVE_HOTDOGS)));
 
 		achievements.add(createAchievement(
 				ID_SANDWICHES, "Kanapkowicz",
 				"Zakupiono łącznie 1,000 różnych kanapek",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String sandwiches: ITEMS_SANDWICHES) {
-							items += player.getQuantityOfBoughtItems(sandwiches);
-						}
-						return items >= 1000;
-					}
-				}));
+				TotalCountCondition.purchases(1000, ITEMS_SANDWICHES)));
 
 		achievements.add(createAchievement(
 				ID_SCROLLS, "Wygodny Podróżnik",
@@ -252,12 +215,7 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 				ID_HOUSE, "Nie ma to jak w Domu",
 				"Zakupiono pierwszy domek",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-						return player.hasQuest("house");
-					}
-				}
+				(player, sentence, npc) -> player.hasQuest("house")
 		));
 
 		achievements.add(createAchievement(
@@ -297,16 +255,7 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 				ID_MUSHROOMS, "Hodowca Kapeluszników",
 				"Sprzedano łącznie 2,000 różnych grzybów",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String mushrooms: ITEMS_MUSHROOMS) {
-							items += player.getQuantityOfSoldItems(mushrooms);
-						}
-						return items >= 2000;
-					}
-				}));
+				TotalCountCondition.sales(2000, ITEMS_MUSHROOMS)));
 
 		achievements.add(createAchievement(
 				ID_MAGICS, "Zbędne Czary",
@@ -318,16 +267,7 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 				ID_BARS, "Wartość Złota",
 				"Sprzedano łącznie 777 sztabek złota lub mithrilu",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String bars: ITEMS_BARS) {
-							items += player.getQuantityOfSoldItems(bars);
-						}
-						return items >= 777;
-					}
-				}));
+				TotalCountCondition.sales(777, ITEMS_BARS)));
 
 		achievements.add(createAchievement(
 				ID_SNOWBALLS, "Zrzut Śnieżek",
@@ -411,16 +351,8 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 				"sell.food.fishshop", "Działalność Rybacka",
 				"Sprzedano łącznie 1,000 różnych ryb",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				(player, sentence, npc) -> soldFish(player) >= 1000));
+				TotalCountCondition.sales(1000, FISH_FOR_SALE)));
 		return achievements;
-	}
-
-	private static int soldFish(final Player player) {
-		int count = 0;
-		for (final String fish : FISH_FOR_SALE) {
-			count += player.getQuantityOfSoldItems(fish);
-		}
-		return count;
 	}
 
 	private static class RespondToPurchaseAmountInquiry implements ChatAction {

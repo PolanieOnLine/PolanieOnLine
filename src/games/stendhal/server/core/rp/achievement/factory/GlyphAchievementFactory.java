@@ -19,6 +19,7 @@ import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
 import games.stendhal.server.core.rule.glyph.GlyphCraftingService;
 import games.stendhal.server.entity.npc.condition.PlayerProducedNumberOfItemsCondition;
+import games.stendhal.server.entity.npc.condition.QuestCompletedCondition;
 import games.stendhal.server.entity.player.Player;
 
 public class GlyphAchievementFactory extends AbstractAchievementFactory {
@@ -43,7 +44,7 @@ public class GlyphAchievementFactory extends AbstractAchievementFactory {
 						new PlayerProducedNumberOfItemsCondition(1, "glif Peruna", "glif Swaroga", "glif Tytana")),
 				createAchievement(ID_LEVEL_THREE, "Pierwsza Klasa",
 						"Ulepszono glif do poziomu III", Achievement.MEDIUM_BASE_SCORE, true,
-						(player, sentence, npc) -> player.isQuestCompleted(LEVEL_THREE_SLOT)),
+						new QuestCompletedCondition(LEVEL_THREE_SLOT)),
 				createAchievement("glyphs.altar", "Pełny Ołtarz",
 						"Obsadzono jednocześnie wszystkie siedem miejsc na ołtarzu runicznym",
 						Achievement.MEDIUM_BASE_SCORE, true,

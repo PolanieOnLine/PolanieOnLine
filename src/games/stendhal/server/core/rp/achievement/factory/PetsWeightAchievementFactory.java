@@ -14,15 +14,11 @@ package games.stendhal.server.core.rp.achievement.factory;
 import java.util.Collection;
 import java.util.LinkedList;
 
-import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.entity.Entity;
-import games.stendhal.server.entity.creature.Goat;
-import games.stendhal.server.entity.creature.Pet;
-import games.stendhal.server.entity.creature.Sheep;
-import games.stendhal.server.entity.npc.ChatCondition;
+import games.stendhal.server.core.rp.achievement.condition.PetWeightCondition;
 import games.stendhal.server.entity.player.Player;
+
 /**
  * Factory for required weight achievements of pets, or sheep, or goat
  *  
@@ -42,36 +38,18 @@ public class PetsWeightAchievementFactory extends AbstractAchievementFactory {
 		achievements.add(createAchievement(
 				"weight.sheep.100", "Wypasiona Owca",
 				"Wypasiono owcę do 100 wagi",
-				Achievement.EASY_BASE_SCORE, true, 
-					new ChatCondition() {
-						@Override
-						public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-							final Sheep sheep = player.getSheep();
-							return sheep != null && sheep.getWeight() >= 100;
-						}
-					}));
+				Achievement.EASY_BASE_SCORE, true,
+				new PetWeightCondition(Player::getSheep, 100)));
 		achievements.add(createAchievement(
 				"weight.goat.100", "Wypasiona Koza",
 				"Wypasiono kozę do 100 wagi",
 				Achievement.EASY_BASE_SCORE, true,
-					new ChatCondition() {
-						@Override
-						public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-							final Goat goat = player.getGoat();
-							return goat != null && goat.getWeight() >= 100;
-						}
-					}));
+				new PetWeightCondition(Player::getGoat, 100)));
 		achievements.add(createAchievement(
 				"weight.pet.100", "Duże Zwierzątko",
 				"Zwierzątko urosło do 100 wagi",
 				Achievement.EASY_BASE_SCORE, true,
-					new ChatCondition() {
-						@Override
-						public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-							final Pet pet = player.getPet();
-							return pet != null && pet.getWeight() >= 100;
-						}
-					}));
+				new PetWeightCondition(Player::getPet, 100)));
 
 		return achievements;
 	}
