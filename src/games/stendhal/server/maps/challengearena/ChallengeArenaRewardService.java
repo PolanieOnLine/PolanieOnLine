@@ -25,6 +25,8 @@ public final class ChallengeArenaRewardService {
 	private static final int BEST_TIER = 1;
 	private static final int BEST_TIME = 2;
 	private static final int SPENT = 3;
+	private static final int FAST_VICTORY = 4;
+	private static final long FAST_VICTORY_LIMIT = 7 * 60_000L;
 
 	private ChallengeArenaRewardService() {
 	}
@@ -44,6 +46,16 @@ public final class ChallengeArenaRewardService {
 
 	public static long getBestTimeMillis(final Player player) {
 		return player == null ? 0L : getLong(player, BEST_TIME);
+	}
+
+	public static boolean hasFastVictory(final Player player) {
+		return getWins(player) > 0 && ("done".equals(player.getQuest(STATS_SLOT, FAST_VICTORY))
+				|| isFastVictory(getBestTier(player), getBestTimeMillis(player)));
+	}
+
+	private static boolean isFastVictory(final ChallengeArenaTier tier, final long durationMillis) {
+		return tier != null && tier.compareTo(ChallengeArenaTier.HUNTER) >= 0
+				&& durationMillis > 0 && durationMillis < FAST_VICTORY_LIMIT;
 	}
 
 	public static long getTotalSpent(final Player player) {
@@ -109,6 +121,10 @@ public final class ChallengeArenaRewardService {
 
 		final String savedTier = player.getQuest(STATS_SLOT, BEST_TIER);
 		final ChallengeArenaTier previous = ChallengeArenaTier.fromRecord(savedTier);
+		// A faster win at a lower tier does not replace the ranked record.
+		if (isFastVictory(tier, durationMillis) || isFastVictory(previous, getBestTimeMillis(player))) {
+			player.setQuest(STATS_SLOT, FAST_VICTORY, "done");
+		}
 		final boolean higherTier = previous == null || tier.compareTo(previous) > 0;
 		final ChallengeArenaTier best = higherTier ? tier : previous;
 		if (!best.name().equals(savedTier)) {

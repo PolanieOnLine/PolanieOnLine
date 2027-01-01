@@ -47,7 +47,7 @@ public class ReadAchievementsOnLogin implements LoginListener, TurnListener {
 		for (String identifier : identifiers) {
 			p.addReachedAchievement(identifier);
 		}
-		if (command.hasUpgradedGlyph() && !p.hasQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT)) {
+		if (command.hasUpgradedGlyph() && !p.isQuestCompleted(GlyphAchievementFactory.LEVEL_THREE_SLOT)) {
 			p.setQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT, "done");
 		}
 		SingletonRepository.getAchievementNotifier().onLogin(p);

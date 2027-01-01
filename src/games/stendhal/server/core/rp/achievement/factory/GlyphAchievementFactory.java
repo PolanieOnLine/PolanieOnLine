@@ -38,7 +38,7 @@ public class GlyphAchievementFactory extends AbstractAchievementFactory {
 						new PlayerProducedNumberOfItemsCondition(1, "glif Peruna", "glif Swaroga", "glif Tytana")),
 				createAchievement(ID_LEVEL_THREE, "Pierwsza klasa",
 						"Ulepszono glif do poziomu III", Achievement.MEDIUM_BASE_SCORE, true,
-						(player, sentence, npc) -> player.hasQuest(LEVEL_THREE_SLOT)),
+						(player, sentence, npc) -> player.isQuestCompleted(LEVEL_THREE_SLOT)),
 				createAchievement("glyphs.altar", "Pełny ołtarz",
 						"Obsadzono jednocześnie wszystkie siedem miejsc na ołtarzu runicznym",
 						Achievement.MEDIUM_BASE_SCORE, true,

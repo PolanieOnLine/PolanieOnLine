@@ -214,9 +214,7 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				"fight.arena.speed", "Błyskawiczna próba",
 				"Ukończono zwykłą próbę na poziomie Łowca lub wyższym w mniej niż 7 minut",
 				Achievement.HARD_BASE_SCORE, true,
-				(player, sentence, npc) -> reachedTier(player, ChallengeArenaTier.HUNTER)
-						&& ChallengeArenaRewardService.getBestTimeMillis(player) > 0
-						&& ChallengeArenaRewardService.getBestTimeMillis(player) < 7 * 60_000L));
+				(player, sentence, npc) -> ChallengeArenaRewardService.hasFastVictory(player)));
 
 		achievements.add(createAchievement(
 				"fight.arena.weekly.no_potions", "Bez kropli",

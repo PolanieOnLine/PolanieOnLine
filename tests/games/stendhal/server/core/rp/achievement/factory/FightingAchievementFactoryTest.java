@@ -209,6 +209,16 @@ public class FightingAchievementFactoryTest extends AchievementTestHelper {
 	}
 
 	@Test
+	public void fastHunterVictoryCountsAfterSlowerLegendWithoutChangingRanking() {
+		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.LEGEND, 480_000);
+		assertFalse(achievementReached(player, "fight.arena.speed"));
+		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.HUNTER, 419_999);
+		assertTrue(achievementReached(player, "fight.arena.speed"));
+		assertEquals(ChallengeArenaTier.LEGEND, ChallengeArenaRewardService.getBestTier(player));
+		assertEquals(480_000, ChallengeArenaRewardService.getBestTimeMillis(player));
+	}
+
+	@Test
 	public void testArenaTimeRequiresHunterOrHigherAndLessThanSevenMinutes() {
 		final String id = "fight.arena.speed";
 		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.SKIRMISH, 1000);

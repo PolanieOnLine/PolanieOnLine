@@ -193,7 +193,7 @@ public final class GlyphUpgradeService implements LogoutListener {
             return false;
         }
         if (player.getZone() != null) player.notifyWorldAboutChanges();
-        if (target == 3 && !player.hasQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT)) {
+        if (target == 3 && !player.isQuestCompleted(GlyphAchievementFactory.LEVEL_THREE_SLOT)) {
             player.setQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT, "done");
             AchievementNotifier.get().onGlyphChange(player);
         }
