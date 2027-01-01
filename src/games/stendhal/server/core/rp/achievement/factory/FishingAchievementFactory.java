@@ -41,14 +41,14 @@ public class FishingAchievementFactory extends AbstractAchievementFactory {
 	public Collection<Achievement> createAchievements() {
 		final List<Achievement> achievements = new ArrayList<>();
 		achievements.add(createAchievement(
-				"quest.fishing.license", "Z kartą w kieszeni",
+				"quest.fishing.license", "Z Kartą w Kieszeni",
 				"Zdano obie części egzaminu na kartę rybacką u Santiago",
 				Achievement.EASY_BASE_SCORE, true,
 				new AndCondition(new QuestCompletedCondition(FishermansLicenseQuiz.QUEST_SLOT),
 						new QuestCompletedCondition(FishermansLicenseCollector.QUEST_SLOT))));
 
 		achievements.add(createAchievement(
-				"production.fishing.trout", "Z wędki do wędzarni",
+				"production.fishing.trout", "Z Wędki do Wędzarni",
 				"Złowiono 25 pstrągów i odebrano 25 wędzonych pstrągów",
 				Achievement.MEDIUM_BASE_SCORE, true,
 				new AndCondition(new PlayerHasHarvestedNumberOfItemsCondition(25, "pstrąg"),
@@ -61,13 +61,13 @@ public class FishingAchievementFactory extends AbstractAchievementFactory {
 				new PlayerHasHarvestedNumberOfItemsCondition(1, VistulaFishing.species())));
 
 		achievements.add(createAchievement(
-				ID_FULL_NET, "Pełna sieć",
+				ID_FULL_NET, "Pełna Sieć",
 				"Złowiono łącznie 100 ryb z gatunków występujących w Wiśle",
 				Achievement.MEDIUM_BASE_SCORE, true,
 				(player, sentence, npc) -> VistulaFishing.totalCatches(player) >= 100));
 
 		achievements.add(createAchievement(
-				ID_FISH_ORDERS, "Stały dostawca",
+				ID_FISH_ORDERS, "Stały Dostawca",
 				"Zrealizowano siedem dziennych zamówień na ryby u Miłorada",
 				Achievement.EASY_BASE_SCORE, true,
 				(player, sentence, npc) -> MiloradFishOrders.completedOrders(player) >= 7));

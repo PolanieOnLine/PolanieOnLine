@@ -51,27 +51,27 @@
 ---
 * Dodano kategorie osiągnięć „Wędkarstwo” i „Glify”
 * Dodano nowe osiągnięcia
-  - „Z kartą w kieszeni” – zdaj obie części egzaminu na kartę rybacką u Santiago
+  - „Z Kartą w Kieszeni” – zdaj obie części egzaminu na kartę rybacką u Santiago
   - „Wędkarz znad Wisły” – złów po jednej rybie z każdego z siedmiu gatunków występujących w Wiśle
-  - „Pełna sieć” – złów łącznie 100 ryb z gatunków występujących w Wiśle
-  - „Stały dostawca” – zrealizuj siedem dziennych zamówień na ryby u Miłorada
-  - „Z wędki do wędzarni” – złów 25 pstrągów i odbierz 25 wędzonych pstrągów
-  - „Złota żyła” – zdobądź 100 bryłek złota przez wydobycie lub płukanie
-  - „Czarne złoto” – wydobądź 100 sztuk węgla i wyprodukuj 100 sztuk węgla drzewnego
+  - „Pełna Sieć” – złów łącznie 100 ryb z gatunków występujących w Wiśle
+  - „Stały Dostawca” – zrealizuj siedem dziennych zamówień na ryby u Miłorada
+  - „Z Wędki do Wędzarni” – złów 25 pstrągów i odbierz 25 wędzonych pstrągów
+  - „Złota Żyła” – zdobądź 100 bryłek złota przez wydobycie lub płukanie
+  - „Czarne Złoto” – wydobądź 100 sztuk węgla i wyprodukuj 100 sztuk węgla drzewnego
   - „Tartacznik” – wyprodukuj 100 desek w tartaku Sambora
-  - „Od pnia do kuźni” – zdobądź 50 polan ze ścinania drzew, wyprodukuj 50 desek i odbierz 100 bełtów od Wincentego
-  - „Runiczny tryptyk” – wytwórz glify Peruna, Swaroga i Tytana
-  - „Pierwsza klasa” – ulepsz dowolny glif do poziomu III
-  - „Pełny ołtarz” – obsadź glifami wszystkie siedem miejsc na ołtarzu runicznym jednocześnie
-  - „Własna mapa” – miej przy sobie pięć zwojów o różnych własnych nazwach, z których każdy prowadzi w inne miejsce
-  - „Stały bywalec” – wygraj 25 zwykłych prób na Arenie Wyzwań w Tarnowie
+  - „Od Pnia do Kuźni” – zdobądź 50 polan ze ścinania drzew, wyprodukuj 50 desek i odbierz 100 bełtów od Wincentego
+  - „Runiczny Tryptyk” – wytwórz glify Peruna, Swaroga i Tytana
+  - „Pierwsza Klasa” – ulepsz dowolny glif do poziomu III
+  - „Pełny Ołtarz” – obsadź glifami wszystkie siedem miejsc na ołtarzu runicznym jednocześnie
+  - „Własna Mapa” – miej przy sobie pięć zwojów o różnych własnych nazwach, z których każdy prowadzi w inne miejsce
+  - „Stały Bywalec” – wygraj 25 zwykłych prób na Arenie Wyzwań w Tarnowie
   - „Weteran z Tarnowa” – wygraj 10 zwykłych prób, w tym przynajmniej jedną na poziomie Weteran lub wyższym
-  - „Pogromca areny” – wygraj zwykłą próbę na poziomie Legenda
-  - „Błyskawiczna próba” – wygraj zwykłą próbę na poziomie Łowca lub wyższym w mniej niż 7 minut
-  - „Cztery tygodnie chwały” – wygraj każde z czterech wyzwań tygodniowych
-  - „Bez kropli” – wygraj „Trzy eliksiry” bez użycia eliksiru leczniczego
-  - „Z zapasem czasu” – ukończ „Wyścig z czasem” przed upływem połowy wyznaczonego czasu
-  - „Nie ma odwrotu” – wygraj „Napór” po walce z przeciwnikami z trzech fal jednocześnie
+  - „Pogromca Areny” – wygraj zwykłą próbę na poziomie Legenda
+  - „Błyskawiczna Próba” – wygraj zwykłą próbę na poziomie Łowca lub wyższym w mniej niż 7 minut
+  - „Cztery Tygodnie Chwały” – wygraj każde z czterech wyzwań tygodniowych
+  - „Bez Kropli” – wygraj „Trzy eliksiry” bez użycia eliksiru leczniczego
+  - „Z Zapasem Czasu” – ukończ „Wyścig z czasem” przed upływem połowy wyznaczonego czasu
+  - „Nie ma Odwrotu” – wygraj „Napór” po walce z przeciwnikami z trzech fal jednocześnie
 
 *poprawki błędów*
 ---

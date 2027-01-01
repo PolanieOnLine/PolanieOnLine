@@ -61,7 +61,7 @@ public class ItemAchievementFactory extends AbstractAchievementFactory {
 		final LinkedList<Achievement> achievements = new LinkedList<Achievement>();
 
 		achievements.add(createAchievement(
-				"item.scrolls.named", "Własna mapa",
+				"item.scrolls.named", "Własna Mapa",
 				"Posiadano pięć zwojów o różnych własnych nazwach prowadzących do różnych miejsc",
 				Achievement.EASY_BASE_SCORE, true,
 				(player, sentence, npc) -> hasNamedDestinations(player)));

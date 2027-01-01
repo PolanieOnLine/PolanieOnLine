@@ -32,14 +32,14 @@ public class GlyphAchievementFactory extends AbstractAchievementFactory {
 	@Override
 	public Collection<Achievement> createAchievements() {
 		return Arrays.asList(
-				createAchievement("glyphs.trio", "Runiczny tryptyk",
+				createAchievement("glyphs.trio", "Runiczny Tryptyk",
 						"Wytworzono glify Peruna, Swaroga i Tytana",
 						Achievement.MEDIUM_BASE_SCORE, true,
 						new PlayerProducedNumberOfItemsCondition(1, "glif Peruna", "glif Swaroga", "glif Tytana")),
-				createAchievement(ID_LEVEL_THREE, "Pierwsza klasa",
+				createAchievement(ID_LEVEL_THREE, "Pierwsza Klasa",
 						"Ulepszono glif do poziomu III", Achievement.MEDIUM_BASE_SCORE, true,
 						(player, sentence, npc) -> player.isQuestCompleted(LEVEL_THREE_SLOT)),
-				createAchievement("glyphs.altar", "Pełny ołtarz",
+				createAchievement("glyphs.altar", "Pełny Ołtarz",
 						"Obsadzono jednocześnie wszystkie siedem miejsc na ołtarzu runicznym",
 						Achievement.MEDIUM_BASE_SCORE, true,
 						(player, sentence, npc) -> hasFullAltar(player)));

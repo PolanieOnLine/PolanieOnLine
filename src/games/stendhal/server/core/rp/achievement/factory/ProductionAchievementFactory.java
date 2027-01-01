@@ -102,14 +102,14 @@ public class ProductionAchievementFactory extends AbstractAchievementFactory {
 					}
 				}));
 
-		achievements.add(createAchievement("production.woodwork", "Od pnia do kuźni",
+		achievements.add(createAchievement("production.woodwork", "Od Pnia do Kuźni",
 				"Ścięto 50 polan, wyprodukowano 50 desek i odebrano 100 bełtów od Wincentego",
 				Achievement.MEDIUM_BASE_SCORE, true,
 				new AndCondition(new PlayerHasHarvestedNumberOfItemsCondition(50, "polano"),
 						new PlayerProducedNumberOfItemsCondition(50, "deski"),
 						new PlayerProducedNumberOfItemsCondition(100, "bełt"))));
 
-		achievements.add(createAchievement("production.coal", "Czarne złoto",
+		achievements.add(createAchievement("production.coal", "Czarne Złoto",
 				"Wydobyto 100 sztuk węgla i wyprodukowano 100 sztuk węgla drzewnego",
 				Achievement.MEDIUM_BASE_SCORE, true,
 				new AndCondition(new PlayerMinedNumberOfItemsCondition(100, "węgiel"),

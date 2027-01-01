@@ -81,7 +81,7 @@ public class ObtainAchievementsFactory extends AbstractAchievementFactory {
 						"pieczarka", "borowik", "muchomor")));
 
 		achievements.add(createAchievement(
-				"obtain.gold.100", "Złota żyła",
+				"obtain.gold.100", "Złota Żyła",
 				"Zdobyto 100 bryłek złota przez wydobycie lub płukanie",
 				Achievement.MEDIUM_BASE_SCORE, true,
 				new PlayerMinedNumberOfItemsCondition(100, "bryłka złota")));
