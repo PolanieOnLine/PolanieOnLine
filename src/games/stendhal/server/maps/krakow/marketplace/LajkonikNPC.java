@@ -11,6 +11,7 @@
  ***************************************************************************/
 package games.stendhal.server.maps.krakow.marketplace;
 
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,10 @@ public class LajkonikNPC implements ZoneConfigurator {
 			protected void createDialog() {
 				addGreeting();
 				addJob("Jeżeli chcesz mogę ci opowiedzieć #'historię' z roku #'1287'.");
+				addReply(Arrays.asList("historię", "historia", "story", "1287"),
+						"W 1287 roku Tatarzy podeszli pod Kraków. Myślisz, że zatrzymały ich kamienne mury? "
+						+ "Wtedy miasta broniły jeszcze drewniane umocnienia. Tatarzy nie zdołali się przez nie przedrzeć. "
+						+ "A skąd mój strój? Legenda głosi, że jeden z flisaków ze Zwierzyńca przebrał się za tatarskiego wodza i tak wjechał na rynek!");
 				addOffer("Mam do zaoferowania #'długi łuk' oraz #'wzmocnione drewniane strzały'.");
 				addReply("wzmocnione drewniane strzały", "Te strzały są ulepszoną wersją zwykłych drewnianych strzał. Są zrobione z bardzo mocnego dębu wzmonionego odrobiną żeliwa. Powiedz mi tylko #buy <liczba> #'wzmocniona drewniana strzała'.");
 				addReply("długi łuk", "Powiedz mi tylko #kup #'długi łuk'.");
