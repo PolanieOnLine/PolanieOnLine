@@ -23,10 +23,6 @@ public class FishingAchievementFactory extends AbstractAchievementFactory {
 	public static final String ID_VISTULA_FISH = "obtain.fish.vistula";
 	public static final String ID_FULL_NET = "obtain.fish.vistula.100";
 	public static final String ID_FISH_ORDERS = "sell.food.fishorders";
-	private static final String[] FISH_FOR_SALE = {
-			"okoń", "makrela", "płotka", "palia alpejska", "błazenek", "pokolec", "pstrąg",
-			"dorsz", "skrzydlica", "tuńczyk", "leszcz", "szczupak", "karp", "karp lustrzeń"
-	};
 
 	@Override
 	protected Category getCategory() {
@@ -68,7 +64,6 @@ public class FishingAchievementFactory extends AbstractAchievementFactory {
 				Achievement.EASY_BASE_SCORE, true,
 				(player, sentence, npc) -> MiloradFishOrders.completedOrders(player) >= 7));
 
-		// Keep the original identifiers so existing awards follow the new category.
 		achievements.add(createAchievement(
 				"obtain.fish", "Rybak",
 				"Wyłowiono po 15 ryb każdego rodzaju",
@@ -77,19 +72,6 @@ public class FishingAchievementFactory extends AbstractAchievementFactory {
 						"palia alpejska", "błazenek", "dorsz", "makrela", "okoń",
 						"skrzydlica", "płotka", "pokolec", "pstrąg")));
 
-		achievements.add(createAchievement(
-				"sell.food.fishshop", "Działalność Rybacka",
-				"Sprzedano łącznie 1,000 różnych ryb",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				(player, sentence, npc) -> soldFish(player) >= 1000));
 		return achievements;
-	}
-
-	private static int soldFish(final Player player) {
-		int count = 0;
-		for (final String fish : FISH_FOR_SALE) {
-			count += player.getQuantityOfSoldItems(fish);
-		}
-		return count;
 	}
 }

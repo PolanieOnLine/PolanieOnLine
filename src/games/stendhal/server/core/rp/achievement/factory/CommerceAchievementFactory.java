@@ -57,6 +57,10 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 	public static final String ID_STAYING_SANE = "buy.drink.stayingsane";
 
 	public static final String ID_CHEESE_MERCHANT = "sell.food.cheese";
+	private static final String[] FISH_FOR_SALE = {
+			"okoń", "makrela", "płotka", "palia alpejska", "błazenek", "pokolec", "pstrąg",
+			"dorsz", "skrzydlica", "tuńczyk", "leszcz", "szczupak", "karp", "karp lustrzeń"
+	};
 	public static final String ID_NAILS = "sell.item.nails";
 	public static final String ID_SKINS = "sell.item.skins";
 	public static final String ID_MUSHROOMS = "sell.item.mushrooms";
@@ -403,7 +407,20 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 			}
 		});
 
+		achievements.add(createAchievement(
+				"sell.food.fishshop", "Działalność Rybacka",
+				"Sprzedano łącznie 1,000 różnych ryb",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				(player, sentence, npc) -> soldFish(player) >= 1000));
 		return achievements;
+	}
+
+	private static int soldFish(final Player player) {
+		int count = 0;
+		for (final String fish : FISH_FOR_SALE) {
+			count += player.getQuantityOfSoldItems(fish);
+		}
+		return count;
 	}
 
 	private static class RespondToPurchaseAmountInquiry implements ChatAction {

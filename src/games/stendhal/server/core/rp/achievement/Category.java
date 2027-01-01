@@ -78,7 +78,7 @@ public enum Category {
 	REBORN,
 	/** złote ciupagi **/
 	ZLOTE_CIUPAGI,
-	/** catching and selling fish */
+	/** fishing and daily fish orders */
 	FISHING,
 	/** creating, upgrading and equipping glyphs */
 	GLYPHS;
