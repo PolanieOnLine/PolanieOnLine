@@ -40,7 +40,6 @@ public class ChatItemActionTest {
 		MockStendlRPWorld.get();
 		MockStendhalRPRuleProcessor.get();
 		ItemTestHelper.generateRPClasses();
-		ChatItemAction.register();
 	}
 
 	@Test

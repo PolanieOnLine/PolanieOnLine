@@ -19,7 +19,6 @@ import java.awt.Container;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JLabel;
@@ -125,11 +124,11 @@ public class ShopItemPresentationTest {
 	}
 
 	@BeforeClass public static void initializeClasses() { MockStendlRPWorld.get(); }
-	@Test public void catalogueSnapshotRetainsStructuredStatsInTheItemSchema() throws Exception {
-		Method parse=NpcShopWindow.class.getDeclaredMethod("parseSnapshot",String.class);
-		parse.setAccessible(true);
-		Item item=(Item)parse.invoke(null,"{\"name\":\"miecz\",\"rarity_id\":\"epic\",\"tooltip_stats\":{\"category\":\"weapon\",\"damage_min\":\"12\"}}");
-		assertEquals("epic",item.getRPObject().get("rarity_id"));
-		assertEquals("12",item.getRPObject().getMap(ItemTooltip.ATTRIBUTE).get("damage_min"));
+	@Test
+	public void catalogueSnapshotRetainsStructuredStatsInTheItemSchema() {
+		final Item item = ItemRarityPresentation.parseSnapshot(
+				"{\"name\":\"miecz\",\"rarity_id\":\"epic\",\"tooltip_stats\":{\"category\":\"weapon\",\"damage_min\":\"12\"}}");
+		assertEquals("epic", item.getRPObject().get("rarity_id"));
+		assertEquals("12", item.getRPObject().getMap(ItemTooltip.ATTRIBUTE).get("damage_min"));
 	}
 }
