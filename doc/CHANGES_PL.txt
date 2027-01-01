@@ -40,22 +40,38 @@
 * Rybak nad Wisłą i Miłorad w krakowskich Sukiennicach skupują wszystkie ryby łowione w Wiśle
 * U Tomasza w Krakowie możesz sprawdzić swój dziennik wędkarski. Zapytaj o „połowy”, żeby zobaczyć, ile ryb każdego gatunku udało ci się złowić
 * Miłorad w Sukiennicach codziennie zamawia inny zestaw ryb. Zapytaj o „zamówienie”, a gdy zbierzesz komplet, powiedz „oddaj ryby”. Za jedną dostawę dziennie płaci dwa razy tyle co przy zwykłym skupie
-* Dodano kategorię osiągnięć „Wędkarstwo”. Za złowienie wszystkich siedmiu gatunków ryb z Wisły zdobędziesz „Wędkarza znad Wisły”, a za siedem dostaw dla Miłorada „Stałego dostawcę”
-* „Pełną sieć” zdobędziesz za złowienie łącznie 100 ryb z gatunków występujących w Wiśle
-* Za wyprodukowanie 100 desek w tartaku Sambora zdobędziesz osiągnięcie „Tartacznik”
-* Za zwycięstwo w zwykłej próbie na poziomie Legenda na Arenie Wyzwań w Tarnowie zdobędziesz osiągnięcie „Pogromca areny”
-* Dodano osiągnięcia „Stały bywalec” za 25 zwycięstw na arenie i „Weteran z Tarnowa” za 10 zwycięstw, w tym przynajmniej jedno na poziomie Weteran lub wyższym
-* „Błyskawiczną próbę” zdobędziesz za ukończenie zwykłej próby na poziomie Łowca lub wyższym w mniej niż 7 minut
-* Za wygranie wszystkich czterech wyzwań tygodniowych zdobędziesz „Cztery tygodnie chwały”. Dodatkowe osiągnięcia czekają za zwycięstwo bez eliksirów w „Trzech eliksirach”, przed upływem połowy czasu w „Wyścigu z czasem” oraz po walce z trzema falami naraz w „Naporze”
-* W kategorii „Glify” znajdziesz osiągnięcia za wytworzenie glifów Peruna, Swaroga i Tytana, ulepszenie glifu do III poziomu i obsadzenie wszystkich siedmiu miejsc na ołtarzu
-* Dodano osiągnięcia za zdobycie karty rybackiej u Santiago, łowienie i wędzenie pstrągów, wydobycie złota, produkcję węgla drzewnego oraz pracę od wyrębu drzew po odbiór bełtów u Wincentego
-* „Własną mapę” zdobędziesz, gdy masz przy sobie pięć zwojów o różnych własnych nazwach prowadzących do różnych miejsc
 * Kowal Wincenty w Wieliczce robi teraz 20 bełtów z dwóch desek i sztabki żelaza
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk
 * Odblokowano wąskie przejścia przy stanowisku Smolisława
 * Złoża pokazują wymagany kilof po wybraniu opcji „Zobacz”. Wydobywanie złota i czarnego żelaza wymaga kilofa stalowego lub lepszego
 * Poprawiono dialogi Zoryka Runicznego o składnikach, odtwarzaniu glifów i korzystaniu ze stołu runicznego
+
+*osiągnięcia*
+---
+* Dodano kategorie osiągnięć „Wędkarstwo” i „Glify”
+* Dodano nowe osiągnięcia
+  - „Z kartą w kieszeni” – zdaj obie części egzaminu na kartę rybacką u Santiago
+  - „Wędkarz znad Wisły” – złów po jednej rybie z każdego z siedmiu gatunków występujących w Wiśle
+  - „Pełna sieć” – złów łącznie 100 ryb z gatunków występujących w Wiśle
+  - „Stały dostawca” – zrealizuj siedem dziennych zamówień na ryby u Miłorada
+  - „Z wędki do wędzarni” – złów 25 pstrągów i odbierz 25 wędzonych pstrągów
+  - „Złota żyła” – zdobądź 100 bryłek złota przez wydobycie lub płukanie
+  - „Czarne złoto” – wydobądź 100 sztuk węgla i wyprodukuj 100 sztuk węgla drzewnego
+  - „Tartacznik” – wyprodukuj 100 desek w tartaku Sambora
+  - „Od pnia do kuźni” – zdobądź 50 polan ze ścinania drzew, wyprodukuj 50 desek i odbierz 100 bełtów od Wincentego
+  - „Runiczny tryptyk” – wytwórz glify Peruna, Swaroga i Tytana
+  - „Pierwsza klasa” – ulepsz dowolny glif do poziomu III
+  - „Pełny ołtarz” – obsadź glifami wszystkie siedem miejsc na ołtarzu runicznym jednocześnie
+  - „Własna mapa” – miej przy sobie pięć zwojów o różnych własnych nazwach, z których każdy prowadzi w inne miejsce
+  - „Stały bywalec” – wygraj 25 zwykłych prób na Arenie Wyzwań w Tarnowie
+  - „Weteran z Tarnowa” – wygraj 10 zwykłych prób, w tym przynajmniej jedną na poziomie Weteran lub wyższym
+  - „Pogromca areny” – wygraj zwykłą próbę na poziomie Legenda
+  - „Błyskawiczna próba” – wygraj zwykłą próbę na poziomie Łowca lub wyższym w mniej niż 7 minut
+  - „Cztery tygodnie chwały” – wygraj każde z czterech wyzwań tygodniowych
+  - „Bez kropli” – wygraj „Trzy eliksiry” bez użycia eliksiru leczniczego
+  - „Z zapasem czasu” – ukończ „Wyścig z czasem” przed upływem połowy wyznaczonego czasu
+  - „Nie ma odwrotu” – wygraj „Napór” po walce z przeciwnikami z trzech fal jednocześnie
 
 *poprawki błędów*
 ---
