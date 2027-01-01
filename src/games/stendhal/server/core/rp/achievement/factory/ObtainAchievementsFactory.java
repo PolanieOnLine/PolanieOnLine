@@ -14,16 +14,12 @@ package games.stendhal.server.core.rp.achievement.factory;
 import java.util.Collection;
 import java.util.LinkedList;
 
-import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.entity.Entity;
-import games.stendhal.server.entity.npc.ChatCondition;
 import games.stendhal.server.entity.npc.condition.PlayerGotNumberOfItemsFromWellCondition;
 import games.stendhal.server.entity.npc.condition.PlayerHasHarvestedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.PlayerMinedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.QuestCompletedCondition;
-import games.stendhal.server.entity.player.Player;
 
 /**
  * factory for obtaining items related achievements.
@@ -166,15 +162,8 @@ public class ObtainAchievementsFactory extends AbstractAchievementFactory {
 				ID_APPLES, "Kołysząc się na Jabłkach",
 				"Zebrano lub zdobyto 1,000 jabłek",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity npc) {
-						final int harvested = player.getQuantityOfHarvestedItems("jabłko");
-						final int looted = player.getNumberOfLootsForItem("jabłko");
-
-						return harvested + looted >= 1000;
-					}
-				}));
+				(player, sentence, npc) -> player.getQuantityOfHarvestedItems("jabłko")
+						+ player.getNumberOfLootsForItem("jabłko") >= 1000));
 
 		// find the lucky four-leaf clover
 		achievements.add(createAchievement(

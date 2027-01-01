@@ -11,24 +11,20 @@
  ***************************************************************************/
 package games.stendhal.server.core.rp.achievement.factory;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
-import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.entity.Entity;
-import games.stendhal.server.entity.npc.ChatCondition;
+import games.stendhal.server.core.rp.achievement.condition.SownItemsCondition;
 import games.stendhal.server.entity.npc.behaviour.journal.ProducerRegister;
 import games.stendhal.server.entity.npc.condition.AndCondition;
 import games.stendhal.server.entity.npc.condition.PlayerHasHarvestedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.PlayerMinedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.PlayerProducedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.QuestCompletedCondition;
-import games.stendhal.server.entity.player.Player;
 
 /**
  * Factory for production achievements
@@ -90,17 +86,7 @@ public class ProductionAchievementFactory extends AbstractAchievementFactory {
 
 		achievements.add(createAchievement("production.sow.flowers.all", "Pomocnik Matki Natury",
 				"Zasiano po 1,000 nasion i bulw każdego rodzaju", Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity npc) {
-						for (final String flower : Arrays.asList("stokrotki", "lilia", "bratek", "bielikrasa")) {
-							if (player.getQuantityOfSownItems(flower) < 1000) {
-								return false;
-							}
-						}
-						return true;
-					}
-				}));
+				new SownItemsCondition(1000, "stokrotki", "lilia", "bratek", "bielikrasa")));
 
 		achievements.add(createAchievement("production.woodwork", "Od Pnia do Kuźni",
 				"Ścięto 50 polan, wyprodukowano 50 desek i odebrano 100 bełtów od Wincentego",

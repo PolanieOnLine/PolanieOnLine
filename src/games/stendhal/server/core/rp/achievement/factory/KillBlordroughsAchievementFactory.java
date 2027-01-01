@@ -14,12 +14,9 @@ package games.stendhal.server.core.rp.achievement.factory;
 import java.util.Collection;
 import java.util.LinkedList;
 
-import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.entity.Entity;
-import games.stendhal.server.entity.npc.ChatCondition;
-import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.core.rp.achievement.condition.QuestCompletionCountCondition;
 import games.stendhal.server.maps.quests.KillBlordroughs;
 
 /**
@@ -48,57 +45,38 @@ public class KillBlordroughsAchievementFactory extends AbstractAchievementFactor
 
 	@Override
 	public Collection<Achievement> createAchievements() {
-		final LinkedList<Achievement> achievements = new LinkedList<Achievement>();
+		final LinkedList<Achievement> achievements = new LinkedList<>();
 
 		achievements.add(createAchievement(
 				ID_LACKEY, "Imperialistyczny Sługus",
 				"Ukończono zadanie 'Zabij Blordroughtów' 5 razy",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new CompletedCountCondition(COUNT_LACKEY)));
+				new QuestCompletionCountCondition(KillBlordroughs.getInstance(), COUNT_LACKEY)));
 
 		achievements.add(createAchievement(
 				ID_SOLDIER, "Imperialistyczny Żołnierz",
 				"Ukończono zadanie 'Zabij Blordroughtów' 25 razy",
 				Achievement.HARD_BASE_SCORE, true,
-				new CompletedCountCondition(COUNT_SOLDIER)));
+				new QuestCompletionCountCondition(KillBlordroughs.getInstance(), COUNT_SOLDIER)));
 
 		achievements.add(createAchievement(
 				ID_DOMINATOR, "Imperialistyczny Dominator",
 				"Ukończono zadanie 'Zabij Blordroughtów' 50 razy",
 				Achievement.HARD_BASE_SCORE, true,
-				new CompletedCountCondition(COUNT_DOMINATOR)));
+				new QuestCompletionCountCondition(KillBlordroughs.getInstance(), COUNT_DOMINATOR)));
 
 		achievements.add(createAchievement(
 				ID_DICTATOR, "Imperialistyczny Dyktator",
 				"Ukończono zadanie 'Zabij Blordroughtów' 100 razy",
 				Achievement.HARD_BASE_SCORE, true,
-				new CompletedCountCondition(COUNT_DICTATOR)));
+				new QuestCompletionCountCondition(KillBlordroughs.getInstance(), COUNT_DICTATOR)));
 
 		achievements.add(createAchievement(
 				ID_CRUSHER, "Niszczyciel Narodów",
 				"Ukończono zadanie 'Zabij Blordroughtów' 200 razy",
 				Achievement.EXTREME_BASE_SCORE, true,
-				new CompletedCountCondition(COUNT_CRUSHER)));
+				new QuestCompletionCountCondition(KillBlordroughs.getInstance(), COUNT_CRUSHER)));
 
 		return achievements;
-	}
-
-
-	/**
-	 * Condition to check if Kill Blordroughs quest has been completed a specific number of times.
-	 */
-	private class CompletedCountCondition implements ChatCondition {
-
-		private final int requiredCount;
-
-
-		public CompletedCountCondition(final int count) {
-			requiredCount = count;
-		}
-
-		@Override
-		public boolean fire(final Player player, final Sentence sentence, final Entity npc) {
-			return KillBlordroughs.getInstance().getCompletedCount(player) >= requiredCount;
-		}
 	}
 }

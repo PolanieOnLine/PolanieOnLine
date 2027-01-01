@@ -11,58 +11,21 @@
  ***************************************************************************/
 package games.stendhal.server.core.rp.achievement.factory;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.LinkedList;
 
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.entity.npc.condition.StatLevelComparisonCondition;
 
 public class ExperienceATKAchievementFactory extends AbstractAchievementFactory {
 	@Override
 	public Collection<Achievement> createAchievements() {
-		final LinkedList<Achievement> achievements = new LinkedList<>();
-
-		String level = "25";
-		achievements.add(createAchievement(
-				"atk.level.0" + level, "Początkujący Napastnik",
-				"Osiągnięto " + level + " poziom ATK",
-				Achievement.EASY_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "50";
-		achievements.add(createAchievement(
-				"atk.level.0" + level, "Napastnik",
-				"Osiągnięto " + level + " poziom ATK",
-				Achievement.EASY_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "75";
-		achievements.add(createAchievement(
-				"atk.level.0" + level, "Zaawansowany Napastnik",
-				"Osiągnięto " + level + " poziom ATK",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "100";
-		achievements.add(createAchievement(
-				"atk.level." + level, "Ekspert Ataku",
-				"Osiągnięto " + level + " poziom ATK",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "150";
-		achievements.add(createAchievement(
-				"atk.level." + level, "Mistrz Ataku",
-				"Osiągnięto " + level + " poziom ATK",
-				Achievement.HARD_BASE_SCORE, true,
-				createComparison(level)));
-
-		return achievements;
-	}
-
-	private StatLevelComparisonCondition createComparison(final String level) {
-		return new StatLevelComparisonCondition("atk", ">=", Integer.parseInt(level));
+		return Arrays.asList(
+				createStatLevelAchievement("atk", "ATK", 25, "Początkujący Napastnik", Achievement.EASY_BASE_SCORE),
+				createStatLevelAchievement("atk", "ATK", 50, "Napastnik", Achievement.EASY_BASE_SCORE),
+				createStatLevelAchievement("atk", "ATK", 75, "Zaawansowany Napastnik", Achievement.MEDIUM_BASE_SCORE),
+				createStatLevelAchievement("atk", "ATK", 100, "Ekspert Ataku", Achievement.MEDIUM_BASE_SCORE),
+				createStatLevelAchievement("atk", "ATK", 150, "Mistrz Ataku", Achievement.HARD_BASE_SCORE));
 	}
 
 	@Override

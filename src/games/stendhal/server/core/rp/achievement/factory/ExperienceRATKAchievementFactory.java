@@ -11,58 +11,21 @@
  ***************************************************************************/
 package games.stendhal.server.core.rp.achievement.factory;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.LinkedList;
 
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.entity.npc.condition.StatLevelComparisonCondition;
 
 public class ExperienceRATKAchievementFactory extends AbstractAchievementFactory {
 	@Override
 	public Collection<Achievement> createAchievements() {
-		final LinkedList<Achievement> achievements = new LinkedList<>();
-
-		String level = "25";
-		achievements.add(createAchievement(
-				"ratk.level.0" + level, "Początkujący Dystansowiec",
-				"Osiągnięto " + level + " poziom STR",
-				Achievement.EASY_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "50";
-		achievements.add(createAchievement(
-				"ratk.level.0" + level, "Strzelec",
-				"Osiągnięto " + level + " poziom STR",
-				Achievement.EASY_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "75";
-		achievements.add(createAchievement(
-				"ratk.level.0" + level, "Zaawansowany Strzelec",
-				"Osiągnięto " + level + " poziom STR",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "100";
-		achievements.add(createAchievement(
-				"ratk.level." + level, "Ekspert Strzelnictwa",
-				"Osiągnięto " + level + " poziom STR",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "150";
-		achievements.add(createAchievement(
-				"ratk.level." + level, "Mistrz Strzelnictwa",
-				"Osiągnięto " + level + " poziom STR",
-				Achievement.HARD_BASE_SCORE, true,
-				createComparison(level)));
-
-		return achievements;
-	}
-
-	private StatLevelComparisonCondition createComparison(final String level) {
-		return new StatLevelComparisonCondition("ratk", ">=", Integer.parseInt(level));
+		return Arrays.asList(
+				createStatLevelAchievement("ratk", "STR", 25, "Początkujący Dystansowiec", Achievement.EASY_BASE_SCORE),
+				createStatLevelAchievement("ratk", "STR", 50, "Strzelec", Achievement.EASY_BASE_SCORE),
+				createStatLevelAchievement("ratk", "STR", 75, "Zaawansowany Strzelec", Achievement.MEDIUM_BASE_SCORE),
+				createStatLevelAchievement("ratk", "STR", 100, "Ekspert Strzelnictwa", Achievement.MEDIUM_BASE_SCORE),
+				createStatLevelAchievement("ratk", "STR", 150, "Mistrz Strzelnictwa", Achievement.HARD_BASE_SCORE));
 	}
 
 	@Override

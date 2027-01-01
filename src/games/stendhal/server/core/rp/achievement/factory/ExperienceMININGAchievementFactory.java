@@ -11,44 +11,19 @@
  ***************************************************************************/
 package games.stendhal.server.core.rp.achievement.factory;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.LinkedList;
 
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.entity.npc.condition.StatLevelComparisonCondition;
 
 public class ExperienceMININGAchievementFactory extends AbstractAchievementFactory {
 	@Override
 	public Collection<Achievement> createAchievements() {
-		final LinkedList<Achievement> achievements = new LinkedList<>();
-
-		String level = "20";
-		achievements.add(createAchievement(
-				"mining.level.0" + level, "Obeznanie z Kilofem",
-				"Osiągnięto " + level + " poziom górnictwa",
-				Achievement.EASY_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "40";
-		achievements.add(createAchievement(
-				"mining.level.0" + level, "Kilofioza",
-				"Osiągnięto " + level + " poziom górnictwa",
-				Achievement.EASY_BASE_SCORE, true,
-				createComparison(level)));
-
-		level = "60";
-		achievements.add(createAchievement(
-				"mining.level.0" + level, "Zaawansowany Kopacz",
-				"Osiągnięto " + level + " poziom górnictwa",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				createComparison(level)));
-
-		return achievements;
-	}
-
-	private StatLevelComparisonCondition createComparison(final String level) {
-		return new StatLevelComparisonCondition("mining", ">=", Integer.parseInt(level));
+		return Arrays.asList(
+				createStatLevelAchievement("mining", "górnictwa", 20, "Obeznanie z Kilofem", Achievement.EASY_BASE_SCORE),
+				createStatLevelAchievement("mining", "górnictwa", 40, "Kilofioza", Achievement.EASY_BASE_SCORE),
+				createStatLevelAchievement("mining", "górnictwa", 60, "Zaawansowany Kopacz", Achievement.MEDIUM_BASE_SCORE));
 	}
 
 	@Override

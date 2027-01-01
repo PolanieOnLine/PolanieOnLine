@@ -14,19 +14,19 @@ package games.stendhal.server.core.rp.achievement.factory;
 import java.util.Collection;
 import java.util.LinkedList;
 
-import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
-import games.stendhal.server.core.rp.achievement.condition.QuestWithPrefixCompletedCondition;
 import games.stendhal.server.core.rp.achievement.condition.ChildFriendQuestCondition;
-import games.stendhal.server.entity.Entity;
-import games.stendhal.server.entity.npc.ChatCondition;
+import games.stendhal.server.core.rp.achievement.condition.QuestCompletionCountCondition;
+import games.stendhal.server.core.rp.achievement.condition.QuestWithPrefixCompletedCondition;
 import games.stendhal.server.entity.npc.condition.AndCondition;
+import games.stendhal.server.entity.npc.condition.KarmaGreaterThanCondition;
 import games.stendhal.server.entity.npc.condition.OrCondition;
 import games.stendhal.server.entity.npc.condition.QuestCompletedCondition;
 import games.stendhal.server.entity.npc.condition.QuestStartedCondition;
-import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.quests.AGrandfathersWish;
+import games.stendhal.server.maps.quests.FindDragons;
+import games.stendhal.server.maps.quests.SevenCherubs;
 
 /**
  * Factory for quest achievements
@@ -96,19 +96,7 @@ public class FriendAchievementFactory extends AbstractAchievementFactory {
 						new QuestCompletedCondition("find_rat_kids"),
 						// Find Ghosts (Carena)
 						new QuestCompletedCondition("find_ghosts"),
-						// Meet Angels (any of the cherubs)
-						new ChatCondition() {
-							@Override
-							public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-								if (!player.hasQuest("seven_cherubs")) {
-									return false;
-								}
-								final String npcDoneText = player.getQuest("seven_cherubs");
-								final String[] done = npcDoneText.split(";");
-								final int left = 7 - done.length;
-								return left < 0;
-							}
-						},
+						new QuestCompletionCountCondition(new SevenCherubs(), 1),
 						// Jef, Kirdneh
 						new QuestCompletedCondition("find_jefs_mom"),
 						// Elias Breland, Deniran
@@ -120,57 +108,26 @@ public class FriendAchievementFactory extends AbstractAchievementFactory {
 				ID_DRAGONS, "Przyjaciel Smoków",
 				"Odnaleziono wszystkie ukrywające się smoki",
 				Achievement.HARD_BASE_SCORE, true,
-				new AndCondition(
-						// Meet Dragons
-						new ChatCondition() {
-							@Override
-							public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-								if (!player.hasQuest("where_dragon")) {
-									return false;
-								}
-								final String npcDoneText = player.getQuest("where_dragon");
-								final String[] done = npcDoneText.split(";");
-								final int left = 13 - done.length;
-								return left < 0;
-							}
-						})));
+				new QuestCompletionCountCondition(new FindDragons(), 1)));
 
 		// earn over 250 karma
 		achievements.add(createAchievement(
 				ID_GOOD_SAMARITAN, "Dobry Samarytanin",
 				"Zdobyto 250 karmy",
 				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-						return player.getKarma()>250;
-					}
-				}
-		));
+				new KarmaGreaterThanCondition(250)));
 
 		achievements.add(createAchievement(
 				ID_MERCIFUL, "Człowiek Miłosierny",
 				"Zdobyto 2,000 karmy",
 				Achievement.HARD_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-						return player.getKarma()>2000;
-					}
-				}
-		));
+				new KarmaGreaterThanCondition(2000)));
 
 		achievements.add(createAchievement(
 				ID_KILLER, "Aberratio Ictus",
 				"Zabito innego gracza",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-						return player.isBadBoy();
-					}
-				}
-		));
+				(player, sentence, npc) -> player.isBadBoy()));
 
 		// meet Santa Claus, Easter Bunny and Guslarz
 		achievements.add(createAchievement(
@@ -194,12 +151,7 @@ public class FriendAchievementFactory extends AbstractAchievementFactory {
 				ID_MARRIAGE, "Współmałżonkowie",
 				"Zawarto więzy małżeńskie",
 				Achievement.EASY_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(final Player player, final Sentence sentence, final Entity entity) {
-						return player.hasQuest("spouse");
-					}
-				}));
+				(player, sentence, npc) -> player.hasQuest("spouse")));
 
 		return achievements;
 	}
