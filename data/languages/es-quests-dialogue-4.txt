@@ -69,3 +69,5 @@ Dziękuję, ale nie mamy teraz problemów.=Gracias, pero ahora no tenemos ningú
 Już jesteś w trakcie zbierania [item].=Ya estás reuniendo [item].
 Daj mi znać jeżeli coś znajdziesz to. Żegnaj.=Avísame si lo encuentras. Adiós.
 Daj mi znać jeżeli coś znajdziesz je. Żegnaj.=Avísame si los encuentras. Adiós.
+Przyniosłem Gulimo 100 kłów smoka. Nie znalazł hełmu, ale powiedział, że mogę go kupić u Hagnurka. Gdy zdobędę hełm, wrócę do Wielkoluda i powiem mu „zbroja”.=Le llevé a Gulimo 100 colmillos de dragón. No encontró el casco, pero me dijo que podía comprárselo a Hagnurk. Cuando tenga el casco, volveré a ver a Wielkolud y le diré «zbroja».
+Przyniosłam Gulimo 100 kłów smoka. Nie znalazł hełmu, ale powiedział, że mogę go kupić u Hagnurka. Gdy zdobędę hełm, wrócę do Wielkoluda i powiem mu „zbroja”.=Le llevé a Gulimo 100 colmillos de dragón. No encontró el casco, pero me dijo que podía comprárselo a Hagnurk. Cuando tenga el casco, volveré a ver a Wielkolud y le diré «zbroja».

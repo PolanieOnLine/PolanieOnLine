@@ -316,7 +316,7 @@ public class HelpKrasnolud extends AbstractQuest {
 		if ("kiel_smoka".equals(questState)) {
 			return res;
 		}
-		res.add(player.getGenderVerb("Przyniosłem") + " Gulimo kły, niestety nie miał hełmu. Dał mi podpowiedź, że mogę go kupić u Hagnurk.");
+		res.add(player.getGenderVerb("Przyniosłem") + " Gulimo 100 kłów smoka. Nie znalazł hełmu, ale powiedział, że mogę go kupić u Hagnurka. Gdy zdobędę hełm, wrócę do Wielkoluda i powiem mu „zbroja”.");
 		if ("helmet".equals(questState)) {
 			return res;
 		}
