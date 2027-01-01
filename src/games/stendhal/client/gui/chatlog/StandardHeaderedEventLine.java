@@ -16,8 +16,19 @@ import games.stendhal.common.NotificationType;
 
 public class StandardHeaderedEventLine extends EventLine {
 
+	private final String itemId;
+
 	public StandardHeaderedEventLine(final String header, final String text) {
+		this(header, text, null);
+	}
+
+	public StandardHeaderedEventLine(final String header, final String text, final String itemId) {
 		super(header, text, NotificationType.NORMAL);
+		this.itemId = itemId;
+	}
+
+	public String getItemId() {
+		return itemId;
 	}
 
 }

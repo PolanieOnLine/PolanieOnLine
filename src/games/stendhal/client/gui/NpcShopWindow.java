@@ -52,10 +52,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.BoxLayout;
 import javax.swing.Timer;
 import javax.swing.JTabbedPane;
-import org.json.simple.JSONValue;
 import games.stendhal.client.entity.Item;
 import games.stendhal.client.ClientLanguage;
-import marauroa.common.game.RPObject;
 import javax.swing.ListSelectionModel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -515,22 +513,6 @@ public final class NpcShopWindow extends InternalManagedWindow {
         return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
-    private static Item parseSnapshot(final String json) {
-        final Object parsed = JSONValue.parse(json);
-        if (!(parsed instanceof Map)) { return null; }
-        final RPObject object = new RPObject();
-        object.setRPClass("item");
-        for (final Map.Entry<?, ?> field : ((Map<?, ?>) parsed).entrySet()) {
-            if (field.getValue() instanceof Map) {
-                for (final Map.Entry<?, ?> value : ((Map<?, ?>) field.getValue()).entrySet()) {
-                    object.put(String.valueOf(field.getKey()), String.valueOf(value.getKey()), String.valueOf(value.getValue()));
-                }
-
-            } else { object.put(String.valueOf(field.getKey()), String.valueOf(field.getValue())); }
-        }
-        final Item item = new Item(); item.initialize(object); return item;
-    }
-
     private int maximum() {
         final Entry entry = selected();
         if (entry == null || !requirement().isEmpty()) { return 0; }
@@ -723,7 +705,7 @@ public final class NpcShopWindow extends InternalManagedWindow {
             if (entry.key.isEmpty()) { entry.key = entry.name; }
             try { entry.limit = Integer.parseInt(get(values(event, prefix + "_quantities"), i)); }
             catch (final NumberFormatException ignored) { entry.limit = entry.stackable ? 1000 : 1; }
-            entry.entity = parseSnapshot(get(values(event, prefix + "_items"), i));
+            entry.entity = ItemRarityPresentation.parseSnapshot(get(values(event, prefix + "_items"), i));
             target.add(entry);
         }
     }

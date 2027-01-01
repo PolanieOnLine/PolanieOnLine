@@ -130,6 +130,8 @@ public final class Actions {
 	//chat actions
 	public static final String ANSWER = "answer";
 	public static final String CHAT = "chat";
+	public static final String SHARE_ITEM = "share_item";
+	public static final String CHAT_ITEM_PREVIEW = "chat_item_preview";
 	public static final String EMOTE = "emote";
 	public static final String GROUP_MESSAGE = "group_message";
 	public static final String REPORT_ERROR = "report_error";

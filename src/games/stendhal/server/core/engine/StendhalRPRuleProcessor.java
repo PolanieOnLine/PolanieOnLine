@@ -31,6 +31,7 @@ import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 
 import games.stendhal.common.Debug;
+import games.stendhal.common.constants.Events;
 import games.stendhal.common.NotificationType;
 import games.stendhal.common.filter.FilterCriteria;
 import games.stendhal.server.actions.CommandCenter;
@@ -351,6 +352,9 @@ public class StendhalRPRuleProcessor implements IRPRuleProcessor {
 		for (final Player player : playersRmText) {
 			if (player.has("text")) {
 				player.remove("text");
+				if (player.has(Events.CHAT_ITEM_ID)) {
+					player.remove(Events.CHAT_ITEM_ID);
+				}
 				player.notifyWorldAboutChanges();
 			}
 		}

@@ -227,5 +227,8 @@ public class PlayerRPClass {
 				Type.LONG_STRING, Definition.HIDDEN);
 		player.addAttribute(PlayerStatusPersistence.SHOCK,
 				Type.STRING, Definition.HIDDEN);
+
+		player.addAttribute(Events.CHAT_ITEM_ID, Type.STRING, Definition.VOLATILE);
+		player.addRPEvent(Events.CHAT_ITEM_PREVIEW, Definition.PRIVATE);
 	}
 }

@@ -1013,3 +1013,5 @@ Puste pole przywraca zwykłą nazwę.=An empty field restores the default name.
 Do 32 znaków. Pusta nazwa przywraca zwykłą nazwę zwoju.=Up to 32 characters. An empty name restores the default scroll name.
 Limit nazwy to 32 znaki. Nazwa nie może zawierać < > # § ani znaków sterujących.=The name can be up to 32 characters long. Avoid < > # § and control characters.
 Wyczyść wszystkie=Clear all
+Wczytywanie przedmiotu…=Loading item…
+Podgląd przedmiotu jest już niedostępny.=This item preview is no longer available.

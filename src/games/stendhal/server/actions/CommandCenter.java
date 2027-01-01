@@ -147,6 +147,7 @@ public class CommandCenter {
 		register("info", new InfoAction());
 		register("markscroll", new MarkScrollAction());
 		register("renamescroll", new RenameScrollAction());
+		ChatItemAction.register();
 		register("clearscrolls", new CleanScrollsAction());
 	}
 

@@ -15,13 +15,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.LinkedHashMap;
 import java.util.IdentityHashMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
-import org.json.simple.JSONValue;
-import games.stendhal.common.constants.ItemTooltip;
 import games.stendhal.server.entity.item.ItemTooltipService;
 import marauroa.common.game.RPObject;
 
@@ -242,15 +239,6 @@ public final class NpcShopEvent extends RPEvent {
     }
 
     private static String snapshot(final Item source) {
-        // Rebuilding tooltip maps on a bag item creates perception deletions.
-        // Catalogue presentation must never modify the live inventory instance.
-        final Item item = (Item) source.clone();
-        ItemTooltipService.update(item);
-        final Map<String, Object> snapshot = new LinkedHashMap<>();
-        for (final String key : new String[] {"name", "class", "subclass", "rarity_id", "improve", "max_improves", "itemdata", "bound"}) {
-            if (item.has(key)) { snapshot.put(key, item.get(key)); }
-        }
-        if (item.hasMap(ItemTooltip.ATTRIBUTE)) { snapshot.put(ItemTooltip.ATTRIBUTE, item.getMap(ItemTooltip.ATTRIBUTE)); }
-        return JSONValue.toJSONString(snapshot);
+        return ItemTooltipService.snapshot(source, true);
     }
 }

@@ -407,12 +407,15 @@ class ItemPanel extends JComponent implements DropTarget, Inspectable {
 		private RPAction transferOnPress;
 		private IEntity pressedItem;
 		private boolean modifiedRelease;
+		private boolean shareOnPress;
 
 		@Override
 		public void mousePressed(final MouseEvent event) {
 			super.mousePressed(event);
 			transferOnPress = null;
 			pressedItem = getEntity();
+			shareOnPress = event.getButton() == MouseEvent.BUTTON1
+					&& (event.getModifiersEx() & QUICK_TRANSFER_MODIFIERS) == InputEvent.ALT_DOWN_MASK;
 			if (event.getButton() == MouseEvent.BUTTON1 && (event.getModifiersEx() & QUICK_TRANSFER_MODIFIERS) == 0) {
 				transferOnPress = ChestQuickTransfer.createAction(pressedItem, User.get());
 			}
@@ -426,7 +429,7 @@ class ItemPanel extends JComponent implements DropTarget, Inspectable {
 
 		@Override
 		protected void onDragStart(Point point) {
-			if (view != null && view.isMovable()) {
+			if (!shareOnPress && view != null && view.isMovable()) {
 				DragLayer.get().startDrag(view.getEntity());
 			}
 		}
@@ -435,6 +438,16 @@ class ItemPanel extends JComponent implements DropTarget, Inspectable {
 		protected boolean onMouseClick(Point point) {
 			// ignore empty slots
 			if (view == null) {
+				return true;
+			}
+			if (shareOnPress) {
+				if (pressedItem instanceof Item && pressedItem == view.getEntity() && isUserSlot()
+						&& contains(point)) {
+					final RPAction action = new RPAction();
+					action.put(Actions.TYPE, Actions.SHARE_ITEM);
+					action.put(Actions.TARGET_PATH, pressedItem.getPath());
+					StendhalClient.get().send(action);
+				}
 				return true;
 			}
 			if (transferOnPress != null) {
@@ -466,6 +479,9 @@ class ItemPanel extends JComponent implements DropTarget, Inspectable {
 
 		@Override
 		protected boolean onMouseDoubleClick(Point point) {
+			if (shareOnPress) {
+				return onMouseClick(point);
+			}
 			// ignore empty slots
 			if (view == null) {
 				return false;

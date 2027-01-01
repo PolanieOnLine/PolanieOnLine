@@ -86,6 +86,7 @@ import games.stendhal.server.events.HealedEvent;
 import games.stendhal.server.events.ImageEffectEvent;
 import games.stendhal.server.events.ItemLogEvent;
 import games.stendhal.server.events.ItemUpgradeEvent;
+import games.stendhal.server.events.ChatItemPreviewEvent;
 import games.stendhal.server.events.NpcShopEvent;
 import games.stendhal.server.events.AdminInspectEvent;
 import games.stendhal.server.events.ItemUpgradeEventCompatibility;
@@ -398,6 +399,9 @@ public class RPClassGenerator {
 			NpcShopEvent.generateRPClass();
 		}
 		if (!RPClass.hasRPClass(Events.ADMIN_INSPECT)) { AdminInspectEvent.generateRPClass(); }
+		if (!RPClass.hasRPClass(Events.CHAT_ITEM_PREVIEW)) {
+			ChatItemPreviewEvent.generateRPClass();
+		}
 		ItemUpgradeEventCompatibility.generateRPClasses();
 		if (!RPClass.hasRPClass(Events.PRODUCTION)) {
 			ProductionEvent.generateRPClass();

@@ -40,6 +40,7 @@ import games.stendhal.client.sprite.EmojiStore;
 import games.stendhal.client.sprite.Sprite;
 import games.stendhal.common.ItemTools;
 import games.stendhal.common.NotificationType;
+import games.stendhal.common.constants.Events;
 import games.stendhal.common.constants.Nature;
 import games.stendhal.common.constants.SoundLayer;
 import games.stendhal.common.grammar.Grammar;
@@ -1032,6 +1033,21 @@ public abstract class RPEntity extends AudibleEntity {
 		return isInHearingRange(HEARING_DISTANCE_SQ);
 	}
 
+	private void onPublicMessage(final RPObject message) {
+		if (this instanceof Player && message.has(Events.CHAT_ITEM_ID)) {
+			if (!User.isIgnoring(getName()) && isInHearingRange()) {
+				final RPObject source = message.has("text") ? message : getRPObject();
+				final String text = source.has("text") ? source.get("text") : null;
+				if (text != null) {
+					ClientSingletonRepository.getUserInterface().addEventLine(
+							new StandardHeaderedEventLine(getTitle(), text, message.get(Events.CHAT_ITEM_ID)));
+				}
+			}
+		} else if (message.has("text")) {
+			onTalk(message.get("text"));
+		}
+	}
+
 	/**
 	 * Called when entity says something.
 	 *
@@ -1182,9 +1198,7 @@ public abstract class RPEntity extends AudibleEntity {
 		/*
 		 * Public chat
 		 */
-		if (object.has("text")) {
-			onTalk(object.get("text"));
-		}
+		onPublicMessage(object);
 
 		/*
 		 * Outfit
@@ -1358,9 +1372,7 @@ public abstract class RPEntity extends AudibleEntity {
 			/*
 			 * Public chat
 			 */
-			if (changes.has("text")) {
-				onTalk(changes.get("text"));
-			}
+			onPublicMessage(changes);
 
 			/*
 			 * Outfit

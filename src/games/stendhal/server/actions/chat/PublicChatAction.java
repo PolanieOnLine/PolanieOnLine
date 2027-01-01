@@ -15,6 +15,7 @@ import static games.stendhal.common.constants.Actions.CHAT;
 import static games.stendhal.common.constants.Actions.TEXT;
 
 import games.stendhal.common.Rand;
+import games.stendhal.common.constants.Events;
 import games.stendhal.server.actions.ActionListener;
 import games.stendhal.server.actions.validator.StandardActionValidations;
 import games.stendhal.server.core.engine.GameEvent;
@@ -34,15 +35,28 @@ public class PublicChatAction implements ActionListener {
 		}
 
 		String text = QuoteSpecials.quote(action.get(TEXT));
-		new GameEvent(player.getName(), CHAT,  null, Integer.toString(text.length()), text.substring(0, Math.min(text.length(), 1000))).raise();
-
+		logMessage(player, text);
 		if (player.getStatusList().countStatusByType(StatusType.DRUNK) >= 2) {
 			text = applyDrunkEffect(text, player.getStatusList().countStatusByType(StatusType.DRUNK) - 1);
 		}
-		player.put("text", text);
+		broadcast(player, text, null);
+	}
 
+	public static void broadcast(final Player player, final String text, final String itemId) {
+		if (itemId != null) {
+			logMessage(player, text);
+			player.put(Events.CHAT_ITEM_ID, itemId);
+		} else if (player.has(Events.CHAT_ITEM_ID)) {
+			player.remove(Events.CHAT_ITEM_ID);
+		}
+		player.put("text", text);
 		player.notifyWorldAboutChanges();
 		SingletonRepository.getRuleProcessor().removePlayerText(player);
+	}
+
+	static void logMessage(final Player player, final String text) {
+		new GameEvent(player.getName(), CHAT, null, Integer.toString(text.length()),
+				text.substring(0, Math.min(text.length(), 1000))).raise();
 	}
 
 	/**

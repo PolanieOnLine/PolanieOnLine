@@ -14,11 +14,15 @@ package games.stendhal.server.entity.item;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.json.simple.JSONValue;
+
 import games.stendhal.common.Constants;
+import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.common.constants.GameTiming;
 import games.stendhal.common.constants.ItemTooltip;
 import games.stendhal.common.constants.Nature;
@@ -52,6 +56,36 @@ public final class ItemTooltipService {
 
 	private ItemTooltipService() {
 		// utility class
+	}
+
+	/** Build a detached display copy. Only a shop needs the original item data and owner. */
+	public static String snapshot(final Item source, final boolean forShop) {
+		// Rebuilding a live item's tooltip would create perception deletions.
+		final Item item = (Item) source.clone();
+		update(item);
+		final Map<String, Object> fields = new LinkedHashMap<>();
+		for (final String key : new String[] {"name", "class", "subclass", "rarity_id", "improve", "max_improves"}) {
+			if (item.has(key)) {
+				fields.put(key, item.get(key));
+			}
+		}
+		if (forShop) {
+			for (final String key : new String[] {"itemdata", "bound"}) {
+				if (item.has(key)) {
+					fields.put(key, item.get(key));
+				}
+			}
+		} else {
+			fields.put("quantity", item.getQuantity());
+			if (item.has("dest") && "scroll".equals(item.getItemClass())) {
+				fields.put("dest", item.get("dest"));
+				fields.put(MarkedScrollLabel.ATTRIBUTE, MarkedScrollLabel.getLabel(item));
+			}
+		}
+		if (item.hasMap(ItemTooltip.ATTRIBUTE)) {
+			fields.put(ItemTooltip.ATTRIBUTE, item.getMap(ItemTooltip.ATTRIBUTE));
+		}
+		return JSONValue.toJSONString(fields);
 	}
 
 	public static void update(final Item item) {

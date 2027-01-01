@@ -52,6 +52,7 @@ import javax.swing.text.Element;
 import javax.swing.text.IconView;
 import javax.swing.text.LabelView;
 import javax.swing.text.ParagraphView;
+import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.Style;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyleContext;
@@ -68,6 +69,7 @@ import games.stendhal.client.stendhal;
 import games.stendhal.client.gui.chatlog.ChatTextSink;
 import games.stendhal.client.gui.chatlog.EventLine;
 import games.stendhal.client.gui.chatlog.HeaderLessEventLine;
+import games.stendhal.client.gui.chatlog.StandardHeaderedEventLine;
 import games.stendhal.client.gui.textformat.StringFormatter;
 import games.stendhal.client.gui.textformat.StyleSet;
 import games.stendhal.client.sprite.EmojiStore;
@@ -98,6 +100,8 @@ class KTextEdit extends JComponent {
 	}
 	// kolor pogrubienia poprzez #
 	private static final Color BOLD_COLOR = new Color(90, 170, 255);
+	private static final Color ITEM_COLOR = new Color(0xFFD54A);
+	private static final String ITEM_LINK = "chatItemLink";
 	// kolor czasu
 	private static final Color TIMESTP_COLOR = new Color(220, 220, 220);
 	// kolor nicku
@@ -143,6 +147,11 @@ class KTextEdit extends JComponent {
 			StyledDocument doc = (StyledDocument) textPane.getDocument();
 			Element ele = doc.getCharacterElement(textPane.viewToModel(e.getPoint()));
 			AttributeSet as = ele.getAttributes();
+			final Object item = as.getAttribute(ITEM_LINK);
+			if (item instanceof ChatItemPreview && SwingUtilities.isLeftMouseButton(e)) {
+				((ChatItemPreview) item).open(textPane, e.getPoint());
+				return;
+			}
 			Object fla = as.getAttribute("linkact");
 			if (fla instanceof LinkListener) {
 				try {
@@ -402,57 +411,36 @@ class KTextEdit extends JComponent {
 		}
 	}
 
-	/**
-	 * Add a new line with a specified header and content. The style will be
-	 * chosen according to the type of the message.
-	 *
-	 * @param header
-	 *            a string with the header
-	 * @param line
-	 *            a string representing the line to be printed
-	 * @param type
-	 *            The logical format type.
-	 */
-	private void addLine(final String header, final String line,
-			final NotificationType type) {
-		// do the whole thing in the event dispatch thread to ensure the generated
-		// events get handled in the correct order
-		try {
-			if (SwingUtilities.isEventDispatchThread()) {
-				handleAddLine(header, line, type);
-			} else {
-				SwingUtilities.invokeLater(new Runnable() {
-					@Override
-					public void run() {
-						handleAddLine(header, line, type);
-					}
-				});
-			}
-		} catch (final RuntimeException e) {
-			logger.error(e, e);
+	/** Keep the item token attached to the line through dispatch to Swing. */
+	void addLine(final EventLine line) {
+		if (SwingUtilities.isEventDispatchThread()) {
+			handleAddLine(line);
+		} else {
+			SwingUtilities.invokeLater(() -> handleAddLine(line));
 		}
 	}
 
-	/**
-	 * Add a new line with a specified header and content. The style will be
-	 * chosen according to the type of the message. Keep the view at the last
-	 * line unless the user has scrolled higher.
-	 *
-	 * @param header
-	 *            a string with the header
-	 * @param line
-	 *            a string representing the line to be printed
-	 * @param type
-	 *            The logical format type.
-	 */
-	private void handleAddLine(final String header, final String line, final NotificationType type) {
+	private void handleAddLine(final EventLine line) {
 		insertNewline();
-
-		String dateString = dateFormatter.format(new Date());
-		insertTimestamp(dateString);
-
-		insertHeader(header);
-		insertText(line, type);
+		insertTimestamp(dateFormatter.format(new Date()));
+		insertHeader(line.getHeader());
+		final String itemId = line instanceof StandardHeaderedEventLine
+				? ((StandardHeaderedEventLine) line).getItemId() : null;
+		if (itemId == null) {
+			insertText(line.getText(), line.getType());
+			return;
+		}
+		final SimpleAttributeSet style = new SimpleAttributeSet();
+		style.setResolveParent(textPane.getStyle("normal"));
+		StyleConstants.setForeground(style, ITEM_COLOR);
+		StyleConstants.setBold(style, true);
+		style.addAttribute(ITEM_LINK, new ChatItemPreview(itemId));
+		final Document doc = textPane.getDocument();
+		try {
+			doc.insertString(doc.getLength(), ItemRarityPresentation.chatLabel(line.getText()), style);
+		} catch (BadLocationException e) {
+			logger.error("Couldn't insert a chat item.", e);
+		}
 	}
 
 	/**
@@ -464,15 +452,6 @@ class KTextEdit extends JComponent {
 	 */
 	private boolean isAtMaximum(Adjustable bar) {
 		return (bar.getValue() + bar.getVisibleAmount() >= bar.getMaximum());
-	}
-
-	/**
-	 * Append an event line.
-	 *
-	 * @param line event line
-	 */
-	void addLine(final EventLine line) {
-		this.addLine(line.getHeader(), line.getText(), line.getType());
 	}
 
 	/**
@@ -552,7 +531,7 @@ class KTextEdit extends JComponent {
 				fo.close();
 			}
 
-			addLine("", "Dziennik rozmowy został zapisany do " + fname, NotificationType.CLIENT);
+			addLine(new HeaderLessEventLine("Dziennik rozmowy został zapisany do " + fname, NotificationType.CLIENT));
 		} catch (final IOException ex) {
 			logger.error(ex, ex);
 		}

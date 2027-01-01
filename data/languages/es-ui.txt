@@ -1311,3 +1311,5 @@ Puste pole przywraca zwykłą nazwę.=Un campo vacío restaura el nombre predete
 Do 32 znaków. Pusta nazwa przywraca zwykłą nazwę zwoju.=Hasta 32 caracteres. Un nombre vacío restaura el nombre predeterminado del pergamino.
 Limit nazwy to 32 znaki. Nazwa nie może zawierać < > # § ani znaków sterujących.=El nombre admite hasta 32 caracteres. Evita < > # § y los caracteres de control.
 Wyczyść wszystkie=Limpiar todos
+Wczytywanie przedmiotu…=Cargando objeto…
+Podgląd przedmiotu jest już niedostępny.=La vista previa de este objeto ya no está disponible.

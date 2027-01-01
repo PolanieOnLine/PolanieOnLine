@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import javax.swing.ToolTipManager;
@@ -34,6 +35,7 @@ import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.common.constants.ItemRarity;
 import games.stendhal.common.constants.ItemTooltip;
 import marauroa.common.game.RPObject;
+import org.json.simple.JSONValue;
 
 /** Builds compact structured desktop item tooltips. */
 public final class ItemRarityPresentation {
@@ -67,6 +69,28 @@ public final class ItemRarityPresentation {
 
 	private ItemRarityPresentation() {
 		// utility class
+	}
+
+	static Item parseSnapshot(final String json) {
+		final Object parsed = JSONValue.parse(json);
+		if (!(parsed instanceof Map)) {
+			return null;
+		}
+		final RPObject object = new RPObject();
+		object.setRPClass("item");
+		for (final Map.Entry<?, ?> field : ((Map<?, ?>) parsed).entrySet()) {
+			final String key = String.valueOf(field.getKey());
+			if (field.getValue() instanceof Map) {
+				for (final Map.Entry<?, ?> value : ((Map<?, ?>) field.getValue()).entrySet()) {
+					object.put(key, String.valueOf(value.getKey()), String.valueOf(value.getValue()));
+				}
+			} else {
+				object.put(key, String.valueOf(field.getValue()));
+			}
+		}
+		final Item item = new Item();
+		item.initialize(object);
+		return item;
 	}
 
 	public static String buildItemToolTip(final IEntity entity) {
@@ -236,6 +260,13 @@ public final class ItemRarityPresentation {
 		default:
 			return "0.05";
 		}
+	}
+
+	static String chatLabel(final String text) {
+		if (!text.startsWith("[") || !text.endsWith("]")) {
+			return text;
+		}
+		return "[" + sentenceCaseTitle(ClientLanguage.getText(text.substring(1, text.length() - 1))) + "]";
 	}
 
 	private static String sentenceCaseTitle(final String title) {
