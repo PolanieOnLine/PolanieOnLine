@@ -14,6 +14,8 @@ import org.apache.log4j.Logger;
 import games.stendhal.server.core.engine.GameEvent;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.events.LogoutListener;
+import games.stendhal.server.core.rp.achievement.AchievementNotifier;
+import games.stendhal.server.core.rp.achievement.factory.GlyphAchievementFactory;
 import games.stendhal.server.entity.item.Glyph;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.StackableItem;
@@ -180,6 +182,10 @@ public final class GlyphUpgradeService implements LogoutListener {
             return false;
         }
         if (player.getZone() != null) player.notifyWorldAboutChanges();
+        if (target == 3 && !player.hasQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT)) {
+            player.setQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT, "done");
+            AchievementNotifier.get().onGlyphChange(player);
+        }
         try { new GameEvent(player.getName(), "upgraded-glyph", item.getName(), Integer.toString(target)).raise(); }
         catch (RuntimeException error) { LOGGER.warn("Unable to log glyph upgrade", error); }
         return true;

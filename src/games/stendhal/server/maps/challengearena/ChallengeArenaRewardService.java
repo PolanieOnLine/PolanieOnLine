@@ -112,9 +112,7 @@ public final class ChallengeArenaRewardService {
 		}
 
 		ChallengeArenaRankingService.updateRanking(player);
-		if (tier == ChallengeArenaTier.LEGEND) {
-			AchievementNotifier.get().onChallengeArenaVictory(player);
-		}
+		AchievementNotifier.get().onChallengeArenaVictory(player);
 	}
 
 	private static String formatFragmentReward(final int fragments) {

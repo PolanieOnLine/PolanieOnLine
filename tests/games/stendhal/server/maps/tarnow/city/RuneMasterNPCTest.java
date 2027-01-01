@@ -23,6 +23,7 @@ import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.rule.defaultruleset.DefaultItem;
 import games.stendhal.server.core.rule.glyph.GlyphProgressionService;
 import games.stendhal.server.core.rule.glyph.GlyphUpgradeService;
+import games.stendhal.server.core.rp.achievement.factory.GlyphAchievementFactory;
 import games.stendhal.server.core.rule.glyph.GlyphCraftingService;
 import games.stendhal.server.core.rule.glyph.GlyphWorkbenchCatalog;
 import games.stendhal.server.core.rule.rarity.ItemCreationContext;
@@ -87,7 +88,9 @@ public class RuneMasterNPCTest {
         assertFalse(service.upgrade(player, glyph, 1));
         fund(player, service, glyph, 3);
         assertTrue(service.prepareUpgrade(player, glyph));
+        assertFalse(player.hasQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT));
         assertTrue(service.upgrade(player, glyph, 2));
+        assertTrue(player.hasQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT));
         assertEquals(1500, player.getBaseHP()); assertEquals(400, player.getHP());
         assertFalse(service.prepareUpgrade(player, glyph));
     }

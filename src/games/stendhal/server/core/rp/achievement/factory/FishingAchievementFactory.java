@@ -9,9 +9,14 @@ import java.util.List;
 
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
+import games.stendhal.server.entity.npc.condition.AndCondition;
 import games.stendhal.server.entity.npc.condition.PlayerHasHarvestedNumberOfItemsCondition;
+import games.stendhal.server.entity.npc.condition.PlayerProducedNumberOfItemsCondition;
+import games.stendhal.server.entity.npc.condition.QuestCompletedCondition;
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.krakow.sukiennice.MiloradFishOrders;
+import games.stendhal.server.maps.quests.FishermansLicenseCollector;
+import games.stendhal.server.maps.quests.FishermansLicenseQuiz;
 import games.stendhal.server.maps.river.VistulaFishing;
 
 public class FishingAchievementFactory extends AbstractAchievementFactory {
@@ -31,6 +36,20 @@ public class FishingAchievementFactory extends AbstractAchievementFactory {
 	@Override
 	public Collection<Achievement> createAchievements() {
 		final List<Achievement> achievements = new ArrayList<>();
+		achievements.add(createAchievement(
+				"quest.fishing.license", "Z kartą w kieszeni",
+				"Zdano obie części egzaminu na kartę rybacką u Santiago",
+				Achievement.EASY_BASE_SCORE, true,
+				new AndCondition(new QuestCompletedCondition(FishermansLicenseQuiz.QUEST_SLOT),
+						new QuestCompletedCondition(FishermansLicenseCollector.QUEST_SLOT))));
+
+		achievements.add(createAchievement(
+				"production.fishing.trout", "Z wędki do wędzarni",
+				"Złowiono 25 pstrągów i odebrano 25 wędzonych pstrągów",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				new AndCondition(new PlayerHasHarvestedNumberOfItemsCondition(25, "pstrąg"),
+						new PlayerProducedNumberOfItemsCondition(25, "wędzony pstrąg"))));
+
 		achievements.add(createAchievement(
 				ID_VISTULA_FISH, "Wędkarz znad Wisły",
 				"Złowiono wszystkie siedem gatunków ryb występujących w Wiśle",

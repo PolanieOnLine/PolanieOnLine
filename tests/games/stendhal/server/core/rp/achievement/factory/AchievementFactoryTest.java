@@ -12,7 +12,10 @@ import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import games.stendhal.common.Constants;
 import games.stendhal.common.Level;
+import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.rp.achievement.Achievement;
@@ -68,6 +71,48 @@ public class AchievementFactoryTest extends AchievementTestHelper {
 		assertFalse(arena.isFulfilled(player));
 		player.setQuest(ChallengeArenaRewardService.STATS_SLOT, "1;5000000;300000;5000000");
 		assertTrue(arena.isFulfilled(player));
+	}
+
+	@Test
+	public void recognizesNewAchievementsForExistingCharacters() {
+		final Player player = createPlayer("existing-crafts");
+		player.setQuest("fishermans_license1", "done");
+		player.setQuest("fishermans_license2", "done");
+		player.incHarvestedForItem("pstrąg", 25);
+		player.incProducedForItem("wędzony pstrąg", 25);
+		player.incProducedForItem("deski", 50);
+		player.incProducedForItem("bełt", 100);
+		player.incHarvestedForItem("polano", 50);
+		player.incProducedForItem("węgiel drzewny", 100);
+		player.incMinedForItem("węgiel", 100);
+		player.incMinedForItem("bryłka złota", 100);
+		player.incProducedForItem("glif Peruna", 1);
+		player.incProducedForItem("glif Swaroga", 1);
+		player.incProducedForItem("glif Tytana", 1);
+		player.setQuest(ChallengeArenaRewardService.STATS_SLOT, "123;5000000;147271;5000000");
+		init(player);
+		an.onLogin(player);
+		for (final String id : new String[] {"quest.fishing.license", "production.fishing.trout",
+				"production.woodwork", "production.coal", "obtain.gold.100", "glyphs.trio",
+				"fight.arena.wins.25", "fight.arena.veteran", "fight.arena.speed"}) {
+			assertTrue(id, achievementReached(player, id));
+		}
+	}
+
+	@Test
+	public void fullAltarRequiresAllSevenSlotsAtOnce() {
+		final Player player = createPlayer("full-altar");
+		init(player);
+		final String[] glyphs = {"glif Peruna", "glif Swaroga", "glif Jarowita", "glif Strzyboga",
+				"glif daru Mokoszy", "glif krwi", "glif Tytana"};
+		for (int i = 0; i < glyphs.length; i++) {
+			final String slot = Constants.RUNE_SLOTS[i];
+			final Item glyph = SingletonRepository.getEntityManager().getItem(glyphs[i]);
+			player.getSlot(slot).add(glyph);
+			assertFalse(achievementReached(player, "glyphs.altar"));
+			glyph.onEquipped(player, slot);
+		}
+		assertTrue(achievementReached(player, "glyphs.altar"));
 	}
 
 	@Test public void recognizesRealPlinkSlotAndExistingCompletionStates() {

@@ -43,6 +43,7 @@ import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.MockStendlRPWorld;
 import games.stendhal.server.maps.MockStendhalRPRuleProcessor;
 import games.stendhal.server.maps.challengearena.weekly.WeeklyChallenge;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallengeProgress;
 import games.stendhal.server.util.Area;
 import marauroa.common.game.RPAction;
 import marauroa.common.game.RPObject;
@@ -157,6 +158,15 @@ public class ChallengeArenaInstanceTest {
 			engine.onTurnReached(3);
 			assertEquals(7, state(owner).getSpawnedCreatures());
 			assertTrue(first.getHP() > 0 && info.getZone().has(first.getID()));
+			now[0] += 25_000;
+			engine.onTurnReached(4);
+			assertEquals(10, state(owner).getSpawnedCreatures());
+			assertFalse(WeeklyChallengeProgress.THREE_WAVES.reached(owner));
+			for (final Entity enemy : info.getZone().getEntitiesOfClass(Creature.class)) {
+				((Creature) enemy).setHP(0);
+			}
+			engine.onTurnReached(5);
+			assertTrue(WeeklyChallengeProgress.THREE_WAVES.reached(owner));
 		} finally {
 			engine.stop();
 		}
@@ -195,6 +205,7 @@ public class ChallengeArenaInstanceTest {
 						state(owner).getLifecycle());
 				assertEquals(withinLimit, owner.getXP() > initialXp);
 				assertEquals(!withinLimit, WeeklyChallenge.forWeek(week).isBonusAvailable(owner));
+				assertEquals(withinLimit, WeeklyChallengeProgress.TIME_TRIAL.reached(owner));
 				if (withinLimit) {
 					assertTrue(engine.forfeit(owner));
 				} else {

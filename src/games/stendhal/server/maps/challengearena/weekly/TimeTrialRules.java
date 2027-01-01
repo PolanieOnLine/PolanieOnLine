@@ -3,6 +3,7 @@
  ***************************************************************************/
 package games.stendhal.server.maps.challengearena.weekly;
 
+import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRules;
 import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
 
@@ -23,5 +24,15 @@ final class TimeTrialRules implements ChallengeArenaRules {
 	@Override
 	public long timeLimitMillis(final ChallengeArenaTier tier) {
 		return tier.getWaveCount() * SECONDS_PER_WAVE * 1000L;
+	}
+
+	@Override
+	public void recordVictory(final Player player, final ChallengeArenaTier tier,
+			final long elapsedMillis, final boolean threeWavesOverlapped) {
+		if (elapsedMillis < timeLimitMillis(tier) / 2) {
+			WeeklyChallengeProgress.record(player, WeeklyChallengeProgress.TIME_TRIAL, WeeklyChallengeProgress.HALF_TIME);
+		} else {
+			WeeklyChallengeProgress.record(player, WeeklyChallengeProgress.TIME_TRIAL);
+		}
 	}
 }

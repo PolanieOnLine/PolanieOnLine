@@ -207,6 +207,7 @@ public final class AchievementNotifier {
 		getAndCheckAchievementsInCategory(player, Category.FRIEND);
 		getAndCheckAchievementsInCategory(player, Category.OBTAIN);
 		getAndCheckAchievementsInCategory(player, Category.PRODUCTION);
+		getAndCheckAchievementsInCategory(player, Category.FISHING);
 		getAndCheckAchievementsInCategory(player, Category.REBORN);
 		getAndCheckAchievementsInCategory(player, Category.QUEST_MITHRILBOURGH_ENEMY_ARMY);
 		getAndCheckAchievementsInCategory(player, Category.QUEST_KILL_BLORDROUGHS);
@@ -221,6 +222,14 @@ public final class AchievementNotifier {
 	 */
 	public void onFinishDeathmatch(final Player player) {
 		getAndCheckAchievementsInCategory(player, Category.DEATHMATCH);
+	}
+
+	public void onGlyphChange(final Player player) {
+		getAndCheckAchievementsInCategory(player, Category.GLYPHS);
+	}
+
+	public void onScrollNamed(final Player player) {
+		getAndCheckAchievementsInCategory(player, Category.ITEM);
 	}
 
 	public void onChallengeArenaVictory(final Player player) {
@@ -265,6 +274,8 @@ public final class AchievementNotifier {
 	 */
 	public void onProduction(final Player player) {
 		getAndCheckAchievementsInCategory(player, Category.PRODUCTION);
+		getAndCheckAchievementsInCategory(player, Category.FISHING);
+		getAndCheckAchievementsInCategory(player, Category.GLYPHS);
 	}
 
 	/**
@@ -283,6 +294,7 @@ public final class AchievementNotifier {
 	 */
 	public void onObtain(final Player player) {
 		getAndCheckAchievementsInCategory(player, Category.OBTAIN);
+		getAndCheckAchievementsInCategory(player, Category.PRODUCTION);
 		getAndCheckAchievementsInCategory(player, Category.FISHING);
 	}
 

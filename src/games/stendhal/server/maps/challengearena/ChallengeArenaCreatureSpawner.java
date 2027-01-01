@@ -47,6 +47,7 @@ public final class ChallengeArenaCreatureSpawner {
 	private final boolean loadConfiguredPools;
 	private boolean endgameLoaded;
 	private long lastOpponentGoneAt;
+	private int wave;
 
 	public ChallengeArenaCreatureSpawner() {
 		this((LongSupplier) null);
@@ -98,6 +99,7 @@ public final class ChallengeArenaCreatureSpawner {
 	}
 
 	void beginWave(final int targetLevel) {
+		wave++;
 		loadEndgamePool(targetLevel);
 		encounterPool.beginWave();
 	}
@@ -147,7 +149,7 @@ public final class ChallengeArenaCreatureSpawner {
 		}
 
 		final Opponent creature = new Opponent(template.getNewInstance(),
-				arenaInfo.getArena().getShape(), defeatClock);
+				arenaInfo.getArena().getShape(), defeatClock, wave);
 		encounterPool.balance(creature, targetLevel, nearestCreatures(targetLevel));
 		if (forceElite || finalChampion) {
 			EliteCreatureService.promote(creature);
@@ -256,6 +258,11 @@ public final class ChallengeArenaCreatureSpawner {
 		return currentWaveCreatures.isEmpty();
 	}
 
+	boolean hasThreeActiveWaves() {
+		return currentWaveCreatures.stream().filter(ChallengeArenaCreatureSpawner::isActiveArenaCreature)
+				.mapToInt(opponent -> opponent.wave).distinct().limit(3).count() == 3;
+	}
+
 	long getLastOpponentGoneAt() {
 		return lastOpponentGoneAt;
 	}
@@ -290,10 +297,12 @@ public final class ChallengeArenaCreatureSpawner {
 
 	private static final class Opponent extends ArenaCreature {
 		private final LongSupplier defeatClock;
+		private final int wave;
 		private long defeatedAt = -1L;
 
-		private Opponent(final Creature copy, final Shape arena, final LongSupplier defeatClock) {
+		private Opponent(final Creature copy, final Shape arena, final LongSupplier defeatClock, final int wave) {
 			super(copy, arena);
+			this.wave = wave;
 			this.defeatClock = defeatClock;
 		}
 

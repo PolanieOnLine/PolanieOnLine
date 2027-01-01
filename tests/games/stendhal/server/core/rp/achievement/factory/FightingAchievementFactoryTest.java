@@ -209,6 +209,17 @@ public class FightingAchievementFactoryTest extends AchievementTestHelper {
 	}
 
 	@Test
+	public void testArenaTimeRequiresHunterOrHigherAndLessThanSevenMinutes() {
+		final String id = "fight.arena.speed";
+		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.SKIRMISH, 1000);
+		assertFalse(achievementReached(player, id));
+		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.HUNTER, 420_000);
+		assertFalse(achievementReached(player, id));
+		ChallengeArenaRewardService.rewardVictory(player, ChallengeArenaTier.HUNTER, 419_999);
+		assertTrue(achievementReached(player, id));
+	}
+
+	@Test
 	public void testRatHunter() {
 		checkKillAnyEach(FightingAchievementFactory.ID_RATS, 15, "szczur");
 	}

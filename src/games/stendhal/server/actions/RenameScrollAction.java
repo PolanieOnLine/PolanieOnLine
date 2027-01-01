@@ -6,6 +6,7 @@ import java.util.List;
 import games.stendhal.common.Constants;
 import games.stendhal.common.EquipActionConsts;
 import games.stendhal.common.MarkedScrollLabel;
+import games.stendhal.server.core.rp.achievement.AchievementNotifier;
 import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.entity.item.scroll.MarkedScroll;
 import games.stendhal.server.entity.player.Player;
@@ -37,6 +38,9 @@ public final class RenameScrollAction implements ActionListener {
 			return;
 		}
 		((MarkedScroll) item).setScrollLabel(label);
+		if (!MarkedScrollLabel.getLabel(item).isEmpty()) {
+			AchievementNotifier.get().onScrollNamed(player);
+		}
 		player.notifyWorldAboutChanges();
 	}
 }

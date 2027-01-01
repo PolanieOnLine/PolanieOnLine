@@ -81,6 +81,12 @@ public class ObtainAchievementsFactory extends AbstractAchievementFactory {
 						"pieczarka", "borowik", "muchomor")));
 
 		achievements.add(createAchievement(
+				"obtain.gold.100", "Złota żyła",
+				"Zdobyto 100 bryłek złota przez wydobycie lub płukanie",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				new PlayerMinedNumberOfItemsCondition(100, "bryłka złota")));
+
+		achievements.add(createAchievement(
 				"obtain.gornik", "Górnik z Krwi i Kości",
 				"Wydobyto 50 każdego rodzaju kamienia szlachetnego",
 				Achievement.HARD_BASE_SCORE, true,

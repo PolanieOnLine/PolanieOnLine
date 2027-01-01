@@ -165,6 +165,17 @@ public class AchievementDAO {
 		return map;
 	}
 
+	/** Historic upgrades belong to their crafter even if the glyph was later traded. */
+	public boolean hasLevelThreeGlyphUpgrade(final DBTransaction transaction, final String playerName)
+			throws SQLException {
+		final Map<String, Object> params = new HashMap<>();
+		params.put("name", playerName);
+		try (ResultSet result = transaction.query("SELECT 1 FROM gameEvents"
+				+ " WHERE source='[name]' AND event='upgraded-glyph' AND TRIM(param2)='3' LIMIT 1", params)) {
+			return result.next();
+		}
+	}
+
 	/**
 	 * Loads all achievements a player has reached
 	 *

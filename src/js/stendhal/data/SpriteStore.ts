@@ -586,7 +586,7 @@ export class SpriteStore {
 		this.get(Paths.sprites + "/npc/floattingladynpc.png");
 		// achievement assets
 		this.get(Paths.gui + "/banner_background.png");
-		for (const cat of ["commerce", "deathmatch", "experience", "fighting", "fishing", "friend",
+		for (const cat of ["commerce", "deathmatch", "experience", "fighting", "fishing", "friend", "glyphs",
 			"interior_zone", "item", "obtain", "outside_zone", "production", "quest",
 			"quest_ados_items", "quest_kill_blordroughs", "quest_kirdneh_item",
 			"quest_mithrilbourgh_enemy_army", "quest_semos_monster", "special",

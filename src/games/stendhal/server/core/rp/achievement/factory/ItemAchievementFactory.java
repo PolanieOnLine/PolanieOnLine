@@ -12,12 +12,18 @@
 package games.stendhal.server.core.rp.achievement.factory;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.Locale;
+import java.util.Set;
 
+import games.stendhal.common.MarkedScrollLabel;
 import games.stendhal.common.parser.Sentence;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
 import games.stendhal.server.entity.Entity;
+import games.stendhal.server.entity.item.Item;
+import games.stendhal.server.entity.item.scroll.MarkedScroll;
 import games.stendhal.server.entity.npc.ChatCondition;
 import games.stendhal.server.entity.npc.condition.AndCondition;
 import games.stendhal.server.entity.npc.condition.PlayerLootedNumberOfItemsCondition;
@@ -53,6 +59,12 @@ public class ItemAchievementFactory extends AbstractAchievementFactory {
 	@Override
 	public Collection<Achievement> createAchievements() {
 		final LinkedList<Achievement> achievements = new LinkedList<Achievement>();
+
+		achievements.add(createAchievement(
+				"item.scrolls.named", "Własna mapa",
+				"Posiadano pięć zwojów o różnych własnych nazwach prowadzących do różnych miejsc",
+				Achievement.EASY_BASE_SCORE, true,
+				(player, sentence, npc) -> hasNamedDestinations(player)));
 
 		achievements.add(createAchievement(
 				"item.money.00000100", "Pierwsze Kieszonkowe",
@@ -183,6 +195,23 @@ public class ItemAchievementFactory extends AbstractAchievementFactory {
 				new PlayerLootedNumberOfItemsCondition(2000, "udko")));
 
 		return achievements;
+	}
+
+	private static boolean hasNamedDestinations(final Player player) {
+		final Set<String> names = new HashSet<>();
+		final Set<String> destinations = new HashSet<>();
+		for (final Item item : player.getAllEquipped("zwój zapisany")) {
+			if (!(item instanceof MarkedScroll) || item.getItemData() == null) {
+				continue;
+			}
+			final String label = MarkedScrollLabel.getLabel(item);
+			final String destination = item.getItemData().trim().replaceAll("\\s+", " ");
+			if (!label.isEmpty() && destination.matches("\\S+ -?\\d+ -?\\d+")) {
+				names.add(label.toLowerCase(Locale.ROOT));
+				destinations.add(destination);
+			}
+		}
+		return names.size() >= 5 && destinations.size() >= 5;
 	}
 
 	@Override

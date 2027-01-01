@@ -2,6 +2,7 @@ package games.stendhal.server.actions;
 
 import static games.stendhal.common.constants.Actions.TARGET;
 
+import games.stendhal.server.core.rp.achievement.AchievementNotifier;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.item.scroll.MarkedScroll;
@@ -51,6 +52,9 @@ public class MarkScrollAction implements ActionListener {
 				scroll.setItemData(zone.getName() + " " + x + " " + y);
 
 				player.equipOrPutOnGround(scroll);
+				if (action.has(TARGET)) {
+					AchievementNotifier.get().onScrollNamed(player);
+				}
 			} else {
 				player.sendPrivateText("Silna antymagiczna aura blokuje działanie zwoju na tym obszarze!");
 			}

@@ -18,6 +18,8 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Before;
 import org.junit.Test;
 
+import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.entity.item.scroll.MarkedScroll;
 import games.stendhal.server.entity.player.Player;
 import utilities.AchievementTestHelper;
 
@@ -32,6 +34,29 @@ public class ItemAchievementFactoryTest extends AchievementTestHelper {
 	public void setUp() {
 		assertNotNull(player);
 		init(player);
+	}
+
+	@Test
+	public void testNamedScrollsNeedFiveDistinctNamesAndDestinations() {
+		final String id = "item.scrolls.named";
+		for (int i = 0; i < 5; i++) {
+			final MarkedScroll scroll = (MarkedScroll) SingletonRepository.getEntityManager().getItem("zwój zapisany");
+			scroll.setItemData("0_semos_city " + (30 + i) + " 40");
+			scroll.setScrollLabel("Miejsce " + i);
+			scroll.setQuantity(5);
+			player.getSlot("bag").add(scroll);
+		}
+		final MarkedScroll last = (MarkedScroll) player.getAllEquipped("zwój zapisany").get(4);
+		last.setScrollLabel("Miejsce 0");
+		an.onScrollNamed(player);
+		assertFalse(achievementReached(player, id));
+		last.setScrollLabel("Miejsce 4");
+		last.setItemData("0_semos_city 30 40");
+		an.onScrollNamed(player);
+		assertFalse(achievementReached(player, id));
+		last.setItemData("0_semos_city 34 40");
+		an.onScrollNamed(player);
+		assertTrue(achievementReached(player, id));
 	}
 
 	private void checkSingleItemLoot(final String id, final String item,

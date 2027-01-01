@@ -66,7 +66,7 @@ import marauroa.common.game.RPObjectNotFoundException;
  * @author dine
  */
 public class FishermansLicenseQuiz extends AbstractQuest {
-	static final String QUEST_SLOT = "fishermans_license1";
+	public static final String QUEST_SLOT = "fishermans_license1";
 	private final SpeakerNPC npc = npcs.get("Santiago");
 
 	// TODO: use standard conditions and actions

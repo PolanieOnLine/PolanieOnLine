@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import games.stendhal.server.core.engine.db.AchievementDAO;
+import games.stendhal.server.core.rp.achievement.factory.GlyphAchievementFactory;
 import games.stendhal.server.entity.player.Player;
 import marauroa.server.db.DBTransaction;
 import marauroa.server.db.command.AbstractDBCommand;
@@ -27,6 +28,7 @@ public class ReadAchievementsForPlayerCommand extends AbstractDBCommand {
 
 	private Set<String> identifiers = new HashSet<String>();
 	private final Player player;
+	private boolean upgradedGlyph;
 
 	/**
 	 * @param player the player whose achievements should be read
@@ -38,7 +40,14 @@ public class ReadAchievementsForPlayerCommand extends AbstractDBCommand {
 	@Override
 	public void execute(DBTransaction transaction) throws SQLException,
 			IOException {
-		identifiers = DAORegister.get().get(AchievementDAO.class).loadAllReachedAchievementsOfPlayer(transaction, getPlayer().getName());
+		final AchievementDAO dao = DAORegister.get().get(AchievementDAO.class);
+		identifiers = dao.loadAllReachedAchievementsOfPlayer(transaction, player.getName());
+		upgradedGlyph = !identifiers.contains(GlyphAchievementFactory.ID_LEVEL_THREE)
+				&& dao.hasLevelThreeGlyphUpgrade(transaction, player.getName());
+	}
+
+	public boolean hasUpgradedGlyph() {
+		return upgradedGlyph;
 	}
 
 	public Set<String> getIdentifiers() {

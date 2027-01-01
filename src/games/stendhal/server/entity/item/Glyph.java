@@ -3,6 +3,7 @@ package games.stendhal.server.entity.item;
 import games.stendhal.server.core.rule.glyph.GlyphRecoveryService;
 import java.util.Map;
 
+import games.stendhal.server.core.rp.achievement.AchievementNotifier;
 import games.stendhal.server.core.rule.glyph.GlyphEffectService;
 import games.stendhal.server.entity.RPEntity;
 import games.stendhal.server.entity.player.Player;
@@ -39,6 +40,7 @@ public class Glyph extends Item {
 			 */
 			GlyphEffectService.applyHealthOnEquipped((Player) entity, this);
 			GlyphRecoveryService.reset((Player) entity);
+			AchievementNotifier.get().onGlyphChange((Player) entity);
 		}
 
 		return super.onEquipped(entity, slot);

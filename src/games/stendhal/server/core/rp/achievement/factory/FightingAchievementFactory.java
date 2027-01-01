@@ -29,6 +29,7 @@ import games.stendhal.server.entity.npc.condition.PlayerHasKilledNumberOfCreatur
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
 import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
+import games.stendhal.server.maps.challengearena.weekly.WeeklyChallengeProgress;
 /**
  * Factory for fighting achievements
  *
@@ -187,9 +188,59 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 			"szarak gigant"
 	};
 
+	private static boolean reachedTier(final Player player, final ChallengeArenaTier minimum) {
+		final ChallengeArenaTier best = ChallengeArenaRewardService.getBestTier(player);
+		return ChallengeArenaRewardService.getWins(player) > 0 && best != null && best.compareTo(minimum) >= 0;
+	}
+
 	@Override
 	public Collection<Achievement> createAchievements() {
 		final LinkedList<Achievement> achievements = new LinkedList<Achievement>();
+
+		achievements.add(createAchievement(
+				"fight.arena.wins.25", "Stały bywalec",
+				"Wygrano 25 zwykłych prób na Arenie Wyzwań w Tarnowie",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				(player, sentence, npc) -> ChallengeArenaRewardService.getWins(player) >= 25));
+
+		achievements.add(createAchievement(
+				"fight.arena.veteran", "Weteran z Tarnowa",
+				"Wygrano 10 zwykłych prób na arenie, w tym przynajmniej jedną na poziomie Weteran lub wyższym",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				(player, sentence, npc) -> ChallengeArenaRewardService.getWins(player) >= 10
+						&& reachedTier(player, ChallengeArenaTier.VETERAN)));
+
+		achievements.add(createAchievement(
+				"fight.arena.speed", "Błyskawiczna próba",
+				"Ukończono zwykłą próbę na poziomie Łowca lub wyższym w mniej niż 7 minut",
+				Achievement.HARD_BASE_SCORE, true,
+				(player, sentence, npc) -> reachedTier(player, ChallengeArenaTier.HUNTER)
+						&& ChallengeArenaRewardService.getBestTimeMillis(player) > 0
+						&& ChallengeArenaRewardService.getBestTimeMillis(player) < 7 * 60_000L));
+
+		achievements.add(createAchievement(
+				"fight.arena.weekly.no_potions", "Bez kropli",
+				"Wygrano wyzwanie „Trzy eliksiry” bez użycia eliksiru leczniczego",
+				Achievement.HARD_BASE_SCORE, true,
+				(player, sentence, npc) -> WeeklyChallengeProgress.NO_POTIONS.reached(player)));
+
+		achievements.add(createAchievement(
+				"fight.arena.weekly.all", "Cztery tygodnie chwały",
+				"Wygrano wszystkie cztery wyzwania tygodniowe na Arenie Wyzwań w Tarnowie",
+				Achievement.HARD_BASE_SCORE, true,
+				(player, sentence, npc) -> WeeklyChallengeProgress.wonAllChallenges(player)));
+
+		achievements.add(createAchievement(
+				"fight.arena.weekly.half_time", "Z zapasem czasu",
+				"Ukończono „Wyścig z czasem” przed upływem połowy limitu",
+				Achievement.HARD_BASE_SCORE, true,
+				(player, sentence, npc) -> WeeklyChallengeProgress.HALF_TIME.reached(player)));
+
+		achievements.add(createAchievement(
+				"fight.arena.weekly.three_waves", "Nie ma odwrotu",
+				"Wygrano „Napór” po walce z przeciwnikami z trzech fal jednocześnie",
+				Achievement.HARD_BASE_SCORE, true,
+				(player, sentence, npc) -> WeeklyChallengeProgress.THREE_WAVES.reached(player)));
 
 		achievements.add(createAchievement(
 				ID_ARENA_LEGEND, "Pogromca areny",

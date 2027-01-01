@@ -19,12 +19,37 @@ import games.stendhal.server.entity.creature.Creature;
 import games.stendhal.server.entity.item.StackableItem;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRules;
 import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
+import games.stendhal.server.entity.player.Player;
+import utilities.PlayerTestHelper;
 import utilities.QuestHelper;
 
 public class WeeklyChallengeTest {
 	@BeforeClass
 	public static void setup() throws Exception {
 		QuestHelper.setUpBeforeClass();
+	}
+
+	@Test
+	public void progressCountsDistinctVictoriesAndSpecificFeats() {
+		final Player player = PlayerTestHelper.createPlayer("weekly-achievements");
+		final ChallengeArenaTier tier = ChallengeArenaTier.TRIAL;
+		final ThreePotionsRules potions = new ThreePotionsRules();
+		potions.onHealingPotionUsed(player);
+		potions.recordVictory(player, tier, 1000, false);
+		assertFalse(WeeklyChallengeProgress.NO_POTIONS.reached(player));
+		new ThreePotionsRules().recordVictory(player, tier, 1000, false);
+		assertTrue(WeeklyChallengeProgress.NO_POTIONS.reached(player));
+		new PressureRules().recordVictory(player, tier, 1000, false);
+		assertFalse(WeeklyChallengeProgress.THREE_WAVES.reached(player));
+		final TimeTrialRules timed = new TimeTrialRules();
+		final long half = timed.timeLimitMillis(tier) / 2;
+		timed.recordVictory(player, tier, half, false);
+		assertFalse(WeeklyChallengeProgress.HALF_TIME.reached(player));
+		timed.recordVictory(player, tier, half - 1, false);
+		assertTrue(WeeklyChallengeProgress.HALF_TIME.reached(player));
+		assertFalse(WeeklyChallengeProgress.wonAllChallenges(player));
+		new IronGuardRules().recordVictory(player, tier, 1000, false);
+		assertTrue(WeeklyChallengeProgress.wonAllChallenges(player));
 	}
 
 	@Test

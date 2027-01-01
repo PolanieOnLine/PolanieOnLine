@@ -39,6 +39,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 	private long nextTimedWaveAt;
 	private long timeTrialEndsAt;
 	private boolean warnedOfTimeLimit;
+	private boolean threeWavesOverlapped;
 	private boolean waveBlocked;
 	private long lootUntil;
 	private long blockedWaveSince = -1L;
@@ -120,7 +121,7 @@ public final class ChallengeArenaEngine implements TurnListener {
 			return;
 		}
 		if (completed) {
-			completeRun(state);
+			completeRun(state, combatTime);
 			return;
 		}
 
@@ -231,6 +232,9 @@ public final class ChallengeArenaEngine implements TurnListener {
 			return;
 		}
 
+		if (waveInterval > 0 && !threeWavesOverlapped) {
+			threeWavesOverlapped = spawner.hasThreeActiveWaves();
+		}
 		final ChallengeArenaState updated = state.withSpawnedCreatures(
 				alreadySpawned + spawnedNow);
 		player.setQuest(ChallengeArenaState.QUEST_SLOT, updated.serialize());
@@ -254,12 +258,14 @@ public final class ChallengeArenaEngine implements TurnListener {
 		}
 	}
 
-	private void completeRun(final ChallengeArenaState state) {
+	private void completeRun(final ChallengeArenaState state, final long combatTime) {
 		final long duration = Math.max(0L,
 				clock.getAsLong() - state.getStartedAt());
 		player.setQuest(ChallengeArenaState.QUEST_SLOT,
 				state.withLifecycle(ChallengeArenaState.Lifecycle.VICTORY).serialize());
 		ChallengeArenaRewardService.rewardVictory(player, state.getTier(), duration, weeklyChallenge);
+		final long elapsed = timeTrialEndsAt == 0 ? duration : timeLimit - (timeTrialEndsAt - combatTime);
+		rules.recordVictory(player, state.getTier(), elapsed, threeWavesOverlapped);
 		player.setQuest(ChallengeArenaState.QUEST_SLOT,
 				state.withLifecycle(ChallengeArenaState.Lifecycle.DONE).serialize());
 		lootUntil = clock.getAsLong() + LOOT_PERIOD_MILLIS;

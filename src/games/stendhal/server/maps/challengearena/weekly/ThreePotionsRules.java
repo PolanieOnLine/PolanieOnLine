@@ -5,6 +5,7 @@ package games.stendhal.server.maps.challengearena.weekly;
 
 import games.stendhal.server.entity.player.Player;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRules;
+import games.stendhal.server.maps.challengearena.ChallengeArenaTier;
 
 final class ThreePotionsRules implements ChallengeArenaRules {
 	private int potionsLeft = 3;
@@ -27,5 +28,15 @@ final class ThreePotionsRules implements ChallengeArenaRules {
 	public void onHealingPotionUsed(final Player player) {
 		potionsLeft--;
 		player.sendPrivateText("Pozostałe użycia eliksirów: " + potionsLeft + ".");
+	}
+
+	@Override
+	public void recordVictory(final Player player, final ChallengeArenaTier tier,
+			final long elapsedMillis, final boolean threeWavesOverlapped) {
+		if (potionsLeft == 3) {
+			WeeklyChallengeProgress.record(player, WeeklyChallengeProgress.THREE_POTIONS, WeeklyChallengeProgress.NO_POTIONS);
+		} else {
+			WeeklyChallengeProgress.record(player, WeeklyChallengeProgress.THREE_POTIONS);
+		}
 	}
 }

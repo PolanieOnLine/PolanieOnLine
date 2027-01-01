@@ -24,6 +24,8 @@ import games.stendhal.server.entity.Entity;
 import games.stendhal.server.entity.npc.ChatCondition;
 import games.stendhal.server.entity.npc.behaviour.journal.ProducerRegister;
 import games.stendhal.server.entity.npc.condition.AndCondition;
+import games.stendhal.server.entity.npc.condition.PlayerHasHarvestedNumberOfItemsCondition;
+import games.stendhal.server.entity.npc.condition.PlayerMinedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.PlayerProducedNumberOfItemsCondition;
 import games.stendhal.server.entity.npc.condition.QuestCompletedCondition;
 import games.stendhal.server.entity.player.Player;
@@ -99,6 +101,19 @@ public class ProductionAchievementFactory extends AbstractAchievementFactory {
 						return true;
 					}
 				}));
+
+		achievements.add(createAchievement("production.woodwork", "Od pnia do kuźni",
+				"Ścięto 50 polan, wyprodukowano 50 desek i odebrano 100 bełtów od Wincentego",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				new AndCondition(new PlayerHasHarvestedNumberOfItemsCondition(50, "polano"),
+						new PlayerProducedNumberOfItemsCondition(50, "deski"),
+						new PlayerProducedNumberOfItemsCondition(100, "bełt"))));
+
+		achievements.add(createAchievement("production.coal", "Czarne złoto",
+				"Wydobyto 100 sztuk węgla i wyprodukowano 100 sztuk węgla drzewnego",
+				Achievement.MEDIUM_BASE_SCORE, true,
+				new AndCondition(new PlayerMinedNumberOfItemsCondition(100, "węgiel"),
+						new PlayerProducedNumberOfItemsCondition(100, "węgiel drzewny"))));
 
 		achievements.add(createAchievement(ID_BOARDS, "Tartacznik",
 				"Wyprodukowano 100 desek w tartaku Sambora", Achievement.EASY_BASE_SCORE, true,

@@ -19,6 +19,7 @@ import games.stendhal.server.core.events.LoginListener;
 import games.stendhal.server.core.events.TurnListener;
 import games.stendhal.server.core.events.TurnListenerDecorator;
 import games.stendhal.server.core.events.TurnNotifier;
+import games.stendhal.server.core.rp.achievement.factory.GlyphAchievementFactory;
 import marauroa.server.db.command.DBCommand;
 import marauroa.server.db.command.DBCommandQueue;
 import marauroa.server.db.command.ResultHandle;
@@ -46,6 +47,9 @@ public class ReadAchievementsOnLogin implements LoginListener, TurnListener {
 		for (String identifier : identifiers) {
 			p.addReachedAchievement(identifier);
 		}
-		SingletonRepository.getAchievementNotifier().onLogin(command.getPlayer());
+		if (command.hasUpgradedGlyph() && !p.hasQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT)) {
+			p.setQuest(GlyphAchievementFactory.LEVEL_THREE_SLOT, "done");
+		}
+		SingletonRepository.getAchievementNotifier().onLogin(p);
 	}
 }

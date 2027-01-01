@@ -79,5 +79,7 @@ public enum Category {
 	/** złote ciupagi **/
 	ZLOTE_CIUPAGI,
 	/** catching and selling fish */
-	FISHING;
+	FISHING,
+	/** creating, upgrading and equipping glyphs */
+	GLYPHS;
 }
