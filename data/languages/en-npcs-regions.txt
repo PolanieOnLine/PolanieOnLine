@@ -2723,3 +2723,34 @@ Mogę cię #uleczyć, a jeśli chcesz pomóc lecznicy, zapytaj o #zamówienie zi
 {0} pokrzyw={0} nettles
 {0} arandule={0} arandula
 {0} arandul={0} arandula
+
+# Wędkarstwo
+Zapytaj mnie o #połowy, a pokażę ci, które ryby masz już w dzienniku wędkarskim.=Ask me about your #catches and I’ll show you which fish are in your fishing journal.
+Kupuję ryby od wędkarzy i zaopatruję krakowskie kuchnie.=I buy fish from anglers and supply the kitchens of Kraków.
+W książce znajdziesz ceny skupu. Jeśli chcesz zarobić więcej, zapytaj o #zamówienie.=My prices are in the book. If you want to earn more, ask about today’s #order.
+Codziennie potrzebuję innych ryb. Zapytaj o #zamówienie, a powiem ci, ile dziś zapłacę.=I need different fish each day. Ask about today’s #order and I’ll tell you how much I’ll pay.
+Na dziś mam już wszystko. Zajrzyj jutro.=I’ve got everything I need for today. Come back tomorrow.
+Nie mogę teraz wycenić ryb. Zajrzyj później.=I can’t give you a price right now. Come back later.
+Najpierw zapytaj o dzisiejsze #zamówienie.=Ask about today’s #order first.
+Gdy będziesz mieć komplet, powiedz #'oddaj ryby'.=Once you have them all, say #'deliver fish'.
+Nie udało mi się odebrać ryb. Spróbuj jeszcze raz.=I couldn’t take the fish. Please try again.
+Dzięki za ryby! Oto {0}.=Thanks for the fish! Here’s {item:0}.
+Zrealizowane zamówienia: {number:0}.=Orders completed: {number:0}.
+Złowione gatunki: {number:0}/7=Species caught: {number:0}/7
+płotka: {number:0}=roach: {number:0}
+okoń: {number:0}=perch: {number:0}
+leszcz: {number:0}=bream: {number:0}
+pstrąg: {number:0}=trout: {number:0}
+karp: {number:0}=carp: {number:0}
+szczupak: {number:0}=pike: {number:0}
+karp lustrzeń: {number:0}=mirror carp: {number:0}
+Dziś potrzebuję ryb do kuchni. Za 3 okonie i 2 leszcze zapłacę {0}.=I need fish for the kitchen today. I’ll pay {item:0} for 3 perch and 2 bream.
+Dziś potrzebuję ryb do kuchni. Za 4 płotki i pstrąga zapłacę {0}.=I need fish for the kitchen today. I’ll pay {item:0} for 4 roach and a trout.
+Dziś potrzebuję ryb do kuchni. Za 2 karpie i szczupaka zapłacę {0}.=I need fish for the kitchen today. I’ll pay {item:0} for 2 carp and a pike.
+Dziś potrzebuję ryb do kuchni. Za karpia lustrzenia i 2 okonie zapłacę {0}.=I need fish for the kitchen today. I’ll pay {item:0} for a mirror carp and 2 perch.
+Dziś potrzebuję ryb do kuchni. Za 2 pstrągi i 2 płotki zapłacę {0}.=I need fish for the kitchen today. I’ll pay {item:0} for 2 trout and 2 roach.
+Brakuje ci jeszcze ryb. Przynieś 3 okonie i 2 leszcze.=You’re still missing some fish. Bring me 3 perch and 2 bream.
+Brakuje ci jeszcze ryb. Przynieś 4 płotki i pstrąga.=You’re still missing some fish. Bring me 4 roach and a trout.
+Brakuje ci jeszcze ryb. Przynieś 2 karpie i szczupaka.=You’re still missing some fish. Bring me 2 carp and a pike.
+Brakuje ci jeszcze ryb. Przynieś karpia lustrzenia i 2 okonie.=You’re still missing some fish. Bring me a mirror carp and 2 perch.
+Brakuje ci jeszcze ryb. Przynieś 2 pstrągi i 2 płotki.=You’re still missing some fish. Bring me 2 trout and 2 roach.

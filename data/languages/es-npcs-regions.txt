@@ -2729,3 +2729,34 @@ Mogę cię #uleczyć, a jeśli chcesz pomóc lecznicy, zapytaj o #zamówienie zi
 {0} pokrzyw={0} ortigas
 {0} arandule={0} arandulas
 {0} arandul={0} arandulas
+
+# Wędkarstwo
+Zapytaj mnie o #połowy, a pokażę ci, które ryby masz już w dzienniku wędkarskim.=Pregúntame por tus #capturas y te mostraré qué peces tienes en tu diario de pesca.
+Kupuję ryby od wędkarzy i zaopatruję krakowskie kuchnie.=Compro pescado a los pescadores y abastezco las cocinas de Cracovia.
+W książce znajdziesz ceny skupu. Jeśli chcesz zarobić więcej, zapytaj o #zamówienie.=En el libro encontrarás mis precios. Si quieres ganar más, pregunta por el #pedido.
+Codziennie potrzebuję innych ryb. Zapytaj o #zamówienie, a powiem ci, ile dziś zapłacę.=Cada día necesito peces distintos. Pregunta por el #pedido y te diré cuánto pagaré hoy.
+Na dziś mam już wszystko. Zajrzyj jutro.=Ya tengo todo lo que necesito por hoy. Vuelve mañana.
+Nie mogę teraz wycenić ryb. Zajrzyj później.=Ahora no puedo darte un precio. Vuelve más tarde.
+Najpierw zapytaj o dzisiejsze #zamówienie.=Primero pregunta por el #pedido de hoy.
+Gdy będziesz mieć komplet, powiedz #'oddaj ryby'.=Cuando los tengas todos, di #'entregar pescado'.
+Nie udało mi się odebrać ryb. Spróbuj jeszcze raz.=No he podido recoger el pescado. Inténtalo de nuevo.
+Dzięki za ryby! Oto {0}.=¡Gracias por el pescado! Aquí tienes {item:0}.
+Zrealizowane zamówienia: {number:0}.=Pedidos completados: {number:0}.
+Złowione gatunki: {number:0}/7=Especies pescadas: {number:0}/7
+płotka: {number:0}=rutilo: {number:0}
+okoń: {number:0}=perca: {number:0}
+leszcz: {number:0}=brema: {number:0}
+pstrąg: {number:0}=trucha: {number:0}
+karp: {number:0}=carpa: {number:0}
+szczupak: {number:0}=lucio: {number:0}
+karp lustrzeń: {number:0}=carpa espejo: {number:0}
+Dziś potrzebuję ryb do kuchni. Za 3 okonie i 2 leszcze zapłacę {0}.=Hoy necesito pescado para la cocina. Pagaré {item:0} por 3 percas y 2 bremas.
+Dziś potrzebuję ryb do kuchni. Za 4 płotki i pstrąga zapłacę {0}.=Hoy necesito pescado para la cocina. Pagaré {item:0} por 4 rutilos y una trucha.
+Dziś potrzebuję ryb do kuchni. Za 2 karpie i szczupaka zapłacę {0}.=Hoy necesito pescado para la cocina. Pagaré {item:0} por 2 carpas y un lucio.
+Dziś potrzebuję ryb do kuchni. Za karpia lustrzenia i 2 okonie zapłacę {0}.=Hoy necesito pescado para la cocina. Pagaré {item:0} por una carpa espejo y 2 percas.
+Dziś potrzebuję ryb do kuchni. Za 2 pstrągi i 2 płotki zapłacę {0}.=Hoy necesito pescado para la cocina. Pagaré {item:0} por 2 truchas y 2 rutilos.
+Brakuje ci jeszcze ryb. Przynieś 3 okonie i 2 leszcze.=Aún te faltan peces. Tráeme 3 percas y 2 bremas.
+Brakuje ci jeszcze ryb. Przynieś 4 płotki i pstrąga.=Aún te faltan peces. Tráeme 4 rutilos y una trucha.
+Brakuje ci jeszcze ryb. Przynieś 2 karpie i szczupaka.=Aún te faltan peces. Tráeme 2 carpas y un lucio.
+Brakuje ci jeszcze ryb. Przynieś karpia lustrzenia i 2 okonie.=Aún te faltan peces. Tráeme una carpa espejo y 2 percas.
+Brakuje ci jeszcze ryb. Przynieś 2 pstrągi i 2 płotki.=Aún te faltan peces. Tráeme 2 truchas y 2 rutilos.

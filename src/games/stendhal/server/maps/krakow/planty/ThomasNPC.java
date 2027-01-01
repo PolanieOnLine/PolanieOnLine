@@ -11,6 +11,7 @@
  ***************************************************************************/
 package games.stendhal.server.maps.krakow.planty;
 
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,7 @@ import games.stendhal.server.entity.npc.behaviour.adder.SellerAdder;
 import games.stendhal.server.entity.npc.behaviour.impl.QuestCompletedSellerBehaviour;
 import games.stendhal.server.entity.npc.shop.ShopType;
 import games.stendhal.server.entity.npc.shop.ShopsList;
+import games.stendhal.server.maps.river.VistulaFishing;
 
 /**
  * @author KarajuSs
@@ -63,6 +65,9 @@ public class ThomasNPC implements ZoneConfigurator {
 			protected void createDialog() {
 				addGreeting();
 				addJob("Łowię ryby na Wiśle. Do portu pływam po tuńczyka.");
+				addHelp("Zapytaj mnie o #połowy, a pokażę ci, które ryby masz już w dzienniku wędkarskim.");
+				addReply(Arrays.asList("połowy", "połowach", "dziennik wędkarski", "catches", "fishing journal", "capturas", "diario de pesca"), null,
+						(player, sentence, npc) -> npc.say(VistulaFishing.journal(player)));
 				new SellerAdder().addSeller(this, new QuestCompletedSellerBehaviour("naprawa_lodzi",
 						"Najpierw pomóż mi naprawić łódkę, a później będziesz mógł kupić ode mnie tuńczyka!",
 						shops.get("sellthomas", ShopType.ITEM_SELL)), false);

@@ -1,13 +1,28 @@
 package games.stendhal.server.maps.river;
 
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 
 import games.stendhal.common.Rand;
 import games.stendhal.server.core.config.ZoneConfigurator;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.mapstuff.useable.FishSource;
+import games.stendhal.server.entity.player.Player;
 
 public class VistulaFishing implements ZoneConfigurator {
+	private static final NavigableMap<Integer, String> CATCHES = new TreeMap<>();
+
+	static {
+		CATCHES.put(30, "płotka");
+		CATCHES.put(55, "okoń");
+		CATCHES.put(70, "leszcz");
+		CATCHES.put(82, "pstrąg");
+		CATCHES.put(92, "karp");
+		CATCHES.put(97, "szczupak");
+		CATCHES.put(100, "karp lustrzeń");
+	}
+
 	@Override
 	public void configureZone(final StendhalRPZone zone, final Map<String, String> attributes) {
 		for (final String point : attributes.get("water").trim().split("\\s+")) {
@@ -19,24 +34,24 @@ public class VistulaFishing implements ZoneConfigurator {
 	}
 
 	static String chooseFish(final int roll) {
-		if (roll <= 30) {
-			return "płotka";
+		return CATCHES.ceilingEntry(roll).getValue();
+	}
+
+	public static String[] species() {
+		return CATCHES.values().toArray(new String[0]);
+	}
+
+	/** Use the character's existing harvest counters, including catches before the journal was added. */
+	public static String journal(final Player player) {
+		int caught = 0;
+		final StringBuilder entries = new StringBuilder();
+		for (final String fish : CATCHES.values()) {
+			final int count = player.getQuantityOfHarvestedItems(fish);
+			if (count > 0) {
+				caught++;
+			}
+			entries.append('\n').append(fish).append(": ").append(count);
 		}
-		if (roll <= 55) {
-			return "okoń";
-		}
-		if (roll <= 70) {
-			return "leszcz";
-		}
-		if (roll <= 82) {
-			return "pstrąg";
-		}
-		if (roll <= 92) {
-			return "karp";
-		}
-		if (roll <= 97) {
-			return "szczupak";
-		}
-		return "karp lustrzeń";
+		return "Złowione gatunki: " + caught + "/" + CATCHES.size() + entries;
 	}
 }

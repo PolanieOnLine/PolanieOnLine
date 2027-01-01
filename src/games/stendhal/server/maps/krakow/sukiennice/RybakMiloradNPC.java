@@ -35,9 +35,10 @@ public class RybakMiloradNPC implements ZoneConfigurator {
 			@Override
 			protected void createDialog() {
 				addGreeting();
-				addJob("Uprzejmie witam wielmożność.");
-				addHelp("Skupuję ryby. W książce przede mną są ceny i rodzaje ryb, które kupuję.");
-				addOffer("Kupię ryby, oferta moja jest w książce.");
+				addJob("Kupuję ryby od wędkarzy i zaopatruję krakowskie kuchnie.");
+				addHelp("W książce znajdziesz ceny skupu. Jeśli chcesz zarobić więcej, zapytaj o #zamówienie.");
+				addOffer("Codziennie potrzebuję innych ryb. Zapytaj o #zamówienie, a powiem ci, ile dziś zapłacę.");
+				new MiloradFishOrders().addTo(this);
 				addGoodbye("Do widzenia. Miłego dnia życzę.");
 			}
 		};
