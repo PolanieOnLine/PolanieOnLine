@@ -11,6 +11,7 @@
  ***************************************************************************/
 package games.stendhal.server.core.rp.achievement.factory;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -27,6 +28,7 @@ import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.rp.achievement.Achievement;
+import games.stendhal.server.core.rp.achievement.AchievementNotifier;
 import games.stendhal.server.core.rule.glyph.GlyphCraftingService;
 import games.stendhal.server.entity.Blood;
 import games.stendhal.server.entity.creature.Cat;
@@ -80,6 +82,23 @@ public class AchievementFactoryTest extends AchievementTestHelper {
 		assertFalse(arena.isFulfilled(player));
 		player.setQuest(ChallengeArenaRewardService.STATS_SLOT, "1;5000000;300000;5000000");
 		assertTrue(arena.isFulfilled(player));
+	}
+
+	@Test
+	public void firstAchievementStartsAtOneForEachCharacter() {
+		final Player first = createPlayer("first-counter");
+		final Player second = createPlayer("second-counter");
+		init(first);
+		init(second);
+		// Isolate the award from unrelated starting achievements in the test world.
+		an.onLogin(first);
+		an.onLogin(second);
+		first.setKeyedSlot("!quests", AchievementNotifier.REACHED_SLOT, "42");
+		second.setKeyedSlot("!quests", AchievementNotifier.REACHED_SLOT, null);
+		an.awardAchievementIfNotYetReached(first, ProductionAchievementFactory.ID_BOARDS);
+		an.awardAchievementIfNotYetReached(second, ProductionAchievementFactory.ID_BOARDS);
+		assertEquals("43", first.getQuest(AchievementNotifier.REACHED_SLOT, 0));
+		assertEquals("1", second.getQuest(AchievementNotifier.REACHED_SLOT, 0));
 	}
 
 	@Test

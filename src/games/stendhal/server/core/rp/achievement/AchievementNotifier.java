@@ -25,6 +25,8 @@ import org.apache.log4j.Logger;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 
+import games.stendhal.common.MathHelper;
+
 import games.stendhal.common.constants.SoundID;
 import games.stendhal.common.constants.SoundLayer;
 import games.stendhal.common.grammar.Grammar;
@@ -57,8 +59,6 @@ public final class AchievementNotifier {
 	final private Map<String, Integer> identifiersToIds;
 	public static final String REACHED_SLOT = "reached_achievements";
 	
-	private static int achievementsCount = 0;
-
 	/**
 	 * singleton accessor method
 	 *
@@ -365,15 +365,7 @@ public final class AchievementNotifier {
 		final List<Achievement> reached = checkAchievements(player, toCheck);
 		// only send notice if actually a new added achievement was reached by doing nothing
 		if(!reached.isEmpty()) {
-			if (player.getQuest(REACHED_SLOT) != null) {
-				int count = Integer.valueOf(player.getQuest(REACHED_SLOT, 0));
-				if (reached.size() > 0) {
-					count += reached.size();
-				}
-				player.setQuest(REACHED_SLOT, 0, Integer.toString(count));
-			} else {
-				player.setQuest(REACHED_SLOT, 0, Integer.toString(reached.size()));
-			}
+			addReachedAchievements(player, reached.size());
 
 			StringBuilder sb = new StringBuilder();
 			sb.append("Zdobyłeś ");
@@ -460,25 +452,21 @@ public final class AchievementNotifier {
 	 * @param achievement
 	 */
 	private void notifyPlayerAboutReachedAchievement(final Player player, final Achievement achievement) {
-		if (player.getQuest(REACHED_SLOT) != null) {
-			final String getReached = player.getQuest(REACHED_SLOT, 0);
-			achievementsCount = Integer.parseInt(getReached);
-		}
-
 		if (achievement.isActive()) {
-			achievementsCount++;
-			setReachedAchievements(player, achievementsCount);
-
+			addReachedAchievements(player, 1);
 			player.addEvent(new ReachedAchievementEvent(achievement));
 			player.addEvent(new SoundEvent(SoundID.ACHIEVEMENT, SoundLayer.USER_INTERFACE));
 			player.notifyWorldAboutChanges();
 		}
 	}
 
-	private void setReachedAchievements(final Player player, int achievementsCount) {
-		player.setQuest(REACHED_SLOT, 0, Integer.toString(achievementsCount));
+	private void addReachedAchievements(final Player player, final int amount) {
+		final int count = MathHelper.parseInt(player.getQuest(REACHED_SLOT, 0)) + amount;
+		player.setQuest(REACHED_SLOT, 0, Integer.toString(count));
+		// Completing a quest can award another achievement during setQuest.
+		final int total = MathHelper.parseInt(player.getQuest(REACHED_SLOT, 0));
 		DBCommandQueue.get().enqueue(new WriteHallOfFamePointsCommand(
-			player.getName(), "C", achievementsCount, false), DBCommandPriority.LOW);
+				player.getName(), "C", total, false), DBCommandPriority.LOW);
 	}
 
 	/**

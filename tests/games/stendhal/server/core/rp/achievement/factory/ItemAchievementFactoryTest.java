@@ -37,6 +37,25 @@ public class ItemAchievementFactoryTest extends AchievementTestHelper {
 	}
 
 	@Test
+	public void namedScrollsMustFormFiveDistinctPairs() {
+		final String[] names = {"A", "B", "C", "D", "E", "E", "E", "E"};
+		final int[] destinations = {30, 30, 30, 30, 31, 32, 33, 34};
+		for (int i = 0; i < names.length; i++) {
+			final MarkedScroll scroll = (MarkedScroll) SingletonRepository.getEntityManager().getItem("zwój zapisany");
+			scroll.setItemData("0_semos_city " + destinations[i] + " 40");
+			scroll.setScrollLabel(names[i]);
+			player.getSlot("bag").add(scroll);
+		}
+		an.onScrollNamed(player);
+		assertFalse(achievementReached(player, "item.scrolls.named"));
+		for (int i = 0; i < 3; i++) {
+			player.getAllEquipped("zwój zapisany").get(i).setItemData("0_semos_city " + (31 + i) + " 40");
+		}
+		an.onScrollNamed(player);
+		assertTrue(achievementReached(player, "item.scrolls.named"));
+	}
+
+	@Test
 	public void testNamedScrollsNeedFiveDistinctNamesAndDestinations() {
 		final String id = "item.scrolls.named";
 		for (int i = 0; i < 5; i++) {
