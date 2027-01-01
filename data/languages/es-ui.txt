@@ -1313,3 +1313,4 @@ Limit nazwy to 32 znaki. Nazwa nie może zawierać < > # § ani znaków sterują
 Wyczyść wszystkie=Limpiar todos
 Wczytywanie przedmiotu…=Cargando objeto…
 Podgląd przedmiotu jest już niedostępny.=La vista previa de este objeto ya no está disponible.
+Nie udało się pobrać podglądu. Kliknij ponownie.=No se pudo cargar la vista previa. Vuelve a hacer clic.

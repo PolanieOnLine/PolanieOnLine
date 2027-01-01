@@ -1015,3 +1015,4 @@ Limit nazwy to 32 znaki. Nazwa nie może zawierać < > # § ani znaków sterują
 Wyczyść wszystkie=Clear all
 Wczytywanie przedmiotu…=Loading item…
 Podgląd przedmiotu jest już niedostępny.=This item preview is no longer available.
+Nie udało się pobrać podglądu. Kliknij ponownie.=Could not load the preview. Click again.

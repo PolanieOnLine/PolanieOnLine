@@ -63,12 +63,16 @@ public class KTextEditTest {
 				assertEquals(1, requests.size());
 				assertEquals(Actions.CHAT_ITEM_PREVIEW, requests.get(0).get(Actions.TYPE));
 				assertEquals("shared", requests.get(0).get("token"));
+				new ChatItemPreview("other").open(pane, new Point(15, 15));
+				link.open(pane, new Point(5, 5));
+				assertEquals(2, requests.size());
+				ChatItemPreview.receive("other", null);
 				ChatItemPreview.receive("shared", "{\"name\":\"miecz\",\"class\":\"sword\",\"tooltip_stats\":{\"atk\":\"18\"}}");
 			});
 			SwingUtilities.invokeAndWait(() -> {
 				MenuSelectionManager.defaultManager().clearSelectedPath();
 				link.open(pane, new Point(5, 5));
-				assertEquals(1, requests.size());
+				assertEquals(2, requests.size());
 			});
 		} finally {
 			SwingUtilities.invokeAndWait(() -> MenuSelectionManager.defaultManager().clearSelectedPath());
