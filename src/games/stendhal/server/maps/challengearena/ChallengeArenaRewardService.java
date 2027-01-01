@@ -26,6 +26,7 @@ public final class ChallengeArenaRewardService {
 	private static final int BEST_TIME = 2;
 	private static final int SPENT = 3;
 	private static final int FAST_VICTORY = 4;
+	private static final int SHIELDLESS_VICTORY = 5;
 	private static final long FAST_VICTORY_LIMIT = 7 * 60_000L;
 
 	private ChallengeArenaRewardService() {
@@ -48,6 +49,10 @@ public final class ChallengeArenaRewardService {
 		return player == null ? 0L : getLong(player, BEST_TIME);
 	}
 
+	public static boolean hasShieldlessVictory(final Player player) {
+		return "done".equals(player.getQuest(STATS_SLOT, SHIELDLESS_VICTORY));
+	}
+
 	public static boolean hasFastVictory(final Player player) {
 		return getWins(player) > 0 && ("done".equals(player.getQuest(STATS_SLOT, FAST_VICTORY))
 				|| isFastVictory(getBestTier(player), getBestTimeMillis(player)));
@@ -64,11 +69,11 @@ public final class ChallengeArenaRewardService {
 
 	public static void rewardVictory(final Player player,
 			final ChallengeArenaTier tier, final long durationMillis) {
-		rewardVictory(player, tier, durationMillis, null);
+		rewardVictory(player, tier, durationMillis, null, false);
 	}
 
 	static void rewardVictory(final Player player, final ChallengeArenaTier tier,
-			final long durationMillis, final WeeklyChallenge edition) {
+			final long durationMillis, final WeeklyChallenge edition, final boolean shieldless) {
 		if (player == null || tier == null) {
 			return;
 		}
@@ -92,6 +97,9 @@ public final class ChallengeArenaRewardService {
 		final boolean waitingAtMaster = rewards.save();
 
 		if (edition == null) {
+			if (shieldless && tier.compareTo(ChallengeArenaTier.VETERAN) >= 0) {
+				player.setQuest(STATS_SLOT, SHIELDLESS_VICTORY, "done");
+			}
 			recordRankedVictory(player, tier, durationMillis);
 		} else if (bonus != null) {
 			edition.recordBonus(player);

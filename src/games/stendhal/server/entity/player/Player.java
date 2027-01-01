@@ -86,6 +86,7 @@ import games.stendhal.server.entity.status.StatusType;
 import games.stendhal.server.entity.status.PlayerStatusPersistence;
 import games.stendhal.server.events.PrivateTextEvent;
 import games.stendhal.server.events.SoundEvent;
+import games.stendhal.server.maps.challengearena.ChallengeArenaManager;
 import games.stendhal.server.maps.challengearena.ChallengeArenaObservation;
 import games.stendhal.server.maps.quests.trail.TrailSceneRegistry;
 import games.stendhal.server.core.navigation.CompassService;
@@ -2221,6 +2222,9 @@ public class Player extends DressedEntity implements UseListener {
 	@Override
 	public void updateItemAtkDef() {
 		super.updateItemAtkDef();
+		if (hasShield()) {
+			ChallengeArenaManager.onShieldEquipped(this);
+		}
 		LifeTideService.reconcileEquipment(this);
 		HuntingAffixService.tick(this);
 		CombatStatsService.update(this);

@@ -48,9 +48,20 @@ public final class ChallengeArenaManager {
 		return sessions.get(playerName);
 	}
 
-	public static ChallengeArenaRules combatRulesFor(final Player player) {
+	private static ChallengeArenaEngine getEngine(final Player player) {
 		final ChallengeArenaInfo info = getArenaInfo(player.getName());
-		final ChallengeArenaEngine engine = info == null ? null : info.getEngine();
+		return info == null ? null : info.getEngine();
+	}
+
+	public static void onShieldEquipped(final Player player) {
+		final ChallengeArenaEngine engine = getEngine(player);
+		if (engine != null) {
+			engine.onShieldEquipped(player);
+		}
+	}
+
+	public static ChallengeArenaRules combatRulesFor(final Player player) {
+		final ChallengeArenaEngine engine = getEngine(player);
 		return engine == null ? ChallengeArenaRules.STANDARD : engine.combatRulesFor(player);
 	}
 

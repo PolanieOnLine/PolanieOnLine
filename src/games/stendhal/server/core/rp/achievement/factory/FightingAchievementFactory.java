@@ -217,6 +217,12 @@ public class FightingAchievementFactory extends AbstractAchievementFactory {
 				(player, sentence, npc) -> ChallengeArenaRewardService.hasFastVictory(player)));
 
 		achievements.add(createAchievement(
+				"fight.arena.shieldless", "Z Jedną Ręką za Plecami",
+				"Wygrano zwykłą próbę na poziomie Weteran lub wyższym bez tarczy przez całą walkę",
+				Achievement.HARD_BASE_SCORE, true,
+				(player, sentence, npc) -> ChallengeArenaRewardService.hasShieldlessVictory(player)));
+
+		achievements.add(createAchievement(
 				"fight.arena.weekly.no_potions", "Bez Kropli",
 				"Wygrano wyzwanie „Trzy eliksiry” bez użycia eliksiru leczniczego",
 				Achievement.HARD_BASE_SCORE, true,

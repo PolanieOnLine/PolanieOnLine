@@ -55,6 +55,7 @@ import games.stendhal.server.maps.challengearena.weekly.WeeklyChallengeProgress;
 import games.stendhal.server.util.Area;
 import marauroa.common.game.RPAction;
 import marauroa.common.game.RPObject;
+import utilities.AchievementTestHelper;
 import utilities.PlayerTestHelper;
 import utilities.QuestHelper;
 
@@ -244,6 +245,43 @@ public class ChallengeArenaInstanceTest {
 		info.getEngine().onTurnReached(2);
 		assertEquals(fullArmor - 5, creature.getArmorHP());
 		assertEquals(fullHealth, creature.getHP());
+	}
+
+	@Test public void shieldlessVictoryRequiresAWholeRankedVeteranRunWithoutAShield() {
+		final Player owner = player("ShieldlessOwner");
+		AchievementTestHelper.init(owner);
+		MoneyUtils.giveMoney(owner, 2_500_000);
+		final ChallengeArenaTier tier = ChallengeArenaTier.VETERAN;
+		final Item shield = SingletonRepository.getEntityManager().getItem("lodowa tarcza");
+		assertTrue(owner.equip("lhand", shield));
+		assertTrue(owner.hasShield());
+		ChallengeArenaEngine engine = start(owner, tier, null).getEngine();
+		assertTrue(owner.drop(shield));
+		finishRun(owner, engine);
+		assertFalse(ChallengeArenaRewardService.hasShieldlessVictory(owner));
+
+		engine = start(owner, tier, null).getEngine();
+		assertTrue(owner.equip("rhand", shield));
+		assertTrue(owner.hasShield());
+		assertTrue(owner.drop(shield));
+		finishRun(owner, engine);
+		assertFalse(ChallengeArenaRewardService.hasShieldlessVictory(owner));
+
+		finishRun(owner, start(owner, ChallengeArenaTier.HUNTER, null).getEngine());
+		assertFalse(ChallengeArenaRewardService.hasShieldlessVictory(owner));
+		finishRun(owner, start(owner, tier, LocalDate.of(2026, 12, 14)).getEngine());
+		assertFalse(ChallengeArenaRewardService.hasShieldlessVictory(owner));
+		assertTrue(owner.equip("bag", shield));
+		finishRun(owner, start(owner, tier, null).getEngine());
+		assertTrue(ChallengeArenaRewardService.hasShieldlessVictory(owner));
+		assertTrue(owner.hasReachedAchievement("fight.arena.shieldless"));
+	}
+
+	private void finishRun(final Player owner, final ChallengeArenaEngine engine) {
+		owner.setQuest(ChallengeArenaState.QUEST_SLOT, state(owner)
+				.withSpawnedCreatures(state(owner).getTier().getCreatureCount()).serialize());
+		engine.onTurnReached(1);
+		assertTrue(engine.forfeit(owner));
 	}
 
 	@Test public void repeatVictoryOnlyGrantsOneWeeklyBonusAndDoesNotSetRank() {

@@ -27,6 +27,7 @@ import games.stendhal.server.entity.item.Item;
 import games.stendhal.server.maps.challengearena.ChallengeArenaRewardService;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.rp.achievement.Achievement;
+import games.stendhal.server.core.rule.glyph.GlyphCraftingService;
 import games.stendhal.server.entity.Blood;
 import games.stendhal.server.entity.creature.Cat;
 import games.stendhal.server.entity.creature.DomesticAnimal;
@@ -105,6 +106,21 @@ public class AchievementFactoryTest extends AchievementTestHelper {
 				"fight.arena.wins.25", "fight.arena.veteran", "fight.arena.speed"}) {
 			assertTrue(id, achievementReached(player, id));
 		}
+	}
+
+	@Test
+	public void workshopCountsOldCraftsAndRequiresEveryRecipe() {
+		final Player player = createPlayer("workshop");
+		for (final String glyph : GlyphCraftingService.getRecipes().keySet()) {
+			if (!"glif przodków".equals(glyph)) {
+				player.incProducedForItem(glyph, 2);
+			}
+		}
+		init(player);
+		an.onLogin(player);
+		assertFalse(achievementReached(player, "glyphs.workshop"));
+		player.incProducedForItem("glif przodków", 1);
+		assertTrue(achievementReached(player, "glyphs.workshop"));
 	}
 
 	@Test

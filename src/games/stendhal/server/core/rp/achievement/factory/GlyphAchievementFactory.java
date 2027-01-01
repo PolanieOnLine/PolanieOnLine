@@ -17,6 +17,7 @@ import java.util.Collection;
 import games.stendhal.common.Constants;
 import games.stendhal.server.core.rp.achievement.Achievement;
 import games.stendhal.server.core.rp.achievement.Category;
+import games.stendhal.server.core.rule.glyph.GlyphCraftingService;
 import games.stendhal.server.entity.npc.condition.PlayerProducedNumberOfItemsCondition;
 import games.stendhal.server.entity.player.Player;
 
@@ -31,7 +32,11 @@ public class GlyphAchievementFactory extends AbstractAchievementFactory {
 
 	@Override
 	public Collection<Achievement> createAchievements() {
+		final String[] recipes = GlyphCraftingService.getRecipes().keySet().toArray(new String[0]);
 		return Arrays.asList(
+				createAchievement("glyphs.workshop", "Runiczny Warsztat",
+						"Wytworzono po jednym glifie z każdego przepisu na stole runicznym",
+						Achievement.HARD_BASE_SCORE, true, new PlayerProducedNumberOfItemsCondition(1, recipes)),
 				createAchievement("glyphs.trio", "Runiczny Tryptyk",
 						"Wytworzono glify Peruna, Swaroga i Tytana",
 						Achievement.MEDIUM_BASE_SCORE, true,
