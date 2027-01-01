@@ -1,10 +1,3 @@
-/**
- * logic for the area of Dragon knights area.
- */
-package games.stendhal.server.maps.dragon_knights;
-
-
-
 /***************************************************************************
  *                 (C) Copyright 2019-2021 - PolanieOnLine                 *
  ***************************************************************************
@@ -16,3 +9,7 @@ package games.stendhal.server.maps.dragon_knights;
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+/**
+ * logic for the area of Dragon knights area.
+ */
+package games.stendhal.server.maps.dragon_knights;

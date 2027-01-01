@@ -1,10 +1,3 @@
-/**
- * logic for the area of tarnow area.
- */
-package games.stendhal.server.maps.tarnow;
-
-
-
 /***************************************************************************
  *                 (C) Copyright 2019-2021 - PolanieOnLine                 *
  ***************************************************************************
@@ -16,3 +9,7 @@ package games.stendhal.server.maps.tarnow;
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+/**
+ * logic for the area of tarnow area.
+ */
+package games.stendhal.server.maps.tarnow;
