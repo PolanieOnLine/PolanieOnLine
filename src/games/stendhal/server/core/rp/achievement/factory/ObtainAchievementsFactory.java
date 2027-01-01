@@ -67,15 +67,6 @@ public class ObtainAchievementsFactory extends AbstractAchievementFactory {
 						"jabłko", "banan", "wisienka", "kokos", "kiść winogron", "oliwka", "gruszka",
 						"ananas", "granat", "pomidor", "arbuz")));
 
-		// Fishing achievement
-		achievements.add(createAchievement(
-				"obtain.fish", "Rybak",
-				"Wyłowiono po 15 ryb każdego rodzaju",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				new PlayerHasHarvestedNumberOfItemsCondition(15,
-						"palia alpejska", "błazenek", "dorsz", "makrela", "okoń",
-						"skrzydlica", "płotka", "pokolec", "pstrąg")));
-
 		achievements.add(createAchievement(
 				"obtain.prawdziwydrwal", "Prawdziwy Drwal",
 				"Wycięto 100 polan",

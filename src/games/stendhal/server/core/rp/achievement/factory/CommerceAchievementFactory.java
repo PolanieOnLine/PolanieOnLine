@@ -57,7 +57,6 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 	public static final String ID_STAYING_SANE = "buy.drink.stayingsane";
 
 	public static final String ID_CHEESE_MERCHANT = "sell.food.cheese";
-	public static final String ID_FISHSHOP = "sell.food.fishshop";
 	public static final String ID_NAILS = "sell.item.nails";
 	public static final String ID_SKINS = "sell.item.skins";
 	public static final String ID_MUSHROOMS = "sell.item.mushrooms";
@@ -84,10 +83,6 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 	};
 
 	public static final String[] ITEMS_CHEESE_MERCHANT = { "ser" };
-	public static final String[] ITEMS_FISHSHOP = {
-			"okoń", "makrela", "płotka", "palia alpejska", "błazenek", "pokolec", "pstrąg",
-			"dorsz", "skrzydlica", "tuńczyk", "leszcz", "szczupak", "karp", "karp lustrzeń"
-	};
 	public static final String[] ITEMS_NAILS = { "pazury wilcze", "niedźwiedzie pazury", "pazury tygrysie" };
 	public static final String[] ITEMS_SKINS = {
 			"skóra arktycznego smoka", "skóra czarnego smoka", "skóra czerwonego smoka",
@@ -293,21 +288,6 @@ public class CommerceAchievementFactory extends AbstractAchievementFactory {
 				"Sprzedano po 50 różnych smoczych i zwierzęcych skór",
 				Achievement.HARD_BASE_SCORE, true,
 				new SoldNumberOfCondition(50, ITEMS_SKINS)));
-
-		achievements.add(createAchievement(
-				ID_FISHSHOP, "Działalność Rybacka",
-				"Sprzedano łącznie 1,000 różnych ryb",
-				Achievement.MEDIUM_BASE_SCORE, true,
-				new ChatCondition() {
-					@Override
-					public boolean fire(Player player, Sentence sentence, Entity npc) {
-						int items = 0;
-						for (final String fishes: ITEMS_FISHSHOP) {
-							items += player.getQuantityOfSoldItems(fishes);
-						}
-						return items >= 1000;
-					}
-				}));
 
 		achievements.add(createAchievement(
 				ID_MUSHROOMS, "Hodowca Kapeluszników",

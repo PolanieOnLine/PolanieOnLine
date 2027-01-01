@@ -576,3 +576,11 @@ patronat=patrocinio
 Milczący dzwon=La campana silenciosa
 Ukończono główną opowieść i ocalono wyprawę z Kikareukin=Has completado la historia principal y rescatado a la expedición de Kikareukin
 Osiągnięcie: Milczący dzwon.=Logro: La campana silenciosa.
+
+# Wędkarstwo
+Wędkarz znad Wisły=Pescador del Vístula
+Złowiono wszystkie siedem gatunków ryb występujących w Wiśle=Se han pescado las siete especies de peces del Vístula
+Stały dostawca=Proveedor habitual
+Zrealizowano siedem dziennych zamówień na ryby u Miłorada=Se han completado siete pedidos diarios de pescado de Miłorad
+Osiągnięcie: Wędkarz znad Wisły.=Logro: Pescador del Vístula.
+Osiągnięcie: Stały dostawca.=Logro: Proveedor habitual.

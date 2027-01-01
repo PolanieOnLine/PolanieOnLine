@@ -77,5 +77,7 @@ public enum Category {
 	/** rebirths **/
 	REBORN,
 	/** złote ciupagi **/
-	ZLOTE_CIUPAGI;
+	ZLOTE_CIUPAGI,
+	/** catching and selling fish */
+	FISHING;
 }

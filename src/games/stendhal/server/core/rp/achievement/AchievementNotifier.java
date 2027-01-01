@@ -279,6 +279,7 @@ public final class AchievementNotifier {
 	 */
 	public void onObtain(final Player player) {
 		getAndCheckAchievementsInCategory(player, Category.OBTAIN);
+		getAndCheckAchievementsInCategory(player, Category.FISHING);
 	}
 
 	/**
@@ -289,6 +290,7 @@ public final class AchievementNotifier {
 	 */
 	public void onTrade(final Player player) {
 		getAndCheckAchievementsInCategory(player, Category.COMMERCE);
+		getAndCheckAchievementsInCategory(player, Category.FISHING);
 	}
 
 	/**

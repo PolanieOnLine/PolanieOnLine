@@ -20,6 +20,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import games.stendhal.server.entity.player.Player;
+import games.stendhal.server.maps.river.VistulaFishing;
 import utilities.AchievementTestHelper;
 
 public class ObtainAchievementsFactoryTest extends AchievementTestHelper {
@@ -39,6 +40,35 @@ public class ObtainAchievementsFactoryTest extends AchievementTestHelper {
 
 		init(player);
 		assertFalse(achievementReached(player, ObtainAchievementsFactory.ID_APPLES));
+	}
+
+	@Test
+	public void testFishingJournalUsesExistingCatchesAtLogin() {
+		final Player angler = createPlayer("VistulaAngler");
+		for (final String fish : VistulaFishing.species()) {
+			angler.incHarvestedForItem(fish, 1);
+		}
+		init(angler);
+		an.onLogin(angler);
+		assertTrue(achievementReached(angler, FishingAchievementFactory.ID_VISTULA_FISH));
+		assertTrue(VistulaFishing.journal(angler).startsWith("Złowione gatunki: 7/7"));
+		assertFalse(achievementReached(angler, "obtain.fish"));
+	}
+
+	@Test
+	public void testPurchasedFishDoNotCountAsCatches() {
+		final Player angler = createPlayer("VistulaBuyer");
+		init(angler);
+		for (final String fish : VistulaFishing.species()) {
+			angler.incBoughtForItem(fish, 1);
+			angler.incLootForItem(fish, 1);
+		}
+		assertTrue(VistulaFishing.journal(angler).startsWith("Złowione gatunki: 0/7"));
+		assertFalse(achievementReached(angler, FishingAchievementFactory.ID_VISTULA_FISH));
+		for (final String fish : VistulaFishing.species()) {
+			angler.incHarvestedForItem(fish, 1);
+		}
+		assertTrue(achievementReached(angler, FishingAchievementFactory.ID_VISTULA_FISH));
 	}
 
 	@Test

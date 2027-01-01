@@ -76,6 +76,7 @@ public abstract class AbstractAchievementFactory {
 		list.add(new ItemSetsAchievementFactory());
 		list.add(new ItemUpgradesAchievementFactory());
 		list.add(new ObtainAchievementsFactory());
+		list.add(new FishingAchievementFactory());
 		list.add(new OutsideZoneAchievementFactory());
 		list.add(new PetsWeightAchievementFactory());
 		list.add(new ProductionAchievementFactory());
