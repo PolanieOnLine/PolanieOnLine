@@ -177,6 +177,11 @@ public final class WarsawPier implements ZoneConfigurator, TurnListener, ZoneEnt
 		stage = nextStage;
 		final int open = length(stage);
 		if (fishing != null) {
+			for (final Player player : zone.getPlayers()) {
+				if (fishing.nextTo(player)) {
+					fishing.cancelFishing(player);
+				}
+			}
 			zone.remove(fishing.getID());
 			fishing = null;
 		}
@@ -196,9 +201,9 @@ public final class WarsawPier implements ZoneConfigurator, TurnListener, ZoneEnt
 			}
 		}
 		if (stage > 0) {
-			deck = new AreaEntity(3, Math.max(1, open));
+			deck = new AreaEntity(3, open + 1);
 			deck.setName("warsaw_pier");
-			deck.setPosition(X - 1, BANK + 1);
+			deck.setPosition(X - 1, BANK);
 			zone.add(deck);
 		}
 		if (open == LENGTH) {

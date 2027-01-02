@@ -47,15 +47,23 @@ final class WarsawPier2DView extends Entity2DView<IEntity> {
 	@Override
 	protected void drawEntity(final Graphics2D g, final int x, final int y, final int width, final int height) {
 		if (height == TILE) {
-			getSprite().draw(g, x, y);
+			getSprite().draw(g, x, y + TILE / 2);
 			return;
 		}
-		leftPost.draw(g, x, y);
-		rightPost.draw(g, x + width - TILE / 2, y);
-		for (int offset = 0; offset < height; offset += TILE) {
-			final Sprite row = offset + TILE == height ? end : boards;
+		for (int offset = TILE / 2; offset < height - TILE / 2; offset += TILE) {
+			final Sprite row = offset + TILE == height - TILE / 2 ? end : boards;
 			row.draw(g, x, y + offset);
 		}
+		drawPosts(g, x, y + TILE / 2);
+		if (height > 3 * TILE) {
+			drawPosts(g, x, y + height / 2 - TILE / 2);
+		}
+		drawPosts(g, x, y + height - 2 * TILE);
+	}
+
+	private void drawPosts(final Graphics2D g, final int x, final int y) {
+		leftPost.draw(g, x + 2, y);
+		rightPost.draw(g, x + 5 * TILE / 2 - 2, y);
 	}
 
 	@Override

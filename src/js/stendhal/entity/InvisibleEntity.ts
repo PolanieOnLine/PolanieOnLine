@@ -32,16 +32,19 @@ export class InvisibleEntity extends Entity {
 		}
 		const height = this.getHeight();
 		const x = this["x"] * 32;
-		const y = this["y"] * 32;
+		const y = this["y"] * 32 + 16;
 		if (height === 1) {
 			ctx.drawImage(tiles, 0, 0, 96, 32, x, y, 96, 32);
 			return;
 		}
-		ctx.drawImage(tiles, 0, 0, 16, 32, x, y, 16, 32);
-		ctx.drawImage(tiles, 80, 0, 16, 32, x + 80, y, 16, 32);
-		for (let row = 0; row < height; row++) {
-			const source = row === height - 1 ? 64 : 32;
+		for (let row = 0; row < height - 1; row++) {
+			const source = row === height - 2 ? 64 : 32;
 			ctx.drawImage(tiles, 0, source, 96, 32, x, y + row * 32, 96, 32);
+		}
+		const posts = height === 3 ? [0, 48] : [0, 48, 112];
+		for (const offset of posts) {
+			ctx.drawImage(tiles, 0, 0, 16, 32, x + 2, y + offset, 16, 32);
+			ctx.drawImage(tiles, 80, 0, 16, 32, x + 78, y + offset, 16, 32);
 		}
 	}
 

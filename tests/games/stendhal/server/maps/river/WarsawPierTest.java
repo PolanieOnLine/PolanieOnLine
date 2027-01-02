@@ -25,7 +25,10 @@ import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import games.stendhal.common.Direction;
+import games.stendhal.server.core.config.zone.TMXLoader;
 import games.stendhal.server.core.engine.SingletonRepository;
+import games.stendhal.server.core.events.TurnNotifier;
 import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.entity.mapstuff.useable.FishSource;
 import games.stendhal.server.entity.npc.SpeakerNPC;
@@ -67,10 +70,12 @@ public class WarsawPierTest extends AchievementTestHelper {
 	}
 
 	@Test
-	public void sharedDeliveriesAndDecay() {
+	public void sharedDeliveriesAndDecay() throws Exception {
 		final ZoneId warsaw = ZoneId.of("Europe/Warsaw");
 		final Instant sunday = Instant.parse("2030-01-06T22:59:59Z");
-		final StendhalRPZone zone = new StendhalRPZone("pier-test", 128, 128);
+		final StendhalRPZone zone = new StendhalRPZone("pier-test");
+		zone.addCollisionLayer("pier-test.collision",
+				TMXLoader.load("data/maps/Level 0/warszawa/se.tmx").getLayer("collision"));
 		final WarsawPier pier = new WarsawPier(Clock.fixed(sunday, warsaw));
 		pier.configureZone(zone, null);
 		final SpeakerNPC npc = SingletonRepository.getNPCList().get("Rybak Witosz");
@@ -105,8 +110,34 @@ public class WarsawPierTest extends AchievementTestHelper {
 		assertFalse(zone.collides(carpenter, 38, 91));
 		assertEquals(1, zone.getEntitiesOfClass(FishSource.class).size());
 
-		carpenter.setPosition(38, 91);
+		carpenter.setPosition(38, 87);
+		carpenter.setDirection(Direction.DOWN);
+		carpenter.setSpeed(1.0);
+		for (int y = 88; y <= 91; y++) {
+			carpenter.applyMovement();
+			assertEquals(y, carpenter.getY());
+		}
+		carpenter.applyMovement();
+		assertEquals(91, carpenter.getY());
+		final FishSource water = (FishSource) zone.getEntitiesOfClass(FishSource.class).iterator().next();
+		assertTrue(equipWithItem(carpenter, "wędka"));
+		carpenter.setSkill("fishing", "1.0");
+		assertTrue(water.onUsed(carpenter));
+		finishFishing();
+		assertEquals(1, fishCaught(carpenter));
+
+		assertTrue(water.onUsed(carpenter));
+		carpenter.clearEvents();
 		pier.refresh(LocalDate.of(2030, 1, 14));
+		assertEquals(87, carpenter.getY());
+		assertEquals(1, carpenter.events().size());
+		assertEquals("Woda podmyła pomost. Wracasz na brzeg.", carpenter.events().get(0).get("text"));
+		assertFalse(water.onUsed(carpenter));
+		carpenter.clearEvents();
+		finishFishing();
+		assertTrue(carpenter.events().isEmpty());
+		assertEquals(1, fishCaught(carpenter));
+		assertTrue(carpenter.isEquipped("wędka"));
 		assertEquals(87, carpenter.getY());
 		assertTrue(zone.collides(carpenter, 38, 91));
 		assertTrue(zone.getEntitiesOfClass(FishSource.class).isEmpty());
@@ -137,5 +168,21 @@ public class WarsawPierTest extends AchievementTestHelper {
 		worn.add(returning);
 		assertEquals(87, returning.getY());
 		assertFalse(returning.getX() == onBank.getX());
+	}
+
+	private void finishFishing() {
+		final TurnNotifier timer = SingletonRepository.getTurnNotifier();
+		final int end = timer.getCurrentTurnForDebugging() + SingletonRepository.getRPWorld().getTurnsInSeconds(10);
+		while (timer.getCurrentTurnForDebugging() < end) {
+			timer.logic(timer.getCurrentTurnForDebugging() + 1);
+		}
+	}
+
+	private int fishCaught(final Player player) {
+		int total = 0;
+		for (final String fish : new String[] {"płotka", "okoń", "leszcz", "pstrąg", "karp", "szczupak", "karp lustrzeń"}) {
+			total += player.getQuantityOfHarvestedItems(fish);
+		}
+		return total;
 	}
 }
