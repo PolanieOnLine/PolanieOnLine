@@ -14,6 +14,8 @@ package games.stendhal.server.maps.river;
 import static games.stendhal.server.maps.river.WarsawPierProgress.BOARDS;
 import static games.stendhal.server.maps.river.WarsawPierProgress.IRON;
 
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -30,6 +32,7 @@ import games.stendhal.server.core.engine.StendhalRPZone;
 import games.stendhal.server.core.engine.db.StendhalGroupQuestDAO;
 import games.stendhal.server.core.events.TurnListener;
 import games.stendhal.server.core.events.ZoneEnterExitListener;
+import games.stendhal.server.core.rp.StendhalRPAction;
 import games.stendhal.server.entity.mapstuff.area.AreaEntity;
 import games.stendhal.server.entity.mapstuff.area.WalkBlocker;
 import games.stendhal.server.entity.mapstuff.useable.FishSource;
@@ -177,11 +180,7 @@ public final class WarsawPier implements ZoneConfigurator, TurnListener, ZoneEnt
 		stage = nextStage;
 		final int open = length(stage);
 		if (fishing != null) {
-			for (final Player player : zone.getPlayers()) {
-				if (fishing.nextTo(player)) {
-					fishing.cancelFishing(player);
-				}
-			}
+			fishing.cancelPendingActivities();
 			zone.remove(fishing.getID());
 			fishing = null;
 		}
@@ -219,18 +218,13 @@ public final class WarsawPier implements ZoneConfigurator, TurnListener, ZoneEnt
 	private void returnToBank(final Player player) {
 		if (player.getX() == X && player.getY() > BANK + length(stage) && player.getY() <= BANK + LENGTH) {
 			player.stop();
-			int bankX = X;
-			for (int offset = 0; offset <= 4; offset++) {
-				if (!zone.collides(player, X + offset, BANK)) {
-					bankX = X + offset;
-					break;
-				}
-				if (!zone.collides(player, X - offset, BANK)) {
-					bankX = X - offset;
-					break;
-				}
+			final Rectangle bank = new Rectangle(0, 0, zone.getWidth(), BANK + 1);
+			final Point shore = StendhalRPAction.findFreePosition(zone, player, bank, X, BANK);
+			if (shore == null) {
+				logger.warn("No free place on the Warsaw riverbank for " + player.getName());
+				return;
 			}
-			player.setPosition(bankX, BANK);
+			player.setPosition(shore.x, shore.y);
 			if (player.getZone() == zone) {
 				player.notifyWorldAboutChanges();
 			}

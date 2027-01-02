@@ -53,7 +53,11 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 	}
 
 	private boolean isWithinReach(final Player player) {
-		if (getZone() != null && getZone() == player.getZone() && nextTo(player)) {
+		// getZone() still returns the last zone after a source has been removed.
+		if (getZone() == null || !getZone().has(getID())) {
+			return false;
+		}
+		if (getZone() == player.getZone() && nextTo(player)) {
 			return true;
 		}
 		player.sendPrivateText("Jesteś zbyt daleko od " + getName() + ", spróbuj podejść bliżej.");
@@ -171,6 +175,12 @@ public abstract class PlayerActivityEntity extends UseableEntity {
 		return true;
 	}
 
+
+	/** Cancel attempts at this source, including those of players who have walked away. */
+	public void cancelPendingActivities() {
+		SingletonRepository.getTurnNotifier().cancelMatching(listener ->
+				listener instanceof Activity && ((Activity) listener).getEntity() == this);
+	}
 
 	/** Sources sharing a group allow only one active attempt per player. */
 	protected Object getActivityGroup() {

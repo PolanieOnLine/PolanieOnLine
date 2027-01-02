@@ -877,6 +877,15 @@ public class StendhalRPAction {
 		return true;
 	}
 
+	/** Find a free tile without removing the entity from its zone or requiring a walkable path. */
+	public static Point findFreePosition(final StendhalRPZone zone, final Entity entity,
+			final Shape allowedArea, final int x, final int y) {
+		if (allowedArea.contains(x, y) && !zone.collides(entity, x, y)) {
+			return new Point(x, y);
+		}
+		return findLocation(zone, entity, allowedArea, x, y, false);
+	}
+
 	/**
 	 * Finds a new place for entity.
 	 *

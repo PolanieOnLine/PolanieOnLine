@@ -67,6 +67,9 @@ public class FishSourceTest {
 		zone.add(other);
 		other.onUsed(player);
 		assertTrue(player.events().isEmpty());
+		other.cancelPendingActivities();
+		fs.onUsed(player);
+		assertTrue(player.events().isEmpty());
 		final Player player2 = PlayerTestHelper.createPlayer("alice");
 		zone.add(player2);
 

@@ -127,15 +127,32 @@ public class WarsawPierTest extends AchievementTestHelper {
 		assertEquals(1, fishCaught(carpenter));
 
 		assertTrue(water.onUsed(carpenter));
+		final Player second = createPlayer("PierSecondAngler");
+		carpenter.setPosition(38, 90);
+		second.setPosition(38, 91);
+		zone.add(second);
+		assertTrue(equipWithItem(second, "wędka"));
+		second.setSkill("fishing", "1.0");
+		assertTrue(water.onUsed(second));
+		second.setPosition(38, 87);
+		carpenter.setPosition(38, 91);
+		second.clearEvents();
 		carpenter.clearEvents();
 		pier.refresh(LocalDate.of(2030, 1, 14));
 		assertEquals(87, carpenter.getY());
+		assertFalse(carpenter.getX() == second.getX());
 		assertEquals(1, carpenter.events().size());
 		assertEquals("Woda podmyła pomost. Wracasz na brzeg.", carpenter.events().get(0).get("text"));
 		assertFalse(water.onUsed(carpenter));
+		final int bankX = carpenter.getX();
+		carpenter.setPosition(38, 91);
+		assertFalse(water.onUsed(carpenter));
+		carpenter.setPosition(bankX, 87);
 		carpenter.clearEvents();
 		finishFishing();
 		assertTrue(carpenter.events().isEmpty());
+		assertTrue(second.events().isEmpty());
+		assertEquals(0, fishCaught(second));
 		assertEquals(1, fishCaught(carpenter));
 		assertTrue(carpenter.isEquipped("wędka"));
 		assertEquals(87, carpenter.getY());
@@ -154,20 +171,24 @@ public class WarsawPierTest extends AchievementTestHelper {
 		assertTrue(equipWithStackableItem(helper, "deski", 5));
 		nextWeek.deliver(helper, "deski");
 		assertEquals(0, helper.getNumberOfSubmittableEquipped("deski"));
-		final StendhalRPZone worn = new StendhalRPZone("pier-worn", 128, 128);
+		final StendhalRPZone worn = new StendhalRPZone("pier-worn");
+		worn.addCollisionLayer("pier-worn.collision",
+				TMXLoader.load("data/maps/Level 0/warszawa/se.tmx").getLayer("collision"));
 		final WarsawPier later = new WarsawPier(Clock.fixed(sunday.plusSeconds(1 + 14 * 86400), warsaw));
 		SingletonRepository.getNPCList().remove(npc.getName());
 		later.configureZone(worn, null);
 		assertTrue(later.status(), later.status().contains("Etap 2/3"));
 		assertTrue(worn.getEntitiesOfClass(FishSource.class).isEmpty());
-		final Player onBank = createPlayer("PierBank");
-		onBank.setPosition(38, 87);
-		worn.add(onBank);
+		for (int x = 34; x <= 42; x++) {
+			final Player onBank = createPlayer("PierBank" + x);
+			onBank.setPosition(x, 87);
+			worn.add(onBank);
+		}
 		final Player returning = createPlayer("PierVisitor");
 		returning.setPosition(38, 91);
 		worn.add(returning);
-		assertEquals(87, returning.getY());
-		assertFalse(returning.getX() == onBank.getX());
+		assertTrue(returning.getY() <= 87);
+		assertFalse(worn.collides(returning, returning.getX(), returning.getY()));
 	}
 
 	private void finishFishing() {

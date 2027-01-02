@@ -67,11 +67,6 @@ public class FishSource extends PlayerActivityEntity {
 		return("ryb");
 	}
 
-	/** Release the fishing turn immediately when the spot disappears. */
-	public void cancelFishing(final Player player) {
-		SingletonRepository.getTurnNotifier().dontNotify(new Activity(player));
-	}
-
 	@Override
 	protected Object getActivityGroup() {
 		return FishSource.class;
