@@ -206,7 +206,10 @@ final class PolishItemGrammar {
 
 	static String accusativeQuantity(int amount, String name) {
 		if (name == null || name.trim().isEmpty()) return amount == 1 ? "przedmiot" : amount + " przedmiotów";
-		if (amount == 1 && "karp lustrzeń".equals(name)) return "karpia lustrzenia";
+		if ("karp lustrzeń".equals(name)) {
+			if (amount == 1) return "karpia lustrzenia";
+			return amount + (few(amount) ? " karpie lustrzenie" : " karpi lustrzeni");
+		}
 		String[] words = name.trim().split("\\s+");
 		int head = -1, stop = words.length;
 		for (int i = 0; i < words.length; i++) {
