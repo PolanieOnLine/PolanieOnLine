@@ -44,6 +44,17 @@ public class VistulaFishing implements ZoneConfigurator {
 		}
 	}
 
+	/** The deeper water at the end of the pier favours pike and mirror carp. */
+	static String choosePierFish(final int roll) {
+		if (roll > 92) {
+			return "karp lustrzeń";
+		}
+		if (roll > 80) {
+			return "szczupak";
+		}
+		return chooseFish(1 + (roll - 1) * 92 / 80);
+	}
+
 	static String chooseFish(final int roll) {
 		return CATCHES.ceilingEntry(roll).getValue();
 	}

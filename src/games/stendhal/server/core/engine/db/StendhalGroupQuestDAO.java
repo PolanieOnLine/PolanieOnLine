@@ -15,8 +15,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 import marauroa.server.db.DBTransaction;
 
@@ -59,6 +61,27 @@ public class StendhalGroupQuestDAO {
 	 * @throws SQLException in case of an database error
 	 */
 	public void update(DBTransaction transaction, String questname, String charname, String itemname, Integer quantity, Timestamp timestamp) throws SQLException {
+		update(transaction, questname, charname, itemname, quantity, new SimpleDateFormat("yyyy-MM-dd").format(timestamp));
+	}
+
+	/** Read shared contributions in the order in which the project received them. */
+	public Map<LocalDate, Map<String, Integer>> loadByDay(final DBTransaction transaction, final String questname)
+			throws SQLException {
+		final Map<LocalDate, Map<String, Integer>> days = new TreeMap<>();
+		final Map<String, Object> params = new HashMap<>();
+		params.put("questname", questname);
+		try (ResultSet rs = transaction.query("SELECT `day`, itemname, SUM(quantity) FROM group_quest"
+				+ " WHERE questname='[questname]' GROUP BY `day`, itemname", params)) {
+			while (rs.next()) {
+				days.computeIfAbsent(rs.getDate(1).toLocalDate(), day -> new HashMap<>())
+						.put(rs.getString(2), rs.getInt(3));
+			}
+		}
+		return days;
+	}
+
+	public void update(final DBTransaction transaction, final String questname, final String charname,
+			final String itemname, final int quantity, final String day) throws SQLException {
 		// try update in case we already have this combination
 		String query = "UPDATE group_quest SET quantity = quantity+[quantity]"
 			+ " WHERE questname = '[questname]' AND charname = '[charname]'"
@@ -69,7 +92,7 @@ public class StendhalGroupQuestDAO {
 		params.put("charname", charname);
 		params.put("itemname", itemname);
 		params.put("quantity", quantity);
-		params.put("day", new SimpleDateFormat("yyyy-MM-dd").format(timestamp));
+		params.put("day", day);
 
 		final int rowCount = transaction.execute(query, params);
 

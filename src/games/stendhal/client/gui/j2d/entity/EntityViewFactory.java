@@ -202,6 +202,7 @@ public class EntityViewFactory {
 
 		// misc
 		register("area", null, null, InvisibleEntity2DView.class);
+		register("area", null, "warsaw_pier", WarsawPier2DView.class);
 		register("block", "questuseable", null, UseableEntity2DView.class);
 		register("block", null, null, LookableEntity2DView.class);
 		register("blood", null, null, Blood2DView.class);
