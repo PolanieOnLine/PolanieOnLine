@@ -18,8 +18,10 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 
 import games.stendhal.common.MathHelper;
+import games.stendhal.common.grammar.Grammar;
 import games.stendhal.server.core.engine.SingletonRepository;
 import games.stendhal.server.entity.item.money.MoneyUtils;
 import games.stendhal.server.entity.npc.SpeakerNPC;
@@ -100,10 +102,9 @@ public final class MiloradFishOrders {
 		if (payment == 0) {
 			return "Nie mogę teraz wycenić ryb. Zajrzyj później.";
 		}
-		for (final Map.Entry<String, Integer> fish : order.fish.entrySet()) {
-			if (!player.isSubmittableEquipped(fish.getKey(), fish.getValue())) {
-				return "Brakuje ci jeszcze ryb. Przynieś " + order.description + ".";
-			}
+		final String missing = order.missingFish(player);
+		if (!missing.isEmpty()) {
+			return "Brakuje ci jeszcze ryb. Przynieś " + missing + ".";
 		}
 		final Map<String, Integer> taken = new LinkedHashMap<>();
 		for (final Map.Entry<String, Integer> fish : order.fish.entrySet()) {
@@ -133,6 +134,18 @@ public final class MiloradFishOrders {
 			this.description = description;
 			fish.put(first, firstAmount);
 			fish.put(second, secondAmount);
+		}
+
+		String missingFish(final Player player) {
+			final StringJoiner missing = new StringJoiner(" i ");
+			for (final Map.Entry<String, Integer> entry : fish.entrySet()) {
+				final String name = entry.getKey();
+				final int amount = entry.getValue() - player.getNumberOfSubmittableEquipped(name);
+				if (amount > 0) {
+					missing.add(Grammar.itemQuantityAccusative(amount, name));
+				}
+			}
+			return missing.toString();
 		}
 
 		int payment() {

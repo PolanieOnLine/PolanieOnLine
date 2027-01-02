@@ -39,7 +39,7 @@
 * Nad Wisłą w Krakowie i Warszawie powstały łowiska. Z brzegu można złowić płotkę, okonia, leszcza, pstrąga, karpia, szczupaka lub karpia lustrzenia
 * Rybak nad Wisłą i Miłorad w krakowskich Sukiennicach skupują wszystkie ryby łowione w Wiśle
 * U Tomasza w Krakowie możesz sprawdzić swój dziennik wędkarski. Zapytaj o „połowy”, żeby zobaczyć, ile ryb każdego gatunku udało ci się złowić
-* Miłorad w Sukiennicach codziennie zamawia inny zestaw ryb. Zapytaj o „zamówienie”, a gdy zbierzesz komplet, powiedz „oddaj ryby”. Za jedną dostawę dziennie płaci dwa razy tyle co przy zwykłym skupie
+* Miłorad w Sukiennicach codziennie zamawia inny zestaw ryb. Zapytaj o „zamówienie”, a gdy zbierzesz komplet, powiedz „oddaj ryby”. Za jedną dostawę dziennie płaci dwa razy tyle co przy zwykłym skupie. Jeśli czegoś brakuje, Miłorad powie, jakie ryby i w jakiej liczbie jeszcze mu dostarczyć
 * Kowal Wincenty w Wieliczce robi teraz 20 bełtów z dwóch desek i sztabki żelaza
 * Aktywne zatrucie i porażenie utrzymują się po ponownym zalogowaniu
 * Usunięto nieużywaną odporność na spowolnienie z okna statystyk

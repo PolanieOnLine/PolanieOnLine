@@ -158,6 +158,7 @@ final class PolishItemGrammar {
 			+ "tarcza=tarcze:tarcz;zbroja=zbroje:zbroi;kolczuga=kolczugi:kolczug;peleryna=peleryny:peleryn;"
 			+ "ciupaga=ciupagi:ciupag;klinga=klingi:kling;kosa=kosy:kos;kusza=kusze:kusz;różdżka=różdżki:różdżek;"
 			+ "maczuga=maczugi:maczug;halabarda=halabardy:halabard;siekiera=siekiery:siekier;strzała=strzały:strzał;"
+			+ "okoń=okonie:okoni;leszcz=leszcze:leszczy;płotka=płotki:płotek;pstrąg=pstrągi:pstrągów;karp=karpie:karpi;"
 			+ "sztabka=sztabki:sztabek;bryłka=bryłki:bryłek;skóra=skóry:skór;księga=księgi:ksiąg;"
 			+ "skrzynia=skrzynie:skrzyń;skrzynka=skrzynki:skrzynek;butelka=butelki:butelek;butla=butle:butli;"
 			+ "polano=polana:polan;jabłko=jabłka:jabłek;serce=serca:serc;pióro=pióra:piór;jajo=jaja:jaj;"
@@ -205,6 +206,7 @@ final class PolishItemGrammar {
 
 	static String accusativeQuantity(int amount, String name) {
 		if (name == null || name.trim().isEmpty()) return amount == 1 ? "przedmiot" : amount + " przedmiotów";
+		if (amount == 1 && "karp lustrzeń".equals(name)) return "karpia lustrzenia";
 		String[] words = name.trim().split("\\s+");
 		int head = -1, stop = words.length;
 		for (int i = 0; i < words.length; i++) {

@@ -105,7 +105,10 @@ public class MiloradFishOrdersTest extends AchievementTestHelper {
 		assertTrue(Translation.getText("en", offer).contains("3 perch and 2 bream"));
 		assertTrue(equipWithStackableItem(player, "okoń", 6));
 		assertTrue(equipWithStackableItem(player, "leszcz", 1));
-		assertTrue(yesterday.deliver(player, merchant).contains("Brakuje"));
+		final String missing = yesterday.deliver(player, merchant);
+		assertEquals("Brakuje ci jeszcze ryb. Przynieś leszcza.", missing);
+		assertTrue(Translation.getText("en", missing).contains("bream"));
+		assertTrue(Translation.getText("es", missing).contains("brema"));
 		assertEquals(6, player.getNumberOfSubmittableEquipped("okoń"));
 		assertEquals(0, MoneyUtils.getTotalMoneyInCopper(player));
 		assertTrue(equipWithStackableItem(player, "leszcz", 3));
